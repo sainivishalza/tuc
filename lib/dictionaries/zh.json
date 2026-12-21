@@ -276,6 +276,16 @@
           "image": "/legal/south-africa-registration-certificate.jpg"
         }
       ]
+    },
+    "profiles": {
+      "heading": "下载我们的公司简介",
+      "subtitle": "每个注册实体的完整公司简介——包含公司信息、注册文件和联系方式——可随时下载并分享。",
+      "items": [
+        { "label": "印度", "file": "/profiles/india-company-profile.pdf" },
+        { "label": "香港", "file": "/profiles/hong-kong-company-profile.pdf" },
+        { "label": "中国", "file": "/profiles/china-company-profile.pdf" },
+        { "label": "南非", "file": "/profiles/south-africa-company-profile.pdf" }
+      ]
     }
   },
   "contactPage": {

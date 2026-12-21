@@ -16,6 +16,7 @@ import {
   KeyRound,
   SearchCheck,
   BadgeCheck,
+  Download,
 } from "lucide-react";
 
 export function generateStaticParams() {
@@ -146,6 +147,33 @@ export default async function SecurityPage({
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Company profile downloads */}
+        <section className="px-4 pb-20 sm:px-6">
+          <div className="mx-auto max-w-3xl">
+            <div className="glass-strong rounded-2xl p-8 sm:p-10">
+              <h3 className="font-display text-lg font-semibold sm:text-xl">
+                {dict.security.profiles.heading}
+              </h3>
+              <p className="mt-2 text-sm text-muted sm:text-base">
+                {dict.security.profiles.subtitle}
+              </p>
+              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {dict.security.profiles.items.map((item) => (
+                  <a
+                    key={item.file}
+                    href={item.file}
+                    download
+                    className="flex flex-col items-center gap-2 rounded-xl border border-border p-4 text-center transition hover:border-accent/40"
+                  >
+                    <Download size={18} className="text-accent" />
+                    <span className="text-sm font-medium">{item.label}</span>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </section>

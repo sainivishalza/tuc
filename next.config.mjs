@@ -12,6 +12,16 @@ const nextConfig = {
         hostname: "*.supabase.co",
         pathname: "/storage/v1/object/public/**",
       },
+      {
+        // The site logo (theme.logo_url) is served from this app's own
+        // public/ directory rather than Supabase Storage, but is stored
+        // as an absolute URL so the edge-rendered favicon (app/icon.tsx)
+        // can fetch it outside of next/image's loader — allow-list it
+        // explicitly rather than relying on same-origin being implicit.
+        protocol: "https",
+        hostname: "theuniquechoice.com",
+        pathname: "/branding/**",
+      },
     ],
   },
   // pdfkit loads its font metrics via fs.readFileSync at runtime using

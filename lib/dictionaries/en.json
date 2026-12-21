@@ -276,6 +276,16 @@
           "image": "/legal/south-africa-registration-certificate.jpg"
         }
       ]
+    },
+    "profiles": {
+      "heading": "Download Our Company Profiles",
+      "subtitle": "A full profile for each registered entity in the group — business details, registration documents and contact information — ready to download and share.",
+      "items": [
+        { "label": "India", "file": "/profiles/india-company-profile.pdf" },
+        { "label": "Hong Kong", "file": "/profiles/hong-kong-company-profile.pdf" },
+        { "label": "China", "file": "/profiles/china-company-profile.pdf" },
+        { "label": "South Africa", "file": "/profiles/south-africa-company-profile.pdf" }
+      ]
     }
   },
   "contactPage": {

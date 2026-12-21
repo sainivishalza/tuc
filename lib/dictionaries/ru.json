@@ -276,6 +276,16 @@
           "image": "/legal/south-africa-registration-certificate.jpg"
         }
       ]
+    },
+    "profiles": {
+      "heading": "Скачать профили наших компаний",
+      "subtitle": "Полный профиль каждой зарегистрированной компании группы — сведения о компании, регистрационные документы и контактная информация — готов к скачиванию и передаче.",
+      "items": [
+        { "label": "Индия", "file": "/profiles/india-company-profile.pdf" },
+        { "label": "Гонконг", "file": "/profiles/hong-kong-company-profile.pdf" },
+        { "label": "Китай", "file": "/profiles/china-company-profile.pdf" },
+        { "label": "Южная Африка", "file": "/profiles/south-africa-company-profile.pdf" }
+      ]
     }
   },
   "contactPage": {
