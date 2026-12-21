@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { jsonLdHtml } from "@/lib/jsonLd";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
@@ -7,7 +8,15 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import LazyContactCTA from "@/components/LazyContactCTA";
 import { getOrganizationJsonLd } from "@/lib/organizationSchema";
 import { localeAlternates } from "@/lib/hreflang";
-import { Lock, ShieldCheck, Bot, FileCheck2, KeyRound, SearchCheck } from "lucide-react";
+import {
+  Lock,
+  ShieldCheck,
+  Bot,
+  FileCheck2,
+  KeyRound,
+  SearchCheck,
+  BadgeCheck,
+} from "lucide-react";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -84,6 +93,59 @@ export default async function SecurityPage({
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        {/* Legal registration */}
+        <section className="px-4 pb-20 sm:px-6">
+          <div className="mx-auto max-w-5xl">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+              <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-accent">
+                <BadgeCheck size={14} />
+                {dict.security.licenses.heading}
+              </span>
+              <p className="text-sm text-muted sm:text-base">
+                {dict.security.licenses.subtitle}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {dict.security.licenses.items.map((item) => (
+                <div
+                  key={item.regNumber}
+                  className="glass-strong flex flex-col gap-4 rounded-2xl p-5"
+                >
+                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-white">
+                    <Image
+                      src={item.image}
+                      alt={`${item.entity} — ${item.jurisdiction}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-contain"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                      {item.jurisdiction}
+                    </span>
+                    <h3 className="font-display mt-1 text-sm font-semibold leading-snug sm:text-base">
+                      {item.entity}
+                    </h3>
+                  </div>
+                  <div className="space-y-1.5 text-xs text-muted sm:text-sm">
+                    <p>
+                      <span className="font-medium text-foreground">
+                        {item.regLabel}:
+                      </span>{" "}
+                      {item.regNumber}
+                    </p>
+                    <p>{item.address}</p>
+                    <p className="text-[11px] text-muted/80 sm:text-xs">
+                      {item.note}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>

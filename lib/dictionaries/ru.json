@@ -234,7 +234,40 @@
         "title": "Независимая проверка",
         "desc": "Мы регулярно проводим собственные проверки безопасности платформы и устраняем найденные проблемы — это не разовая настройка, о которой забыли."
       }
-    ]
+    ],
+    "licenses": {
+      "heading": "Официально зарегистрированы на каждом рынке, где мы работаем",
+      "subtitle": "The Unique Choice — официально зарегистрированная компания в Индии, Гонконге и материковом Китае, а не просто сайт. Вот наши настоящие регистрационные документы.",
+      "items": [
+        {
+          "entity": "THE UNIQUE CHOICE",
+          "jurisdiction": "Индия",
+          "regLabel": "Регистрационный номер",
+          "regNumber": "PSA/REG/KTL/LI-Ktl-I/0300094",
+          "address": "Shop No 2, New Karnal Road, Behind Jat Ground, Kaithal, Haryana, India",
+          "note": "Зарегистрировано в соответствии с Законом Пенджаба о магазинах и коммерческих заведениях 1958 года",
+          "image": "/legal/india-registration-certificate.jpg"
+        },
+        {
+          "entity": "THE UNIQUE CHOICE GLOBAL LIMITED",
+          "jurisdiction": "Гонконг",
+          "regLabel": "Номер свидетельства",
+          "regNumber": "77916084-000-03-26-7",
+          "address": "Flat/Rm S10, 2/F, Sincere Podium, 83 Argyle Street, Mongkok, Kowloon, Hong Kong",
+          "note": "Действительно с 26 марта 2026 по 25 марта 2027 · Положение о регистрации бизнеса (гл. 310)",
+          "image": "/legal/hk-business-registration-certificate.jpg"
+        },
+        {
+          "entity": "广州优妮乔斯进出口有限公司 (Гуанчжоу Юньицяосы Импорт и Экспорт Ко., Лтд.)",
+          "jurisdiction": "Китай",
+          "regLabel": "Единый социальный код кредитоспособности",
+          "regNumber": "91440106MAEEXQ292H",
+          "address": "No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District, Guangzhou, China",
+          "note": "Законный представитель: Сайни Вишал · Дата основания: 28 марта 2025",
+          "image": "/legal/china-business-license.jpg"
+        }
+      ]
+    }
   },
   "contactPage": {
     "badge": "Контакты",
