@@ -234,7 +234,40 @@
         "title": "持续独立审查",
         "desc": "我们会对本平台进行自主安全审查并修复发现的问题——这并非一次性设置后就置之不理。"
       }
-    ]
+    ],
+    "licenses": {
+      "heading": "在我们运营的每个市场均合法注册",
+      "subtitle": "The Unique Choice 是在印度、香港和中国大陆正式注册的企业——而不仅仅是一个网站。以下是我们的真实注册证件。",
+      "items": [
+        {
+          "entity": "THE UNIQUE CHOICE",
+          "jurisdiction": "印度",
+          "regLabel": "注册编号",
+          "regNumber": "PSA/REG/KTL/LI-Ktl-I/0300094",
+          "address": "Shop No 2, New Karnal Road, Behind Jat Ground, Kaithal, Haryana, India",
+          "note": "根据《1958年旁遮普商店与商业机构法》注册",
+          "image": "/legal/india-registration-certificate.jpg"
+        },
+        {
+          "entity": "THE UNIQUE CHOICE GLOBAL LIMITED",
+          "jurisdiction": "香港",
+          "regLabel": "登记证号码",
+          "regNumber": "77916084-000-03-26-7",
+          "address": "Flat/Rm S10, 2/F, Sincere Podium, 83 Argyle Street, Mongkok, Kowloon, Hong Kong",
+          "note": "有效期：2026年3月26日至2027年3月25日 · 《商业登记条例》（第310章）",
+          "image": "/legal/hk-business-registration-certificate.jpg"
+        },
+        {
+          "entity": "广州优妮乔斯进出口有限公司",
+          "jurisdiction": "中国",
+          "regLabel": "统一社会信用代码",
+          "regNumber": "91440106MAEEXQ292H",
+          "address": "No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District, Guangzhou, China",
+          "note": "法定代表人：SAINI VISHAL · 成立日期：2025年3月28日",
+          "image": "/legal/china-business-license.jpg"
+        }
+      ]
+    }
   },
   "contactPage": {
     "badge": "联系我们",

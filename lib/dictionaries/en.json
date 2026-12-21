@@ -234,7 +234,40 @@
         "title": "Independently reviewed",
         "desc": "We run our own security reviews against this platform and fix what we find — this isn't a one-time setup we forgot about."
       }
-    ]
+    ],
+    "licenses": {
+      "heading": "Legally Registered in Every Market We Operate",
+      "subtitle": "The Unique Choice is a registered business in India, Hong Kong, and mainland China — not just a website. These are our real registration certificates.",
+      "items": [
+        {
+          "entity": "THE UNIQUE CHOICE",
+          "jurisdiction": "India",
+          "regLabel": "Registration No.",
+          "regNumber": "PSA/REG/KTL/LI-Ktl-I/0300094",
+          "address": "Shop No 2, New Karnal Road, Behind Jat Ground, Kaithal, Haryana, India",
+          "note": "Registered under the Punjab Shops and Commercial Establishments Act, 1958",
+          "image": "/legal/india-registration-certificate.jpg"
+        },
+        {
+          "entity": "THE UNIQUE CHOICE GLOBAL LIMITED",
+          "jurisdiction": "Hong Kong",
+          "regLabel": "Certificate No.",
+          "regNumber": "77916084-000-03-26-7",
+          "address": "Flat/Rm S10, 2/F, Sincere Podium, 83 Argyle Street, Mongkok, Kowloon, Hong Kong",
+          "note": "Valid 26 Mar 2026 – 25 Mar 2027 · Business Registration Ordinance (Cap. 310)",
+          "image": "/legal/hk-business-registration-certificate.jpg"
+        },
+        {
+          "entity": "广州优妮乔斯进出口有限公司 (Guangzhou Youniqiaosi Import & Export Co., Ltd.)",
+          "jurisdiction": "China",
+          "regLabel": "Unified Social Credit Code",
+          "regNumber": "91440106MAEEXQ292H",
+          "address": "No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District, Guangzhou, China",
+          "note": "Legal representative: Saini Vishal · Established 28 Mar 2025",
+          "image": "/legal/china-business-license.jpg"
+        }
+      ]
+    }
   },
   "contactPage": {
     "badge": "Contact Us",
