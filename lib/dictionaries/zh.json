@@ -265,7 +265,26 @@
           "address": "Room B26 (Units 2001, 2003, 2005, 2007, 2009, 2011, 2015 & 2016), No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District, Guangzhou, China",
           "note": "法定代表人：SAINI VISHAL · 成立日期：2025年3月28日",
           "image": "/legal/china-business-license.jpg"
+        },
+        {
+          "entity": "SAINI TRADING",
+          "jurisdiction": "南非",
+          "regLabel": "注册编号",
+          "regNumber": "2008/163076/23",
+          "address": "Fourth Floor, Rama House, 202 Dr Yusuf Dadoo Street, Durban, KwaZulu-Natal 4001, South Africa",
+          "note": "有限责任合伙企业（Close Corporation），已在南非公司和知识产权委员会（CIPC）注册",
+          "image": "/legal/south-africa-registration-certificate.jpg"
         }
+      ]
+    },
+    "profiles": {
+      "heading": "下载我们的公司简介",
+      "subtitle": "每个注册实体的完整公司简介——包含公司信息、注册文件和联系方式——可随时下载并分享。",
+      "items": [
+        { "label": "印度", "file": "/profiles/india-company-profile.pdf" },
+        { "label": "香港", "file": "/profiles/hong-kong-company-profile.pdf" },
+        { "label": "中国", "file": "/profiles/china-company-profile.pdf" },
+        { "label": "南非", "file": "/profiles/south-africa-company-profile.pdf" }
       ]
     }
   },
@@ -532,7 +551,8 @@
     "offices": [
       { "label": "印度", "value": "Kaithal, Haryana" },
       { "label": "香港", "value": "九龙" },
-      { "label": "中国", "value": "广州" }
+      { "label": "中国", "value": "广州" },
+      { "label": "南非", "value": "德班" }
     ]
   },
   "newsletter": {

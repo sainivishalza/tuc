@@ -265,7 +265,26 @@
           "address": "Room B26 (Units 2001, 2003, 2005, 2007, 2009, 2011, 2015 & 2016), No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District, Guangzhou, China",
           "note": "Законный представитель: Сайни Вишал · Дата основания: 28 марта 2025",
           "image": "/legal/china-business-license.jpg"
+        },
+        {
+          "entity": "SAINI TRADING",
+          "jurisdiction": "Южная Африка",
+          "regLabel": "Регистрационный номер",
+          "regNumber": "2008/163076/23",
+          "address": "Fourth Floor, Rama House, 202 Dr Yusuf Dadoo Street, Durban, KwaZulu-Natal 4001, South Africa",
+          "note": "Закрытая корпорация, зарегистрирована в Комиссии по компаниям и интеллектуальной собственности (CIPC)",
+          "image": "/legal/south-africa-registration-certificate.jpg"
         }
+      ]
+    },
+    "profiles": {
+      "heading": "Скачать профили наших компаний",
+      "subtitle": "Полный профиль каждой зарегистрированной компании группы — сведения о компании, регистрационные документы и контактная информация — готов к скачиванию и передаче.",
+      "items": [
+        { "label": "Индия", "file": "/profiles/india-company-profile.pdf" },
+        { "label": "Гонконг", "file": "/profiles/hong-kong-company-profile.pdf" },
+        { "label": "Китай", "file": "/profiles/china-company-profile.pdf" },
+        { "label": "Южная Африка", "file": "/profiles/south-africa-company-profile.pdf" }
       ]
     }
   },
@@ -532,7 +551,8 @@
     "offices": [
       { "label": "Индия", "value": "Кайтал, Харьяна" },
       { "label": "Гонконг", "value": "Коулун" },
-      { "label": "Китай", "value": "Гуанчжоу" }
+      { "label": "Китай", "value": "Гуанчжоу" },
+      { "label": "Южная Африка", "value": "Дурбан" }
     ]
   },
   "newsletter": {

@@ -265,7 +265,26 @@
           "address": "Room B26 (Units 2001, 2003, 2005, 2007, 2009, 2011, 2015 & 2016), No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District, Guangzhou, China",
           "note": "Legal representative: Saini Vishal · Established 28 Mar 2025",
           "image": "/legal/china-business-license.jpg"
+        },
+        {
+          "entity": "SAINI TRADING",
+          "jurisdiction": "South Africa",
+          "regLabel": "Registration No.",
+          "regNumber": "2008/163076/23",
+          "address": "Fourth Floor, Rama House, 202 Dr Yusuf Dadoo Street, Durban, KwaZulu-Natal 4001, South Africa",
+          "note": "Close Corporation, registered with the Companies and Intellectual Property Commission (CIPC)",
+          "image": "/legal/south-africa-registration-certificate.jpg"
         }
+      ]
+    },
+    "profiles": {
+      "heading": "Download Our Company Profiles",
+      "subtitle": "A full profile for each registered entity in the group — business details, registration documents and contact information — ready to download and share.",
+      "items": [
+        { "label": "India", "file": "/profiles/india-company-profile.pdf" },
+        { "label": "Hong Kong", "file": "/profiles/hong-kong-company-profile.pdf" },
+        { "label": "China", "file": "/profiles/china-company-profile.pdf" },
+        { "label": "South Africa", "file": "/profiles/south-africa-company-profile.pdf" }
       ]
     }
   },
@@ -532,7 +551,8 @@
     "offices": [
       { "label": "India", "value": "Kaithal, Haryana" },
       { "label": "Hong Kong", "value": "Kowloon" },
-      { "label": "China", "value": "Guangzhou" }
+      { "label": "China", "value": "Guangzhou" },
+      { "label": "South Africa", "value": "Durban" }
     ]
   },
   "newsletter": {

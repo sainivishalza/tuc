@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { jsonLdHtml } from "@/lib/jsonLd";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
@@ -7,7 +8,7 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import LazyContactCTA from "@/components/LazyContactCTA";
 import { getOrganizationJsonLd } from "@/lib/organizationSchema";
 import { localeAlternates } from "@/lib/hreflang";
-import { CheckCircle, Globe, Shield, User } from "lucide-react";
+import { CheckCircle, Globe, Shield } from "lucide-react";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -82,8 +83,14 @@ export default async function AboutPage({
               {dict.about.founderLabel}
             </h2>
             <div className="glass-strong mt-8 flex flex-col items-start gap-4 rounded-2xl p-6 sm:flex-row sm:p-8">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-                <User size={26} />
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full">
+                <Image
+                  src="/team/vishal-saini.jpg"
+                  alt={dict.about.founderName}
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
               </div>
               <div>
                 <p className="font-display text-base font-semibold sm:text-lg">
