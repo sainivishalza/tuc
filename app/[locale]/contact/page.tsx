@@ -7,7 +7,7 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getOrganizationJsonLd } from "@/lib/organizationSchema";
 import { localeAlternates } from "@/lib/hreflang";
-import { MessageCircle, Mail, Phone, Clock, MapPin } from "lucide-react";
+import { MessageCircle, Mail, Phone, Clock, MapPin, Globe2 } from "lucide-react";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -94,6 +94,38 @@ export default async function ContactPage({
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        {/* Regional phone numbers */}
+        <section className="px-4 pb-16 sm:px-6">
+          <div className="mx-auto max-w-3xl">
+            <div className="glass-strong rounded-2xl p-8 sm:p-10">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+                  <Globe2 size={20} />
+                </div>
+                <h3 className="font-display text-sm font-semibold sm:text-base">
+                  {dict.contactPage.regionalPhones.heading}
+                </h3>
+              </div>
+              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {dict.contactPage.regionalPhones.numbers.map((n) => (
+                  <a
+                    key={n.country}
+                    href={`tel:${n.value.replace(/[^\d+]/g, "")}`}
+                    className="flex flex-col gap-1 rounded-xl border border-border p-4 transition hover:border-accent/40"
+                  >
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                      {n.country}
+                    </span>
+                    <span className="font-display text-sm font-semibold">
+                      {n.value}
+                    </span>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </section>

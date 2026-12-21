@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, MapPin } from "lucide-react";
 import { getSiteTheme } from "@/lib/actions/theme";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -55,6 +55,21 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
                 </span>
               </Link>
               <p className="mt-3 text-sm text-white/60">{dict.footer.tagline}</p>
+              <div className="mt-5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-white/40">
+                  {dict.footer.officesLabel}
+                </h4>
+                <ul className="mt-3 flex flex-col gap-1.5 text-sm text-white/70">
+                  {dict.footer.offices.map((office) => (
+                    <li key={office.label} className="flex items-center gap-2">
+                      <MapPin size={14} className="shrink-0 text-white/40" />
+                      <span>
+                        {office.label} — {office.value}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <NewsletterForm dict={dict} locale={locale} />
             </div>
 
