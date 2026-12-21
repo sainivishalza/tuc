@@ -292,7 +292,16 @@
     ],
     "hours": "Our team is available Monday through Saturday, 9:00 AM to 6:00 PM Indian Standard Time. Messages received outside business hours are answered first thing the next working day.",
     "regions": "We serve clients in Hong Kong, India, and South Africa — with more regions coming soon.",
-    "whatsappCta": "Chat on WhatsApp"
+    "whatsappCta": "Chat on WhatsApp",
+    "regionalPhones": {
+      "heading": "Call Us Directly",
+      "numbers": [
+        { "country": "India", "value": "+91 98967 39100" },
+        { "country": "South Africa", "value": "+27 64 391 5941" },
+        { "country": "China", "value": "+86 178 7676 3143" },
+        { "country": "Hong Kong", "value": "+852 5344 0344" }
+      ]
+    }
   },
   "pricing": {
     "badge": "Pricing",
@@ -518,7 +527,13 @@
     "rights": "All rights reserved.",
     "servicesLabel": "Services",
     "companyLabel": "Company",
-    "resourcesLabel": "Resources"
+    "resourcesLabel": "Resources",
+    "officesLabel": "Registered Offices",
+    "offices": [
+      { "label": "India", "value": "Kaithal, Haryana" },
+      { "label": "Hong Kong", "value": "Kowloon" },
+      { "label": "China", "value": "Guangzhou" }
+    ]
   },
   "newsletter": {
     "label": "Get sourcing tips in your inbox",

@@ -292,7 +292,16 @@
     ],
     "hours": "我们的团队周一至周六上午9:00至下午6:00(印度标准时间)在线。非工作时间收到的消息将在下一个工作日第一时间回复。",
     "regions": "我们为香港、印度和南非的客户提供服务——更多地区即将开通。",
-    "whatsappCta": "WhatsApp 联系我们"
+    "whatsappCta": "WhatsApp 联系我们",
+    "regionalPhones": {
+      "heading": "直接致电我们",
+      "numbers": [
+        { "country": "印度", "value": "+91 98967 39100" },
+        { "country": "南非", "value": "+27 64 391 5941" },
+        { "country": "中国", "value": "+86 178 7676 3143" },
+        { "country": "香港", "value": "+852 5344 0344" }
+      ]
+    }
   },
   "pricing": {
     "badge": "价格",
@@ -518,7 +527,13 @@
     "rights": "版权所有。",
     "servicesLabel": "服务项目",
     "companyLabel": "公司",
-    "resourcesLabel": "资源"
+    "resourcesLabel": "资源",
+    "officesLabel": "注册办事处",
+    "offices": [
+      { "label": "印度", "value": "Kaithal, Haryana" },
+      { "label": "香港", "value": "九龙" },
+      { "label": "中国", "value": "广州" }
+    ]
   },
   "newsletter": {
     "label": "订阅采购资讯，直达您的邮箱",
