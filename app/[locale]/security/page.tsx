@@ -99,7 +99,7 @@ export default async function SecurityPage({
 
         {/* Legal registration */}
         <section className="px-4 pb-20 sm:px-6">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-6xl">
             <div className="mx-auto mb-10 max-w-2xl text-center">
               <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-accent">
                 <BadgeCheck size={14} />
@@ -109,7 +109,7 @@ export default async function SecurityPage({
                 {dict.security.licenses.subtitle}
               </p>
             </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {dict.security.licenses.items.map((item) => (
                 <div
                   key={item.regNumber}

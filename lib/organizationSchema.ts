@@ -36,6 +36,14 @@ export function getOrganizationJsonLd(description: string) {
         addressLocality: "Guangzhou",
         addressCountry: "CN",
       },
+      {
+        "@type": "PostalAddress",
+        streetAddress: "Fourth Floor, Rama House, 202 Dr Yusuf Dadoo Street",
+        addressLocality: "Durban",
+        addressRegion: "KwaZulu-Natal",
+        postalCode: "4001",
+        addressCountry: "ZA",
+      },
     ],
     contactPoint: [
       {
