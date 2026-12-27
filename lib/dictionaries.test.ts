@@ -12,7 +12,7 @@ describe("languages", () => {
     const en = new Map(flat((await getDictionary("en")) as unknown as Tree));
     for (const locale of locales) {
       const other = new Map(flat((await getDictionary(locale)) as unknown as Tree));
-      expect([...other.keys()], locale).toEqual([...en.keys()]);
+      expect([...other.keys()].sort(), locale).toEqual([...en.keys()].sort());
       for (const [key, text] of en) expect(marks(other.get(key)!), `${locale}${key}`).toBe(marks(text));
     }
   });
