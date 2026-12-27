@@ -28,7 +28,9 @@ const nextConfig = {
   // paths relative to its own package directory — bundling it into the
   // webpack graph breaks that resolution, so it must run as a plain
   // Node require() instead.
-  serverExternalPackages: ["pdfkit"],
+  // exceljs brings unzipper, which names an S3 package it only needs for S3 files. Loaded as a plain require(),
+  // that line never runs; bundled, webpack fails the whole build over it.
+  serverExternalPackages: ["pdfkit", "exceljs", "unzipper"],
   experimental: {
     // There is no single root layout (each language sets its own <html lang>), so the 404 page brings its own.
     globalNotFound: true,
