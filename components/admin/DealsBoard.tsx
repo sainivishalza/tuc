@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { moveDeal } from "@/lib/actions/deals";
 import { leadScore } from "@/lib/leadScore";
 import type { QuoteRequest } from "@/lib/supabase/types";
@@ -16,7 +17,7 @@ const COLUMNS: { status: QuoteRequest["status"]; label: string }[] = [
 ];
 const TONE = { Hot: "danger", Warm: "warning", Cold: "neutral" } as const;
 
-export default function DealsBoard({ deals }: { deals: QuoteRequest[] }) {
+export default function DealsBoard({ deals, owner }: { deals: QuoteRequest[]; owner: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -41,6 +42,7 @@ export default function DealsBoard({ deals }: { deals: QuoteRequest[] }) {
                     <div className="flex flex-col gap-2 border-t border-gray-100 pt-2 text-xs text-gray-700">
                       <p className="break-all">{deal.email}{deal.whatsapp ? ` · ${deal.whatsapp}` : ""}</p>
                       {deal.message && <p className="whitespace-pre-wrap">{deal.message}</p>}
+                      {owner && <Link href={`/admin/deals/${deal.id}`} className="font-semibold underline">Compare supplier prices</Link>}
                       <ReplyDraft kind="quote" id={deal.id} />
                     </div>
                   )}

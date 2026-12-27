@@ -15,7 +15,7 @@ export default async function DealsPage() {
   const content = (
     <>
       <PageHeader title="Deals" subtitle="Quote requests by stage, the most ready buyers first. Open a card to reply." />
-      <DealsBoard deals={deals} />
+      <DealsBoard deals={deals} owner={viewer.role === "owner"} />
     </>
   );
 
