@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { findCompanies, saveSearchKey, type Found } from "@/lib/actions/finder";
+import InquiryBox from "@/components/admin/InquiryBox";
 import { addEmailProspect } from "@/lib/actions/emailCampaigns";
 import { Button, Card, inputClass, labelClass } from "@/components/admin/ui";
 
@@ -59,7 +60,7 @@ export default function FinderPanel({ hasKey }: { hasKey: boolean }) {
 
       {results && (
         <div className="flex flex-col gap-2">
-          <p className="text-xs text-gray-500">Check each company before writing to it. Adding puts it in Email, Prospects. Nothing is sent from here.</p>
+          <p className="text-xs text-gray-500">Check each company before writing to it. Adding puts it in Email, Prospects. An email goes only when you press Send: one per address, 10 a day.</p>
           {results.length === 0 && <Card className="p-4 text-sm text-gray-600">No company sites found. Try other words.</Card>}
           {results.map((r) => (
             <Card key={r.domain} className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -73,6 +74,7 @@ export default function FinderPanel({ hasKey }: { hasKey: boolean }) {
               <Button size="sm" variant="secondary" disabled={isPending || !r.email || r.already} onClick={() => run(async () => { await addEmailProspect(r.email!, r.name, `${kind}: ${query} (${r.domain})`); setResults((all) => all!.map((x) => (x.domain === r.domain ? { ...x, already: true } : x))); })}>
                 {r.already ? "In the list" : "Add to prospects"}
               </Button>
+              {r.email && <InquiryBox kind={kind === "client" ? "client" : "supplier"} company={r.name} email={r.email} product={what} />}
             </Card>
           ))}
         </div>
