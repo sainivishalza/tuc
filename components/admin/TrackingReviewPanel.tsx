@@ -28,7 +28,7 @@ function Line({ row }: { row: TrackingReview }) {
 export default function TrackingReviewPanel({ reviews }: { reviews: TrackingReview[] }) {
   if (!reviews.length) return null;
   return (
-    <Card className="mb-6">
+    <Card>
       <h2 className="text-sm font-semibold text-gray-900">{reviews.length} tracking update{reviews.length === 1 ? "" : "s"} to check</h2>
       <p className="mt-1 text-sm text-gray-600">DDU56 wrote these in words the site does not know. Customers do not see them until you add them. If the status changed too, set it on the shipment.</p>
       <ul className="mt-3 flex flex-col gap-3">{reviews.map((row) => <Line key={row.id} row={row} />)}</ul>

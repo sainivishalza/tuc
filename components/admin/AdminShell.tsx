@@ -3,6 +3,7 @@ import { getPendingSupplierCount } from "@/lib/actions/suppliers";
 import { getPendingSourcingRequestCount } from "@/lib/actions/sourcingRequests";
 import { getPendingReviewCount } from "@/lib/actions/supplierReviews";
 import { getUnreadAdminMessageCount } from "@/lib/actions/supplierMessages";
+import { getTrackingAlertCount } from "@/lib/actions/trackingChecks";
 import Sidebar from "@/components/admin/Sidebar";
 import TopBar from "@/components/admin/TopBar";
 
@@ -27,12 +28,13 @@ export default async function AdminShell({
    * text-content-width column first. */
   fullWidth?: boolean;
 }) {
-  const [activeQuotes, pendingSuppliers, pendingSourcingRequests, pendingReviews, unreadMessages] = await Promise.all([
+  const [activeQuotes, pendingSuppliers, pendingSourcingRequests, pendingReviews, unreadMessages, trackingAlerts] = await Promise.all([
     getActiveQuoteCount(),
     getPendingSupplierCount(),
     getPendingSourcingRequestCount(),
     getPendingReviewCount(),
     getUnreadAdminMessageCount(),
+    getTrackingAlertCount(),
   ]);
 
   const notifications = [
@@ -41,6 +43,7 @@ export default async function AdminShell({
     { label: "Sourcing requests awaiting review", count: pendingSourcingRequests, href: "/admin/sourcing-requests" },
     { label: "Reviews awaiting moderation", count: pendingReviews, href: "/admin/reviews" },
     { label: "Unread supplier messages", count: unreadMessages, href: "/admin/suppliers" },
+    { label: "Tracking updates and problems", count: trackingAlerts, href: "/admin/shipments" },
   ];
 
   return (

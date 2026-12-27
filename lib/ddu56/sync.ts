@@ -5,11 +5,13 @@ import { notifySyncUpdates } from "@/lib/notify";
 import { flagOn } from "@/lib/flagStore";
 import { askAi } from "@/lib/ai/store";
 import { parseEvents, planUpdate, type RawEvent } from "@/lib/ddu56/parse";
+import type { PastedShipment } from "@/lib/ddu56/paste";
+import type { CheckKind, TrackingChange } from "@/lib/ddu56/check";
 
 // The address DDU56's own search box opens. It has no https version.
 const PAGE = "http://218.244.139.186:9999";
 const PER_SEARCH = 10;
-const PAUSE_MS = 1000;
+const PAUSE_MS = 700;
 
 async function post(path: string, body: Record<string, string>): Promise<string> {
   const res = await fetch(`${PAGE}/${path}`, { method: "POST", body: new URLSearchParams(body), headers: { "X-Requested-With": "XMLHttpRequest" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20_000) });
@@ -21,7 +23,13 @@ async function post(path: string, body: Record<string, string>): Promise<string>
 
 /** The page's own id for each number it knows. */
 async function findIds(numbers: string[]): Promise<Map<string, string>> {
-  const answer = JSON.parse(await post("trackList", { "searchList.waybillnumber": numbers.join("\n"), "searchListField.waybillnumber": "border.waybillnumber", searchLang: "en" })) as { code?: number; msg?: string; data?: { pkid?: number; waybillnumber?: string }[] };
+  const text = await post("trackList", { "searchList.waybillnumber": numbers.join("\n"), "searchListField.waybillnumber": "border.waybillnumber", searchLang: "en" });
+  let answer: { code?: number; msg?: string; data?: { pkid?: number; waybillnumber?: string }[] };
+  try {
+    answer = JSON.parse(text);
+  } catch {
+    throw new Error("DDU56's tracking page has changed and could not be read.");
+  }
   if (answer.code !== 0) throw new Error(`DDU56's tracking page: ${String(answer.msg ?? "no answer").slice(0, 200)}`);
   return new Map((answer.data ?? []).filter((r) => r.pkid && r.waybillnumber && numbers.includes(r.waybillnumber)).map((r) => [r.waybillnumber!, String(r.pkid)]));
 }
@@ -29,13 +37,14 @@ async function findIds(numbers: string[]): Promise<Map<string, string>> {
 interface Row {
   id: string;
   tracking_number: string;
+  carrier_reference_no: string | null;
   status: string;
   current_location: string | null;
   customer_email: string | null;
   [milestone: string]: string | null;
 }
 
-const FIELDS = "id, tracking_number, status, current_location, customer_email, milestone_received_at, milestone_shipped_at, milestone_departed_at, milestone_arrived_at, milestone_delivered_at";
+const FIELDS = "id, tracking_number, carrier_reference_no, status, current_location, customer_email, milestone_received_at, milestone_shipped_at, milestone_departed_at, milestone_arrived_at, milestone_delivered_at";
 
 async function draftFor(event: RawEvent): Promise<string> {
   const answer = await askAi(
@@ -48,7 +57,7 @@ async function draftFor(event: RawEvent): Promise<string> {
   return (answer?.text ?? "").trim().slice(0, 500);
 }
 
-async function saveShipment(row: Row, raw: RawEvent[]): Promise<{ added: number; review: number }> {
+async function saveShipment(row: Row, raw: RawEvent[]): Promise<{ change: TrackingChange | null; review: number }> {
   const db = getSupabaseAdminClient();
   const [{ data: saved, error }, { data: looked, error: reviewError }] = await Promise.all([
     db.from("shipment_events").select("event_at, description").eq("shipment_id", row.id),
@@ -62,11 +71,12 @@ async function saveShipment(row: Row, raw: RawEvent[]): Promise<{ added: number;
     if (addError) throw new Error(addError.message);
   }
 
-  const seen = new Set((looked ?? []).map((r) => `${new Date(r.event_at).getTime()}|${r.original}`));
+  // Pasted text has no seconds, so the same line can come with two times.
+  const seen = new Set((looked ?? []).map((r) => `${new Date(r.event_at).toISOString().slice(0, 16)}|${r.original}`));
   let review = 0;
   for (const event of plan.review) {
     const original = `${event.place ? `[${event.place}] ` : ""}${event.text}`;
-    if (seen.has(`${new Date(event.at).getTime()}|${original}`)) continue;
+    if (seen.has(`${event.at.slice(0, 16)}|${original}`)) continue;
     const { error: saveError } = await db.from("tracking_reviews").upsert({ shipment_id: row.id, event_at: event.at, original, draft: await draftFor(event) }, { onConflict: "shipment_id,event_at,original", ignoreDuplicates: true });
     if (saveError) throw new Error(saveError.message);
     review++;
@@ -82,50 +92,130 @@ async function saveShipment(row: Row, raw: RawEvent[]): Promise<{ added: number;
   const { error: updateError } = await db.from("shipments").update(update).eq("id", row.id);
   if (updateError) throw new Error(updateError.message);
 
-  if ((plan.add.length || status) && row.customer_email && (await flagOn("trackingEmails"))) {
-    await notifySyncUpdates({ customerEmail: row.customer_email, trackingNumber: row.tracking_number, newStatus: status, newEventCount: plan.add.length, latestDescription: plan.add.at(-1)?.description ?? null });
+  if (!plan.add.length && !status) return { change: null, review };
+  const latest = plan.add.at(-1)?.description ?? "";
+  if (row.customer_email && (await flagOn("trackingEmails"))) {
+    await notifySyncUpdates({ customerEmail: row.customer_email, trackingNumber: row.tracking_number, newStatus: status, newEventCount: plan.add.length, latestDescription: latest || null });
   }
-  return { added: plan.add.length, review };
+  return { change: { id: row.id, number: row.tracking_number, added: plan.add.length, status, latest }, review };
 }
 
-async function syncRows(rows: Row[]): Promise<{ added: number; review: number; missing: string[]; failed: string[] }> {
-  const total = { added: 0, review: 0, missing: [] as string[], failed: [] as string[] };
-  for (let from = 0; from < rows.length; from += PER_SEARCH) {
-    const part = rows.slice(from, from + PER_SEARCH);
+interface Done {
+  checked: number;
+  changes: TrackingChange[];
+  review: number;
+  missing: string[];
+  failed: string[];
+}
+
+async function syncRows(rows: Row[], pasted: Map<string, RawEvent[]> = new Map()): Promise<Done> {
+  const done: Done = { checked: rows.length, changes: [], review: 0, missing: [], failed: [] };
+  const save = async (row: Row, read: () => Promise<RawEvent[]>) => {
+    try {
+      const raw = await read();
+      // The page knows the shipment but no line could be read: its layout has changed.
+      if (!raw.length) throw new Error("no updates could be read, the page may have changed");
+      const { change, review } = await saveShipment(row, raw);
+      if (change) done.changes.push(change);
+      done.review += review;
+    } catch (err) {
+      done.failed.push(`${row.tracking_number}: ${err instanceof Error ? err.message : "failed"}`);
+    }
+  };
+  for (const row of rows) if (pasted.has(row.id)) await save(row, async () => pasted.get(row.id)!);
+  const online = rows.filter((row) => !pasted.has(row.id));
+  for (let from = 0; from < online.length; from += PER_SEARCH) {
+    const part = online.slice(from, from + PER_SEARCH);
     const ids = await findIds(part.map((r) => r.tracking_number));
     for (const row of part) {
       const id = ids.get(row.tracking_number);
       if (!id) {
-        total.missing.push(row.tracking_number);
+        done.missing.push(row.tracking_number);
         continue;
       }
-      try {
-        const raw = parseEvents(await post("trackItem", { orderpkid: id, waybillnumber: row.tracking_number, searchLang: "en" }));
-        // The page knows the shipment but no line could be read: its layout has changed.
-        if (!raw.length) throw new Error("no updates could be read");
-        const done = await saveShipment(row, raw);
-        total.added += done.added;
-        total.review += done.review;
-      } catch (err) {
-        total.failed.push(`${row.tracking_number}: ${err instanceof Error ? err.message : "failed"}`);
-      }
+      await save(row, async () => parseEvents(await post("trackItem", { orderpkid: id, waybillnumber: row.tracking_number, searchLang: "en" })));
       await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
     }
   }
-  return total;
+  return done;
 }
 
-/** Every shipment on the way with a carrier set to DDU56. Runs by itself every three hours. */
-export async function syncDdu56(): Promise<void> {
+let busy = false;
+
+/** Starts a check and keeps its result in tracking_checks. `done` resolves with the problem that stopped it, or null. */
+async function startCheck(kind: CheckKind, work: () => Promise<Done & { unmatched?: string[] }>): Promise<{ id: string; done: Promise<string | null> } | null> {
+  if (busy) return null;
+  busy = true;
+  const db = getSupabaseAdminClient();
+  const { data, error } = await db.from("tracking_checks").insert({ kind }).select("id").single();
+  if (error || !data) {
+    busy = false;
+    throw new Error(error?.message ?? "The check could not start.");
+  }
+  const finish = (async () => {
+    let result: Record<string, unknown> = {};
+    let problem: string | null = null;
+    try {
+      const done = await work();
+      result = { ...done, unmatched: done.unmatched ?? [] };
+    } catch (err) {
+      problem = (err instanceof Error ? err.message : "The check failed.").slice(0, 500);
+      result = { problem };
+    }
+    const { error: saveError } = await db.from("tracking_checks").update({ ...result, finished_at: new Date().toISOString() }).eq("id", data.id);
+    if (saveError) console.error("[ddu56]", saveError.message);
+    return problem;
+  })().finally(() => (busy = false));
+  return { id: data.id, done: finish };
+}
+
+/** Shipments on the way with a carrier set to DDU56. Delivered ones are finished and are not asked about again. */
+async function openRows(): Promise<Row[]> {
   const db = getSupabaseAdminClient();
   const { data: carriers, error } = await db.from("carriers").select("id").eq("api_provider", "ddu56");
   if (error) throw new Error(error.message);
-  if (!carriers?.length) return;
+  if (!carriers?.length) return [];
   const { data: rows, error: rowsError } = await db.from("shipments").select(FIELDS).in("carrier_id", carriers.map((c) => c.id)).neq("status", "delivered");
   if (rowsError) throw new Error(rowsError.message);
-  const done = await syncRows((rows ?? []) as unknown as Row[]);
-  // Shown on the System page.
-  if (done.failed.length) throw new Error(done.failed.join("; ").slice(0, 500));
+  return (rows ?? []) as unknown as Row[];
+}
+
+/** Runs by itself once a week. */
+export async function syncDdu56(): Promise<void> {
+  const rows = await openRows();
+  if (!rows.length) return;
+  const check = await startCheck("weekly", () => syncRows(rows));
+  const problem = await check?.done;
+  // Shown on the System page, and tried again the next day.
+  if (problem) throw new Error(problem);
+}
+
+/** Checks every open shipment now. Goes on after the button's own request has ended. */
+export async function startFullCheck(): Promise<string | null> {
+  return (await startCheck("button", async () => syncRows(await openRows())))?.id ?? null;
+}
+
+/** Updates the shipments whose numbers were pasted, from the pasted updates or else from the page. */
+export async function startPasteCheck(pasted: PastedShipment[]): Promise<string | null> {
+  const check = await startCheck("paste", async () => {
+    const { data, error } = await getSupabaseAdminClient().from("shipments").select(FIELDS);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as unknown as Row[];
+    const matched = new Map<string, Row>();
+    const events = new Map<string, RawEvent[]>();
+    const unmatched: string[] = [];
+    for (const { number, events: own } of pasted) {
+      const row = rows.find((r) => r.tracking_number.toUpperCase() === number) ?? rows.find((r) => r.carrier_reference_no?.toUpperCase() === number);
+      if (!row) {
+        unmatched.push(number);
+        continue;
+      }
+      matched.set(row.id, row);
+      if (own.length) events.set(row.id, own);
+    }
+    return { ...(await syncRows([...matched.values()], events)), unmatched };
+  });
+  return check?.id ?? null;
 }
 
 export async function syncOneDdu56(shipmentId: string): Promise<{ ok: boolean; message: string }> {
@@ -135,7 +225,8 @@ export async function syncOneDdu56(shipmentId: string): Promise<{ ok: boolean; m
     const done = await syncRows([data as unknown as Row]);
     if (done.failed.length) return { ok: false, message: done.failed[0] };
     if (done.missing.length) return { ok: false, message: "DDU56 does not know this tracking number yet." };
-    return { ok: true, message: `DDU56: ${done.added} new update${done.added === 1 ? "" : "s"}, ${done.review} to check.` };
+    const added = done.changes[0]?.added ?? 0;
+    return { ok: true, message: `DDU56: ${added} new update${added === 1 ? "" : "s"}, ${done.review} to check.` };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "DDU56 could not be reached." };
   }

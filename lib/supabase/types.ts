@@ -597,6 +597,8 @@ export interface Shipment {
   pod_file_path: string | null;
   /** Last time this shipment's status/events were pulled from the carrier's API (null if never synced or manually tracked). */
   last_api_sync_at: string | null;
+  /** When this customer was asked for a review, or passed over. */
+  review_asked_at: string | null;
   visible: boolean;
   created_at: string;
   updated_at: string;

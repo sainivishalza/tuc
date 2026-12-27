@@ -46,7 +46,7 @@ export default async function CarriersAdminPage() {
               <select name="api_provider" defaultValue="" className={inputClass}>
                 <option value="">Manual (you enter updates yourself)</option>
                 <option value="dhl">DHL API (live tracking pulled automatically)</option>
-                <option value="ddu56">DDU56 tracking page (checked every 3 hours)</option>
+                <option value="ddu56">DDU56 tracking page (checked once a week)</option>
               </select>
             </div>
           </div>

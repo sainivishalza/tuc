@@ -12,7 +12,7 @@ import { autoSyncIfStale } from "@/lib/actions/dhlSync";
 import { notifyStatusChange, notifyNewUpdate } from "@/lib/notify";
 import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
 import type { Shipment, PublicShipment, ShipmentStatus, ShipmentEvent } from "@/lib/supabase/types";
-import { expectedArrival } from "@/lib/shipmentWatch";
+import { expectedArrival, expectedDelivery } from "@/lib/shipmentWatch";
 
 const BUCKET = "packing-lists";
 
@@ -246,7 +246,9 @@ export async function getShipmentKpiCounts(): Promise<{ inTransit: number; inspe
 export interface ShipmentListItem extends Shipment {
   first_event_at: string | null;
   last_event_at: string | null;
+  last_event: string | null;
   expected_arrival: string | null;
+  expected_delivery: string | null;
 }
 
 export async function getAllShipments(): Promise<ShipmentListItem[]> {
@@ -260,9 +262,11 @@ export async function getAllShipments(): Promise<ShipmentListItem[]> {
   if (error) throw new Error(error.message);
 
   const eventsByShipment = Map.groupBy(events ?? [], (ev) => ev.shipment_id as string);
+  const trip = (s: Shipment) => ({ received: s.milestone_received_at, departed: s.milestone_departed_at, arrived: s.milestone_arrived_at, delivered: s.milestone_delivered_at });
+  const past = (shipments as Shipment[]).filter((s) => s.status === "delivered").map(trip);
   const items: ShipmentListItem[] = (shipments as Shipment[]).map((s) => {
     const own = (eventsByShipment.get(s.id) ?? []).sort((a, b) => new Date(a.event_at).getTime() - new Date(b.event_at).getTime());
-    return { ...s, first_event_at: own[0]?.event_at ?? null, last_event_at: own.at(-1)?.event_at ?? null, expected_arrival: expectedArrival(s.status, own) };
+    return { ...s, first_event_at: own[0]?.event_at ?? null, last_event_at: own.at(-1)?.event_at ?? null, last_event: own.at(-1)?.description ?? null, expected_arrival: expectedArrival(s.status, own), expected_delivery: s.status === "delivered" ? null : expectedDelivery(trip(s), past, Date.now()) };
   });
 
   // Delivered shipments sink to the bottom — they're done, so they

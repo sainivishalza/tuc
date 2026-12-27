@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { requireAdminPage } from "@/lib/adminAuth";
 import { getAllShipments } from "@/lib/actions/shipments";
 import { getAllCarriers } from "@/lib/actions/carriers";
@@ -6,7 +6,11 @@ import AdminShell from "@/components/admin/AdminShell";
 import { Card, PageHeader, LinkButton } from "@/components/admin/ui";
 import TrackingReviewPanel from "@/components/admin/TrackingReviewPanel";
 import { getTrackingReviews } from "@/lib/actions/trackingReviews";
-import { needsLook } from "@/lib/shipmentWatch";
+import TrackingCheckPanel from "@/components/admin/TrackingCheckPanel";
+import ReviewRequestPanel from "@/components/admin/ReviewRequestPanel";
+import { getTrackingChecks } from "@/lib/actions/trackingChecks";
+import { checkWarning } from "@/lib/ddu56/check";
+import { askForReview, needsLook } from "@/lib/shipmentWatch";
 import ShipmentKanban from "@/components/admin/ShipmentKanban";
 import ShipmentsListView from "@/components/admin/ShipmentsListView";
 import ShipmentsViewSwitcher from "@/components/admin/ShipmentsViewSwitcher";
@@ -18,9 +22,11 @@ export const metadata = {
 
 export default async function ShipmentsAdminPage() {
   await requireAdminPage();
-  const [shipments, carriers, reviews] = await Promise.all([getAllShipments(), getAllCarriers(), getTrackingReviews()]);
-  const automatic = new Set(carriers.filter((c) => c.api_provider === "ddu56").map((c) => c.id));
-  const look = needsLook(shipments.map((s) => ({ ...s, automatic: !!s.carrier_id && automatic.has(s.carrier_id) })), new Date().getTime());
+  const [shipments, carriers, reviews, checks] = await Promise.all([getAllShipments(), getAllCarriers(), getTrackingReviews(), getTrackingChecks()]);
+  const now = new Date().getTime();
+  const missing = new Set(checks.find((c) => c.kind !== "paste" && c.finished_at)?.missing);
+  const look = needsLook(shipments.map((s) => ({ ...s, not_found: missing.has(s.tracking_number) })), now);
+  const reviewRows = askForReview(shipments).map(({ id, tracking_number, customer_name, customer_email }) => ({ id, tracking_number, customer_name, customer_email }));
   const carrierById = new Map(carriers.map((c) => [c.id, c.name]));
 
   return (
@@ -38,16 +44,24 @@ export default async function ShipmentsAdminPage() {
           </>
         }
         action={
-          <LinkButton href="/admin/shipments/new">
-            <Plus size={15} />
-            New shipment
-          </LinkButton>
+          <div className="flex flex-wrap gap-2">
+            {/* A download, not a page: the router must not open it. */}
+            <a href="/api/admin/export/shipments" download className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-gray-50">
+              <Download size={15} />
+              Excel (CSV)
+            </a>
+            <LinkButton href="/admin/shipments/new">
+              <Plus size={15} />
+              New shipment
+            </LinkButton>
+          </div>
         }
       />
 
+      {carriers.some((c) => c.api_provider === "ddu56") && <TrackingCheckPanel checks={checks} warning={checkWarning(checks, now)} />}
       <TrackingReviewPanel reviews={reviews} />
       {look.length > 0 && (
-        <Card className="mb-6">
+        <Card>
           <h2 className="text-sm font-semibold text-gray-900">{look.length} shipment{look.length === 1 ? "" : "s"} to look at</h2>
           <p className="mt-1 text-sm text-gray-600">Ask the carrier about these before the customer asks you.</p>
           <ul className="mt-3 flex flex-col gap-2">
@@ -61,6 +75,8 @@ export default async function ShipmentsAdminPage() {
           </ul>
         </Card>
       )}
+
+      <ReviewRequestPanel rows={reviewRows} />
 
       <ShipmentsViewSwitcher
         board={<ShipmentKanban shipments={shipments} />}

@@ -69,6 +69,12 @@ function placeName(place: string): string | null {
   return latin ? latin[1].trim() : (PLACES[place] ?? null);
 }
 
+/** Copied text puts the place in front of the line without brackets. An unknown place stays in the text, so a person sees it. */
+export function splitPlace(line: string): { place: string; text: string } {
+  const m = line.match(/^([A-Za-z ]+（([^（）]+)）|[^\sA-Za-z（）]+)\s+(.+)$/);
+  return m && PLACES[m[2] ?? m[1]] ? { place: m[1], text: m[3] } : { place: "", text: line };
+}
+
 /** "2026-11-19 12:25:54" in China is 04:25:54 in UTC. */
 export function chinaTime(text: string): string | null {
   const m = text.match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/);

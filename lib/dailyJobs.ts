@@ -11,10 +11,10 @@ import { sendFormReminders } from "@/lib/crm/reminders";
 import { syncDdu56 } from "@/lib/ddu56/sync";
 
 const HOURS = 3_600_000;
-const JOBS: { name: string; everyHours: number; run: () => Promise<unknown> }[] = [
+const JOBS: { name: string; everyHours: number; retryHours?: number; run: () => Promise<unknown> }[] = [
   { name: "alerts", everyHours: 23, run: runAlerts },
   { name: "form-reminders", everyHours: 6, run: sendFormReminders },
-  { name: "ddu56-tracking", everyHours: 3, run: syncDdu56 },
+  { name: "ddu56-tracking", everyHours: 7 * 24, retryHours: 24, run: syncDdu56 },
   { name: "ending-checks", everyHours: 23, run: noteEndingChecks },
   { name: "photo-check", everyHours: 6, run: checkOlderPhotos },
   { name: "social-posts", everyHours: 0.1, run: runSocialPosts },
@@ -23,13 +23,14 @@ const JOBS: { name: string; everyHours: number; run: () => Promise<unknown> }[] 
 ];
 
 export async function runDueJobs(now = Date.now()): Promise<string[]> {
-  const { data, error } = await getSupabaseAdminClient().from("cron_runs").select("name, last_run_at").in("name", JOBS.map((j) => j.name));
+  const { data, error } = await getSupabaseAdminClient().from("cron_runs").select("name, last_run_at, last_ok").in("name", JOBS.map((j) => j.name));
   // Without knowing what already ran, running again could write to people twice.
   if (error) return [];
   const last = new Map((data ?? []).map((r) => [String(r.name), new Date(r.last_run_at).getTime()]));
+  const failed = new Set((data ?? []).filter((r) => r.last_ok === false).map((r) => String(r.name)));
   const ran: string[] = [];
   for (const job of JOBS) {
-    if (now - (last.get(job.name) ?? 0) < job.everyHours * HOURS) continue;
+    if (now - (last.get(job.name) ?? 0) < (failed.has(job.name) ? (job.retryHours ?? job.everyHours) : job.everyHours) * HOURS) continue;
     try {
       await job.run();
       await recordCronRun(job.name, true);
