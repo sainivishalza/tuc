@@ -5,6 +5,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
 import { DEAL_BUCKET, roomUser, type DealMessage, type RoomUser } from "@/lib/dealRoom";
 import { sharedFileType } from "@/lib/fileTypes";
+import { cleanImage } from "@/lib/images";
 
 export async function getRoom(quoteId: string): Promise<{ user: RoomUser; messages: DealMessage[] } | null> {
   const user = await roomUser(quoteId);
@@ -29,8 +30,10 @@ export async function postRoomMessage(quoteId: string, formData: FormData): Prom
     const bytes = new Uint8Array(await file.arrayBuffer());
     const type = sharedFileType(file.name, bytes);
     if (!type) return { error: "Send a PDF, picture, Excel or Word file." };
+    const content = type.mime.startsWith("image/") ? await cleanImage(bytes) : bytes;
+    if (!content) return { error: "This picture could not be read. Try another one." };
     const file_path = `${quoteId}/${crypto.randomUUID()}.${type.ext}`;
-    const { error } = await supabase.storage.from(DEAL_BUCKET).upload(file_path, bytes, { contentType: type.mime });
+    const { error } = await supabase.storage.from(DEAL_BUCKET).upload(file_path, content, { contentType: type.mime });
     if (error) return { error: "The file could not be saved. Please try again." };
     stored = { file_path, file_name: file.name.replace(/[^\p{L}\p{N}._ -]/gu, "_").slice(-120) };
   }

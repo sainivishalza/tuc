@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Pencil, Trash2, X, PackageX } from "lucide-react";
 import { createProduct, updateProduct, deleteProduct } from "@/lib/actions/supplierProducts";
+import { productQuality } from "@/lib/productQuality";
 import type { SupplierProduct, SourcingCategory, PriceTier } from "@/lib/supabase/types";
 
 const inputClass =
@@ -380,6 +381,7 @@ export default function SupplierProductsManager({
                 </span>
               </div>
               <p className="text-xs text-muted">{formatPriceRange(p.price_tiers, p.price_unit)}</p>
+              <p className="text-xs text-muted">Page {productQuality(p).percent}% complete{productQuality(p).missing[0] ? `. ${productQuality(p).missing[0]}.` : ""}</p>
               <div className="mt-1 flex items-center gap-2">
                 <button
                   type="button"

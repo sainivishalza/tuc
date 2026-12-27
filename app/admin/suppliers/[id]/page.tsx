@@ -8,6 +8,7 @@ import { getMessagesForSupplier } from "@/lib/actions/supplierMessages";
 import SupplierEditForm from "@/components/admin/SupplierEditForm";
 import SupplierMessageThread from "@/components/admin/SupplierMessageThread";
 import SupplierChecksPanel from "@/components/admin/SupplierChecksPanel";
+import { getSupplierScore } from "@/lib/actions/supplierTrust";
 import { getSupplierChecks } from "@/lib/actions/supplierChecks";
 import AdminShell from "@/components/admin/AdminShell";
 import { BackLink, PageHeader, Card } from "@/components/admin/ui";
@@ -27,7 +28,8 @@ export default async function EditSupplierPage({
 
   if (!supplier) notFound();
 
-  const [checks, categories, selectedCategoryIds, messages, referrer] = await Promise.all([
+  const [score, checks, categories, selectedCategoryIds, messages, referrer] = await Promise.all([
+    getSupplierScore(supplier),
     getSupplierChecks(id),
     getAllCategories(),
     getSupplierCategoryIds(id),
@@ -64,6 +66,12 @@ export default async function EditSupplierPage({
 
       <Card className="max-w-3xl">
         <SupplierEditForm supplier={supplier} categories={categories} selectedCategoryIds={selectedCategoryIds} />
+      </Card>
+
+      <Card className="max-w-3xl">
+        <h2 className="font-admin-display text-base font-semibold text-gray-900">Trust score: {score.score} of 100</h2>
+        <p className="mb-2 mt-1 text-sm text-gray-500">Counted from what is on file. Only you see it.</p>
+        {score.parts.map((p) => <p key={p.label} className="flex justify-between gap-4 text-sm text-gray-700"><span>{p.label}</span><span className="tabular-nums">{p.of ? `${p.got} / ${p.of}` : p.got}</span></p>)}
       </Card>
 
       <Card className="max-w-3xl">

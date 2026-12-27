@@ -29,6 +29,7 @@ import {
   KeyRound,
   Bot,
   Search,
+  FileSignature,
   History,
   ListTodo,
   MessageSquareQuote,
@@ -62,6 +63,13 @@ export const adminFeatures: AdminFeature[] = [
     href: "/admin/templates",
     status: "live",
     icon: MessageSquareQuote,
+  },
+  {
+    title: "Supplier agreement",
+    description: "The text suppliers sign online, and who has signed.",
+    href: "/admin/agreement",
+    status: "live",
+    icon: FileSignature,
   },
   {
     title: "Changes",

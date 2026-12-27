@@ -1,5 +1,7 @@
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { cleanImage } from "@/lib/images";
+import { flagOn } from "@/lib/flagStore";
 
 // Shared by both the admin supplier editor and the supplier's own
 // self-service profile edit. Kept out of any "use server" action file —
@@ -69,11 +71,19 @@ export async function validateAndUploadFile(
     return { ok: false, message: `That ${field.replace(/_/g, " ")} file doesn't look valid. Try a different file.` };
   }
 
+  let content: ArrayBuffer | Buffer = arrayBuffer;
+  if (file.type.startsWith("image/")) {
+    const mark = field.startsWith("gallery_") && pathPrefix.includes("/products/") && (await flagOn("watermark"));
+    const clean = await cleanImage(new Uint8Array(arrayBuffer), { mark });
+    if (!clean) return { ok: false, message: `That ${field.replace(/_/g, " ")} picture could not be read. Try a different file.` };
+    content = clean;
+  }
+
   const ext = file.type === "application/pdf" ? "pdf" : file.type.split("/")[1];
   const path = `${pathPrefix}/${field}-${Date.now()}.${ext}`;
 
   const supabase = getSupabaseAdminClient();
-  const { error } = await supabase.storage.from(BUCKET).upload(path, arrayBuffer, {
+  const { error } = await supabase.storage.from(BUCKET).upload(path, content, {
     contentType: file.type,
     upsert: true,
   });

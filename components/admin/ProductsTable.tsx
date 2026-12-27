@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Search, PackageX } from "lucide-react";
 import type { AdminSupplierProduct } from "@/lib/actions/supplierProducts";
 import { reviewProduct } from "@/lib/actions/supplierProducts";
+import { productQuality } from "@/lib/productQuality";
 import { useRun } from "@/components/admin/useRun";
 import { Badge, Button, EmptyState, inputClass } from "@/components/admin/ui";
 
@@ -89,6 +90,8 @@ export default function ProductsTable({ products, initialSearch = "" }: { produc
                           <Link href={`/admin/products/${p.id}`} className="font-medium text-gray-900 hover:underline" onClick={(e) => e.stopPropagation()}>
                             {p.title}
                           </Link>
+                          <span className="text-xs text-gray-400" title={productQuality(p).missing.join(". ")}>{productQuality(p).percent}% complete</span>
+                          {p.photo_note && <Badge tone="danger">{p.photo_note}</Badge>}
                         </div>
                       </td>
                       <td className="px-3 py-3 text-gray-600">{p.supplier_company_name}</td>

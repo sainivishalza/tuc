@@ -5,6 +5,7 @@ import { requireAdminAction } from "@/lib/adminAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { DEAL_BUCKET, roomUser } from "@/lib/dealRoom";
 import { sharedFileType } from "@/lib/fileTypes";
+import { cleanImage } from "@/lib/images";
 import { logChange } from "@/lib/adminLog";
 import { readPoints, type Inspection } from "@/lib/crm/inspections";
 
@@ -39,8 +40,10 @@ export async function saveInspection(quoteId: string, id: string | null, formDat
     const bytes = new Uint8Array(await file.arrayBuffer());
     const type = sharedFileType(file.name, bytes);
     if (!type?.mime.startsWith("image/")) return { error: `${file.name} is not a picture we can use.` };
+    const content = await cleanImage(bytes);
+    if (!content) return { error: `${file.name} could not be read. Try another picture.` };
     const path = `${quoteId}/inspection-${crypto.randomUUID()}.${type.ext}`;
-    const { error } = await supabase.storage.from(DEAL_BUCKET).upload(path, bytes, { contentType: type.mime });
+    const { error } = await supabase.storage.from(DEAL_BUCKET).upload(path, content, { contentType: type.mime });
     if (error) return { error: "A photo could not be saved. Please try again." };
     photos.push(path);
   }

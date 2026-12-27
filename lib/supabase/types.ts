@@ -479,6 +479,8 @@ export interface SupplierProduct {
   /** A new product waits here for the owner's yes before buyers can see it. */
   review_status: "pending" | "approved" | "rejected";
   approved_at: string | null;
+  /** Set when a photo also belongs to another supplier. For the owner only. */
+  photo_note: string | null;
   /** Separate from `status` (which is a visibility toggle) — this is a
    * fulfillment signal buyers actually care about when comparing
    * products: can they ship from stock, or does this need a production

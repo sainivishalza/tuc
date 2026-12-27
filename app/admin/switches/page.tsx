@@ -12,7 +12,7 @@ export default async function Page() {
   await requireAdminPage();
   return (
     <AdminShell current="/admin/switches">
-      <PageHeader title="Switches" subtitle="These features write to people or post outside. Each one is off until you switch it on here." />
+      <PageHeader title="Switches" subtitle="Features that write to people, post outside or change photos. Each one is off until you switch it on here." />
       <SwitchesPanel flags={await getFlags()} />
     </AdminShell>
   );

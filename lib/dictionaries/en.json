@@ -1269,6 +1269,11 @@
     "hsNone": "No code found just now. Add the material and the use, or try again later.",
     "hsWarning": "Written by AI and may be wrong. Only customs or a licensed broker can confirm the code and the duty.",
     "hsCheck": "Check the code and the duty",
-    "hsCheckText": "Look the code up in the official tariff of the country you import to:"
+    "hsCheckText": "Look the code up in the official tariff of the country you import to:",
+    "scamTitle": "Scams to watch for when buying from China",
+    "scamText": "Eight common tricks, how to spot them and what to do. Most cost nothing to avoid.",
+    "scamSign": "What you see:",
+    "scamAct": "What to do:",
+    "scamAsk": "Not sure about a supplier? Ask us before you pay."
   }
 }

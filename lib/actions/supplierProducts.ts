@@ -3,9 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
+import { logChange } from "@/lib/adminLog";
 import { requireSupplierEmailAction } from "@/lib/supplierAuth";
 import { processGalleryUpload } from "@/lib/supplierFileUpload";
 import { parseCsv } from "@/lib/csv";
+import { after } from "next/server";
+import { checkProductPhotos } from "@/lib/photoCheck";
 import { isApproved, reviewAfterEdit } from "@/lib/productReview";
 import type { SupplierProduct, PublicSupplierProduct, PriceTier } from "@/lib/supabase/types";
 
@@ -108,7 +111,7 @@ export async function getMyProducts(): Promise<SupplierProduct[]> {
     .eq("supplier_id", supplierId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return data as SupplierProduct[];
+  return (data as SupplierProduct[]).map((p) => ({ ...p, photo_note: null }));
 }
 
 export async function createProduct(
@@ -131,6 +134,7 @@ export async function createProduct(
     .single();
   if (error) return { success: false, error: "Something went wrong. Please try again." };
 
+  after(() => checkProductPhotos({ id: data.id as string, supplier_id: supplierId, image_urls: galleryResult.urls }));
   revalidateProductPaths(supplierId, data.id as string);
   return { success: true, id: data.id as string };
 }
@@ -264,6 +268,7 @@ export async function updateProduct(
     .eq("id", id);
   if (error) return { success: false, error: "Something went wrong. Please try again." };
 
+  after(() => checkProductPhotos({ id, supplier_id: supplierId, image_urls: galleryResult.urls }));
   revalidateProductPaths(supplierId, id);
   return { success: true };
 }
@@ -314,6 +319,7 @@ export async function getPublicProducts(): Promise<PublicSupplierProduct[]> {
   const [rows, cats] = await Promise.all([fetchActiveApprovedProducts(), categoryMap()]);
   return rows.map((r) => ({
     ...r.product,
+    photo_note: null,
     category_name: r.product.category_id ? cats.get(r.product.category_id) ?? null : null,
     supplier_company_name: r.supplierName,
   }));
@@ -326,6 +332,7 @@ export async function getPublicProductById(id: string): Promise<PublicSupplierPr
   const cats = await categoryMap();
   return {
     ...row.product,
+    photo_note: null,
     category_name: row.product.category_id ? cats.get(row.product.category_id) ?? null : null,
     supplier_company_name: row.supplierName,
   };
@@ -351,6 +358,7 @@ export async function getProductsBySupplier(supplierId: string): Promise<PublicS
 
   return ((products ?? []) as SupplierProduct[]).filter(isApproved).map((p) => ({
     ...p,
+    photo_note: null,
     category_name: p.category_id ? cats.get(p.category_id) ?? null : null,
     supplier_company_name: supplier.company_name as string,
   }));
@@ -429,6 +437,7 @@ export async function reviewProduct(id: string, review: "approved" | "rejected")
   if (review !== "approved" && review !== "rejected") throw new Error("Unknown answer.");
   const { data, error } = await getSupabaseAdminClient().from("supplier_products").update({ review_status: review, ...(review === "approved" ? { approved_at: new Date().toISOString() } : {}) }).eq("id", id).select("supplier_id").maybeSingle();
   if (error) throw new Error(error.message);
+  await logChange(review === "approved" ? "Approved a product" : "Refused a product", id);
   revalidateProductPaths(data?.supplier_id as string | undefined, id);
 }
 

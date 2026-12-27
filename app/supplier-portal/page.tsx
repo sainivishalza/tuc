@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { requireSupplierEmail } from "@/lib/supplierAuth";
 import { getSupplierBySelf } from "@/lib/actions/supplierPortal";
+import { getMyAgreement } from "@/lib/actions/supplierTrust";
 import { getMyUnreadMessageCount } from "@/lib/actions/supplierMessages";
 import { logout } from "@/app/supplier-portal/logout/actions";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -107,6 +108,7 @@ export default async function SupplierPortalPage() {
 
   const status = STATUS_CONTENT[supplier.status];
   const StatusIcon = status.icon;
+  const agreement = await getMyAgreement();
   const unreadMessages = supplier.status === "approved" ? await getMyUnreadMessageCount() : 0;
 
   return (
@@ -235,6 +237,17 @@ export default async function SupplierPortalPage() {
                 <p className="mt-1 text-sm text-muted">Know another factory we should list? Share your referral link.</p>
               </div>
             </Link>
+            {agreement.text && (
+              <Link href="/supplier-portal/agreement" className="glass-strong card group flex items-center gap-4 border-accent/30 bg-accent/5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+                  <ShieldCheck size={22} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-base font-semibold">Supplier agreement</p>
+                  <p className="mt-1 text-sm text-muted">{agreement.signedAt ? "Signed. Read or save it here." : "Please read and sign it."}</p>
+                </div>
+              </Link>
+            )}
           </section>
         )}
 
