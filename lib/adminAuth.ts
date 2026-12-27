@@ -44,6 +44,21 @@ export function verifySessionToken(token: string | undefined, secret: string | u
   return true;
 }
 
+/** A staff session. Its shape differs from the owner's, so verifySessionToken always refuses it. */
+export function createStaffToken(staffId: string, secret: string): string {
+  const payload = `${Date.now() + SESSION_TTL_MS}:${staffId}`;
+  return `${payload}.${sign(payload, secret)}`;
+}
+
+/** The staff member's id, or null. */
+export function verifyStaffToken(token: string | undefined, secret: string | undefined): string | null {
+  if (!token || !secret) return null;
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature || !safeCompare(signature, sign(payload, secret))) return null;
+  const [expiry, staffId] = payload.split(":");
+  return staffId && Date.now() <= Number(expiry) ? staffId : null;
+}
+
 /** Call at the top of an admin page (server component). Redirects to login if not authenticated. */
 export async function requireAdminPage(): Promise<void> {
   const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;

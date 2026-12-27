@@ -1,3 +1,4 @@
+import { withLanguages } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 import { locales } from "@/lib/i18n";
 import { getAllPublishedSlugs } from "@/lib/actions/blogPosts";
@@ -14,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // requests — those are customer-submitted and ephemeral (often closed
   // within days), unlike products/suppliers, which are evergreen listings
   // worth indexing individually.
-  const staticPaths = ["", "/about", "/contact", "/blog", "/sourcing", "/glossary", "/case-studies", "/security", "/bulk-quote", "/guide", "/shipping", "/suppliers", "/suppliers/register", "/products", "/sourcing-requests"];
+  const staticPaths = ["", "/about", "/contact", "/blog", "/sourcing", "/glossary", "/case-studies", "/security", "/bulk-quote", "/guide", "/shipping", "/suppliers", "/suppliers/register", "/products", "/sourcing-requests/new", "/sourcing-requests"];
   const publishedSlugs = await getAllPublishedSlugs();
   const publishedCategorySlugs = await getAllPublishedCategorySlugs();
   const publishedCaseStudySlugs = await getAllPublishedCaseStudySlugs();
@@ -25,28 +26,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries = locales.flatMap((locale) =>
     staticPaths.map((path) => ({
       url: `${BASE_URL}/${locale}${path}`,
-      lastModified: new Date(),
     }))
   );
 
   const blogEntries = publishedSlugs.map(({ locale, slug }) => ({
     url: `${BASE_URL}/${locale}/blog/${slug}`,
-    lastModified: new Date(),
   }));
 
   const categoryEntries = publishedCategorySlugs.map(({ locale, slug }) => ({
     url: `${BASE_URL}/${locale}/sourcing/${slug}`,
-    lastModified: new Date(),
   }));
 
   const caseStudyEntries = publishedCaseStudySlugs.map(({ locale, slug }) => ({
     url: `${BASE_URL}/${locale}/case-studies/${slug}`,
-    lastModified: new Date(),
   }));
 
   const routeEntries = publishedRouteSlugs.map(({ locale, slug }) => ({
     url: `${BASE_URL}/${locale}/shipping/${slug}`,
-    lastModified: new Date(),
   }));
 
   // Suppliers/products aren't per-locale rows (unlike blog posts etc.), so
@@ -55,18 +51,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supplierEntries = locales.flatMap((locale) =>
     approvedSupplierIds.map((id) => ({
       url: `${BASE_URL}/${locale}/suppliers/${id}`,
-      lastModified: new Date(),
     }))
   );
 
   const productEntries = locales.flatMap((locale) =>
     activeProductIds.map((id) => ({
       url: `${BASE_URL}/${locale}/products/${id}`,
-      lastModified: new Date(),
     }))
   );
 
-  return [
+  return withLanguages([
     ...staticEntries,
     ...blogEntries,
     ...categoryEntries,
@@ -74,5 +68,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...routeEntries,
     ...supplierEntries,
     ...productEntries,
-  ];
+  ]);
 }

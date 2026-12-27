@@ -19,6 +19,16 @@ import {
   Handshake,
   Package,
   MessageCircle,
+  Sparkles,
+  SearchCheck,
+  Inbox as InboxIcon,
+  Signpost,
+  Activity,
+  Kanban,
+  UserCog,
+  KeyRound,
+  Bot,
+  Search,
 } from "lucide-react";
 
 export interface AdminFeature {
@@ -35,6 +45,76 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "Searches",
+    description: "What visitors search for, and what they did not find.",
+    href: "/admin/searches",
+    status: "live",
+    icon: SearchCheck,
+  },
+  {
+    title: "Inbox",
+    description: "Email, Facebook, Instagram and WhatsApp messages in one place, with AI drafts.",
+    href: "/admin/inbox",
+    status: "live",
+    icon: InboxIcon,
+  },
+  {
+    title: "Redirects",
+    description: "Send old or broken addresses to pages that exist.",
+    href: "/admin/redirects",
+    status: "live",
+    icon: Signpost,
+  },
+  {
+    title: "System",
+    description: "Backup download, scheduled jobs, connections and recent errors.",
+    href: "/admin/system",
+    status: "live",
+    icon: Activity,
+  },
+  {
+    title: "Deals board",
+    description: "Quote requests by stage, the most ready buyers first.",
+    href: "/admin/deals",
+    status: "live",
+    icon: Kanban,
+  },
+  {
+    title: "Staff",
+    description: "Sign-ins for your team, limited to deals and the inbox.",
+    href: "/admin/staff",
+    status: "live",
+    icon: UserCog,
+  },
+  {
+    title: "Login security",
+    description: "Turn on a second step, a code from your phone, for signing in to the admin panel.",
+    href: "/admin/security",
+    status: "live",
+    icon: KeyRound,
+  },
+  {
+    title: "AI agent",
+    description: "Drafts replies to new requests and finds companies on its own, then waits for your approval.",
+    href: "/admin/agent",
+    status: "live",
+    icon: Bot,
+  },
+  {
+    title: "Company finder",
+    description: "Find suppliers and possible clients on the web and add the ones you choose to the email prospects.",
+    href: "/admin/finder",
+    status: "live",
+    icon: Search,
+  },
+  {
+    title: "AI providers",
+    description: "Free and paid AI services the site uses, tried in order with a Test button for each.",
+    href: "/admin/ai",
+    status: "live",
+    icon: Sparkles,
+  },
   {
     title: "Site Analytics",
     description:

@@ -5,6 +5,7 @@ import { Card } from "@/components/admin/ui";
 const JOB_LABEL: Record<string, string> = {
   digest: "Daily digest & follow-ups",
   "send-scheduled-campaigns": "Scheduled campaign sender",
+  agent: "AI agent",
 };
 
 /** There is no scheduler inside this app — both jobs only run when an

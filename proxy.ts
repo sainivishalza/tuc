@@ -1,13 +1,25 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { ADMIN_COOKIE_NAME, verifySessionToken } from "@/lib/adminAuth";
+import { ADMIN_COOKIE_NAME, verifySessionToken, verifyStaffToken } from "@/lib/adminAuth";
+import { staffMayOpen } from "@/lib/staffAccess";
+import { findRedirect } from "@/lib/redirects";
+import { REFERRAL_COOKIE, isReferralCode } from "@/lib/clientLinks.shared";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (!pathname.startsWith("/admin")) {
+    const target = await findRedirect(pathname);
+    const response = target ? NextResponse.redirect(new URL(target, request.url), 308) : NextResponse.next();
+    const ref = request.nextUrl.searchParams.get("ref");
+    if (isReferralCode(ref)) response.cookies.set(REFERRAL_COOKIE, ref, { maxAge: 30 * 86_400, sameSite: "lax", secure: true, httpOnly: true, path: "/" });
+    return response;
+  }
 
   if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
     const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
-    if (!verifySessionToken(token, process.env.ADMIN_SESSION_SECRET)) {
+    const staff = staffMayOpen(pathname) && verifyStaffToken(token, process.env.ADMIN_SESSION_SECRET);
+    if (!staff && !verifySessionToken(token, process.env.ADMIN_SESSION_SECRET)) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
   }
@@ -16,5 +28,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // Admin for sign-in; other pages for redirects. Files, the API and Next's own assets are left alone.
+  matcher: ["/admin/:path*", "/((?!api|_next|.*\\..*).*)"],
 };

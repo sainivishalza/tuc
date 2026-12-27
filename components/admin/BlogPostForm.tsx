@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import BlogAiDraft from "@/components/admin/BlogAiDraft";
 import { useRouter } from "next/navigation";
 import { locales } from "@/lib/i18n";
 import { createBlogPost, updateBlogPost, uploadBlogImage } from "@/lib/actions/blogPosts";
@@ -156,6 +157,18 @@ export default function BlogPostForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {!postId && (
+        <BlogAiDraft
+          language={locale}
+          onDraft={(d) => {
+            setTitle(d.title);
+            setSlug(d.slug);
+            setExcerpt(d.excerpt);
+            setSummary(d.summary);
+            setBodyText(JSON.stringify(d.body, null, 2));
+          }}
+        />
+      )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className={labelClass}>Slug *</label>

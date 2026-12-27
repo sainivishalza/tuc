@@ -1,3 +1,4 @@
+import { breadcrumbs, pageDescription, pageTitle } from "@/lib/seo";
 import type { Metadata } from "next";
 import { jsonLdHtml } from "@/lib/jsonLd";
 import { notFound } from "next/navigation";
@@ -29,8 +30,8 @@ export async function generateMetadata({
   const post = await getPublishedPost(locale, slug);
   if (!post) return {};
   return {
-    title: `${post.title} — The Unique Choice`,
-    description: post.excerpt,
+    title: pageTitle(post.title),
+    description: pageDescription(post.excerpt),
     alternates: localeAlternates(locale, `/blog/${slug}`),
     openGraph: {
       title: post.title,
@@ -90,6 +91,7 @@ export default async function BlogPostPage({
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbs(locale, [["Home", ""], ["Blog", "/blog"], [post.title, `/blog/${slug}`]])) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}

@@ -2,8 +2,12 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_COOKIE_NAME, createSessionToken, safeCompare } from "@/lib/adminAuth";
+import { ADMIN_COOKIE_NAME, createSessionToken, createStaffToken, safeCompare } from "@/lib/adminAuth";
+import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { passwordMatches } from "@/lib/password";
 import { checkRateLimit, recordFailedAttempt, clearRateLimit } from "@/lib/rateLimit";
+import { twoStepSecret } from "@/lib/adminTwoStep";
+import { codeMatches } from "@/lib/totp";
 
 export interface LoginState {
   error?: string;
@@ -27,6 +31,7 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
   }
 
   const password = String(formData.get("password") ?? "");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const expectedPassword = process.env.ADMIN_PASSWORD;
   const sessionSecret = process.env.ADMIN_SESSION_SECRET;
 
@@ -37,14 +42,37 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
     };
   }
 
+  // With an email it is a staff sign-in; without one it is the owner.
+  if (email) {
+    const { data: member } = await getSupabaseAdminClient().from("admin_staff").select("id, password_hash, active").eq("email", email).maybeSingle();
+    if (!member?.active || !passwordMatches(password, String(member.password_hash))) {
+      await recordFailedAttempt(ip);
+      return { error: "Incorrect email or password." };
+    }
+    await clearRateLimit(ip);
+    await startSession(createStaffToken(String(member.id), sessionSecret));
+    redirect("/admin/deals");
+  }
+
   if (!password || !safeCompare(password, expectedPassword)) {
     await recordFailedAttempt(ip);
     return { error: "Incorrect password." };
   }
 
+  // Checked only after the right password, so a stranger cannot tell whether the second step is on.
+  const secret = await twoStepSecret();
+  if (secret && !codeMatches(secret, String(formData.get("code") ?? ""))) {
+    await recordFailedAttempt(ip);
+    return { error: "Enter the current 6-digit code from your authenticator app." };
+  }
+
   await clearRateLimit(ip);
 
-  const token = createSessionToken(sessionSecret);
+  await startSession(createSessionToken(sessionSecret));
+  redirect("/admin");
+}
+
+async function startSession(token: string): Promise<void> {
   (await cookies()).set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -52,6 +80,4 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
     path: "/",
     maxAge: 60 * 60 * 8,
   });
-
-  redirect("/admin");
 }

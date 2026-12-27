@@ -35,19 +35,19 @@ function money(value: number): string {
  * caller (the invoice Route Handler) checks that before generating. A
  * simple, factual document (what was quoted, to whom, for how much) —
  * no legal boilerplate, since an invoice just states amounts owed. */
-export function buildInvoicePdf(quote: QuoteRequest): Promise<Buffer> {
+export function buildInvoicePdf(quote: QuoteRequest, kind: "Invoice" | "Quotation" = "Invoice"): Promise<Buffer> {
   const { doc, done } = newDoc();
-  const invoiceNumber = `INV-${quote.id.slice(0, 8).toUpperCase()}`;
+  const invoiceNumber = `${kind === "Invoice" ? "INV" : "QUO"}-${quote.id.slice(0, 8).toUpperCase()}`;
   const issueDate = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 
-  letterhead(doc, "Invoice");
+  letterhead(doc, kind);
 
   doc.font("Helvetica").fontSize(10).fillColor("#0f1c17");
-  doc.text(`Invoice #: ${invoiceNumber}`);
+  doc.text(`${kind} #: ${invoiceNumber}`);
   doc.text(`Date: ${issueDate}`);
   doc.moveDown(1);
 
-  doc.font("Helvetica-Bold").text("Bill To");
+  doc.font("Helvetica-Bold").text(kind === "Invoice" ? "Bill To" : "Prepared For");
   doc.font("Helvetica").text(quote.name);
   doc.text(quote.email);
   if (quote.whatsapp) doc.text(quote.whatsapp);
@@ -91,7 +91,7 @@ export function buildInvoicePdf(quote: QuoteRequest): Promise<Buffer> {
   y += 50;
   doc.font("Helvetica").fontSize(9).fillColor(MUTED);
   doc.text(
-    "Payment terms as agreed directly with The Unique Choice. Contact us on WhatsApp or by replying to your quote email with any questions about this invoice.",
+    `Payment terms as agreed directly with The Unique Choice. Contact us on WhatsApp or by replying to your quote email with any questions about this ${kind.toLowerCase()}.`,
     doc.page.margins.left,
     y,
     { width: tableWidth }

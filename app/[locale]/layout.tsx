@@ -1,4 +1,8 @@
-import HtmlLangSync from "@/components/HtmlLangSync";
+import RootShell from "@/components/RootShell";
+import { locales } from "@/lib/i18n";
+import ChatBox from "@/components/ChatBox";
+
+export { rootMetadata as metadata, rootViewport as viewport } from "@/components/RootShell";
 
 export default async function LocaleLayout({
   children,
@@ -9,12 +13,14 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   return (
-    <>
-      <HtmlLangSync locale={locale} />
+    <RootShell lang={(locales as readonly string[]).includes(locale) ? locale : "en"}>
       {/* Marks the public marketing site specifically — scopes the global
           amber focus-visible ring (see globals.css) away from /admin and
           /portal, which keep their own separate focus-ring conventions. */}
-      <div className="site-shell">{children}</div>
-    </>
+      <div className="site-shell">
+        {children}
+        <ChatBox />
+      </div>
+    </RootShell>
   );
 }

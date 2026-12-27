@@ -1,3 +1,4 @@
+import { breadcrumbs } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -69,6 +70,7 @@ export default async function ProductDetailPage({
 
   return (
     <>
+      {product && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbs(locale, [["Home", ""], ["Products", "/products"], [product.title, `/products/${id}`]])) }} />}
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       )}
