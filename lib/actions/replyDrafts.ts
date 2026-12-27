@@ -54,7 +54,7 @@ export async function sendReply(kind: ReplyKind, id: string, subject: string, bo
   const request = await source(kind, id);
   if (!request?.email) return { ok: false, message: "This request has no email address." };
   if (!subject.trim() || !body.trim()) return { ok: false, message: "Write a subject and a message." };
-  const sent = await sendEmail({ to: request.email, subject: subject.trim().slice(0, 150), html: replyHtml(body), text: body.trim(), replyTo: process.env.LEAD_NOTIFICATION_EMAIL });
+  const sent = await sendEmail({ to: request.email, subject: subject.trim().slice(0, 150), html: replyHtml(body), text: body.trim() });
   if (!sent.ok) return { ok: false, message: sent.message };
   if (kind === "quote") {
     await getSupabaseAdminClient().from("quote_requests").update({ status: "contacted" }).eq("id", id).eq("status", "new");

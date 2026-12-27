@@ -52,7 +52,8 @@ export async function sendEmail(params: {
         html: params.html,
         ...(params.text ? { text: params.text } : {}),
         ...(params.headers ? { headers: params.headers } : {}),
-        ...(params.replyTo ? { reply_to: params.replyTo } : {}),
+        // The sending address is on a subdomain that receives no mail, so every answer goes to our own inbox.
+        reply_to: params.replyTo || process.env.REPLY_TO_EMAIL || "hello@theuniquechoice.com",
       }),
       // A hung Resend call must never hold up the server action that
       // triggered it (a customer submitting a form, an admin saving a
