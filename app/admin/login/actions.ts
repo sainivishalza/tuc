@@ -4,6 +4,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE_NAME, createSessionToken, safeCompare } from "@/lib/adminAuth";
 import { checkRateLimit, recordFailedAttempt, clearRateLimit } from "@/lib/rateLimit";
+import { twoStepSecret } from "@/lib/adminTwoStep";
+import { codeMatches } from "@/lib/totp";
 
 export interface LoginState {
   error?: string;
@@ -40,6 +42,13 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
   if (!password || !safeCompare(password, expectedPassword)) {
     await recordFailedAttempt(ip);
     return { error: "Incorrect password." };
+  }
+
+  // Checked only after the right password, so a stranger cannot tell whether the second step is on.
+  const secret = await twoStepSecret();
+  if (secret && !codeMatches(secret, String(formData.get("code") ?? ""))) {
+    await recordFailedAttempt(ip);
+    return { error: "Enter the current 6-digit code from your authenticator app." };
   }
 
   await clearRateLimit(ip);

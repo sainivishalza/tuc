@@ -20,6 +20,7 @@ import {
   Package,
   MessageCircle,
   Sparkles,
+  KeyRound,
   Bot,
   Search,
 } from "lucide-react";
@@ -38,6 +39,13 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "Login security",
+    description: "Turn on a second step, a code from your phone, for signing in to the admin panel.",
+    href: "/admin/security",
+    status: "live",
+    icon: KeyRound,
+  },
   {
     title: "AI agent",
     description: "Drafts replies to new requests and finds companies on its own, then waits for your approval.",
