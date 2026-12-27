@@ -19,4 +19,8 @@ export interface InboxSettings {
   meta_page_token: string;
   whatsapp_token: string;
   whatsapp_phone_id: string;
+  whatsapp_template: string;
+  instagram_id: string;
+  google_client_id: string;
+  google_client_secret: string;
 }

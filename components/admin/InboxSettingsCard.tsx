@@ -21,7 +21,7 @@ export default function InboxSettingsCard({ settings }: { settings: InboxSetting
   return (
     <Card className="flex max-w-2xl flex-col gap-3">
       <details>
-        <summary className="cursor-pointer text-sm font-semibold text-gray-900">Connect mail, Facebook, Instagram and WhatsApp</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-gray-900">Connect mail, Facebook, Instagram, WhatsApp and Google sign-in</summary>
         <div className="mt-3 flex flex-col gap-3">
           {field("imap_user", `Mailbox address${settings.imap_user ? ` (now ${settings.imap_user})` : ""}`, false)}
           {field("imap_password", "Mailbox password", true, settings.saved.imap_password)}
@@ -30,6 +30,12 @@ export default function InboxSettingsCard({ settings }: { settings: InboxSetting
           {field("meta_page_token", "Facebook Page token", true, settings.saved.meta_page_token)}
           {field("whatsapp_phone_id", `WhatsApp phone number ID${settings.whatsapp_phone_id ? ` (now ${settings.whatsapp_phone_id})` : ""}`, false)}
           {field("whatsapp_token", "WhatsApp token", true, settings.saved.whatsapp_token)}
+          {field("whatsapp_template", `WhatsApp template name for shipment updates${settings.whatsapp_template ? ` (now ${settings.whatsapp_template})` : ""}`, false)}
+          <p className="text-xs text-gray-500">Meta must approve this template first. It needs two places to fill: {"{{1}}"} is the tracking number and {"{{2}}"} is the status.</p>
+          {field("instagram_id", `Instagram business account ID, for planned posts${settings.instagram_id ? ` (now ${settings.instagram_id})` : ""}`, false)}
+          {field("google_client_id", `Google client ID, for client sign-in${settings.google_client_id ? ` (now ${settings.google_client_id})` : ""}`, false)}
+          {field("google_client_secret", "Google client secret", true, settings.saved.google_client_secret)}
+          <p className="text-xs text-gray-500">In Google Cloud, set the return address to <span className="break-all font-mono">https://theuniquechoice.com/api/google-sign-in/callback</span>. The button shows once both are saved.</p>
           <div><Button size="sm" disabled={isPending} onClick={() => startTransition(async () => { const r = await saveInboxSettings(form); setMessage(r.error ?? "Saved."); if (!r.error) { setForm({}); router.refresh(); } })}>Save</Button></div>
         </div>
       </details>

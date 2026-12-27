@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { askInOrder, chatUrl, pauseUntil, queueFor, type AiProviderRow } from "@/lib/ai/brain";
 
-const row = (id: string, extra: Partial<AiProviderRow> = {}): AiProviderRow => ({ id, name: id, base_url: `https://${id}.example/v1`, model: "m", api_key: "k", is_active: true, chat_only: false, sort: 1, paused_until: null, last_ok_at: null, last_error: null, last_error_at: null, ...extra });
+const row = (id: string, extra: Partial<AiProviderRow> = {}): AiProviderRow => ({ id, name: id, base_url: `https://${id}.example/v1`, model: "m", api_key: "k", is_active: true, chat_only: false, can_see: false, sort: 1, paused_until: null, last_ok_at: null, last_error: null, last_error_at: null, ...extra });
 const ok = () => new Response(JSON.stringify({ choices: [{ message: { content: "hello" } }] }), { status: 200 });
 
 describe("AI providers", () => {

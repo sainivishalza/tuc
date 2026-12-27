@@ -15,6 +15,7 @@ export interface AiProviderView {
   key_preview: string | null;
   is_active: boolean;
   chat_only: boolean;
+  can_see: boolean;
   sort: number;
   paused_until: string | null;
   last_ok_at: string | null;
@@ -25,11 +26,11 @@ export async function getAiProviders(): Promise<AiProviderView[]> {
   await requireAdminAction();
   return (await listAiProviders()).map((p) => ({
     id: p.id, name: p.name, base_url: p.base_url, model: p.model, key_preview: p.api_key ? `••••${p.api_key.slice(-4)}` : null,
-    is_active: p.is_active, chat_only: p.chat_only, sort: p.sort, paused_until: p.paused_until, last_ok_at: p.last_ok_at, last_error: p.last_error,
+    is_active: p.is_active, chat_only: p.chat_only, can_see: p.can_see, sort: p.sort, paused_until: p.paused_until, last_ok_at: p.last_ok_at, last_error: p.last_error,
   }));
 }
 
-export async function saveAiProvider(input: { id?: string; name: string; base_url: string; model: string; api_key?: string; is_active: boolean; chat_only: boolean; sort: number }): Promise<{ error?: string }> {
+export async function saveAiProvider(input: { id?: string; name: string; base_url: string; model: string; api_key?: string; is_active: boolean; chat_only: boolean; can_see: boolean; sort: number }): Promise<{ error?: string }> {
   await requireAdminAction();
   const name = input.name.trim();
   const base_url = input.base_url.trim();
@@ -37,7 +38,7 @@ export async function saveAiProvider(input: { id?: string; name: string; base_ur
   const key = input.api_key?.trim();
   if (!name || !model) return { error: "Give a name and a model." };
   if (!base_url.startsWith("https://") || /[{}]/.test(base_url)) return { error: "The address must start with https:// and have no {ACCOUNT_ID} left in it." };
-  const row = { name, base_url, model, is_active: input.is_active, chat_only: input.chat_only, sort: Math.trunc(input.sort) || 0, ...(key ? { api_key: key } : {}) };
+  const row = { name, base_url, model, is_active: input.is_active, chat_only: input.chat_only, can_see: input.can_see, sort: Math.trunc(input.sort) || 0, ...(key ? { api_key: key } : {}) };
   const table = getSupabaseAdminClient().from("ai_providers");
   const { error } = input.id ? await table.update(row).eq("id", input.id) : await table.insert(row);
   if (error) return { error: error.code === "23505" ? "This service and model are already in the list." : error.message };

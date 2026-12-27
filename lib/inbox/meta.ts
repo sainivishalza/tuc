@@ -45,3 +45,10 @@ export function replyRequest(channel: Exclude<Channel, "email">, to: string, tex
   if (!settings.meta_page_token) return { error: "Add the Facebook Page token first." };
   return { url: "https://graph.facebook.com/me/messages", token: settings.meta_page_token, body: { recipient: { id: to }, message: { text }, messaging_type: "RESPONSE" } };
 }
+
+/** A message Meta allows at any time, because its text was approved beforehand. */
+export function templateRequest(to: string, values: string[], settings: InboxSettings): { url: string; token: string; body: object } | null {
+  if (!settings.whatsapp_token || !/^\d+$/.test(settings.whatsapp_phone_id) || !/^[a-z0-9_]+$/.test(settings.whatsapp_template)) return null;
+  const parameters = values.map((text) => ({ type: "text", text: text.slice(0, 200) }));
+  return { url: `https://graph.facebook.com/${settings.whatsapp_phone_id}/messages`, token: settings.whatsapp_token, body: { messaging_product: "whatsapp", to, type: "template", template: { name: settings.whatsapp_template, language: { code: "en" }, components: [{ type: "body", parameters }] } } };
+}

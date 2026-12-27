@@ -1274,6 +1274,26 @@
     "scamText": "Eight common tricks, how to spot them and what to do. Most cost nothing to avoid.",
     "scamSign": "What you see:",
     "scamAct": "What to do:",
-    "scamAsk": "Not sure about a supplier? Ask us before you pay."
+    "scamAsk": "Not sure about a supplier? Ask us before you pay.",
+    "qaTitle": "Questions about this product",
+    "qaCta": "Ask a question",
+    "qaQuestion": "Your question",
+    "qaName": "First name (shown with the question)",
+    "qaEmail": "Email, if you want the answer there (never shown)",
+    "qaSend": "Send question",
+    "qaSent": "Thank you. Your question appears here once our team has answered it.",
+    "qaNote": "Our team reads each question before it is shown.",
+    "photoCta": "Search by photo",
+    "photoBusy": "Looking at your photo…",
+    "photoNote": "An AI service looks at the photo. We do not keep it.",
+    "photoFailed": "The photo could not be read just now. Try another or type what you need.",
+    "photoNone": "No product here looks like: {words}. Ask us to source it.",
+    "photoFound": "Products like your photo: {words}",
+    "searchTip": "You can type a sentence, for example: lamps under $5 in stock",
+    "sharedList": "A shared list of products",
+    "showAll": "Show all products",
+    "shareList": "Share this list",
+    "shareCompare": "Share this comparison",
+    "linkCopied": "Link copied"
   }
 }

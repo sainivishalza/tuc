@@ -3,6 +3,7 @@ import { sendEmail } from "@/lib/email";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { ShipmentStatus, QuoteLineItem, QuoteRequest } from "@/lib/supabase/types";
 import { STATUS_LABELS } from "@/lib/shipmentStatus";
+import { sendWhatsAppUpdate } from "@/lib/whatsappUpdates";
 
 const SITE_URL = "https://theuniquechoice.com";
 
@@ -58,6 +59,7 @@ export async function notifyStatusChange(params: {
     subject: `Update on ${params.trackingNumber}: ${label}`,
     html,
   });
+  await sendWhatsAppUpdate(params.customerEmail, params.trackingNumber, label);
 }
 
 export async function notifyNewUpdate(params: {

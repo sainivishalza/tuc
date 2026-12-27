@@ -5,7 +5,7 @@ import { BUCKET } from "@/lib/supplierFileUpload";
 import { photoPrint } from "@/lib/images";
 import { copiedFrom, type Print } from "@/lib/photoMatch";
 
-async function readPhoto(url: string): Promise<Uint8Array | null> {
+export async function readPhoto(url: string): Promise<Uint8Array | null> {
   const path = url.split(`/object/public/${BUCKET}/`)[1];
   // Only pictures in our own storage are opened, never an outside address.
   if (!path) return null;

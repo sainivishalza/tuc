@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { parseWebhook, replyRequest, signatureOk } from "@/lib/inbox/meta";
 import type { InboxSettings } from "@/lib/inbox/types";
 
-const none: InboxSettings = { imap_user: "", imap_password: "", meta_verify_token: "", meta_app_secret: "", meta_page_token: "", whatsapp_token: "", whatsapp_phone_id: "" };
+const none: InboxSettings = { imap_user: "", imap_password: "", meta_verify_token: "", meta_app_secret: "", meta_page_token: "", whatsapp_token: "", whatsapp_phone_id: "", whatsapp_template: "", instagram_id: "", google_client_id: "", google_client_secret: "" };
 
 describe("Meta messages", () => {
   it("accepts only a body signed with the app secret", () => {

@@ -6,7 +6,7 @@ import { deleteAiProvider, saveAiProvider, testAiProvider, type AiProviderView }
 import { AI_PRESETS } from "@/lib/ai/presets";
 import { Badge, Button, Card, EmptyState, inputClass, labelClass } from "@/components/admin/ui";
 
-const blank = { id: undefined as string | undefined, name: "", base_url: "", model: "", api_key: "", is_active: true, chat_only: false, sort: 0 };
+const blank = { id: undefined as string | undefined, name: "", base_url: "", model: "", api_key: "", is_active: true, chat_only: false, can_see: false, sort: 0 };
 
 export default function AiProvidersPanel({ providers }: { providers: AiProviderView[] }) {
   const router = useRouter();
@@ -55,7 +55,7 @@ export default function AiProvidersPanel({ providers }: { providers: AiProviderV
                   </td>
                   <td className="py-3 text-right whitespace-nowrap">
                     <Button size="sm" variant="secondary" disabled={isPending || !p.key_preview} onClick={() => run(async () => { const r = await testAiProvider(p.id); return { ok: r.ok, text: r.message }; })}>Test</Button>{" "}
-                    <Button size="sm" variant="secondary" disabled={isPending} onClick={() => setForm({ ...blank, id: p.id, name: p.name, base_url: p.base_url, model: p.model, is_active: p.is_active, chat_only: p.chat_only, sort: p.sort })}>Edit</Button>{" "}
+                    <Button size="sm" variant="secondary" disabled={isPending} onClick={() => setForm({ ...blank, id: p.id, name: p.name, base_url: p.base_url, model: p.model, is_active: p.is_active, chat_only: p.chat_only, can_see: p.can_see, sort: p.sort })}>Edit</Button>{" "}
                     <Button size="sm" variant="secondary" disabled={isPending} onClick={() => { if (confirm(`Delete ${p.name} (${p.model})?`)) run(async () => { await deleteAiProvider(p.id); return { ok: true, text: "Deleted." }; }); }}>Delete</Button>
                   </td>
                 </tr>
@@ -85,6 +85,7 @@ export default function AiProvidersPanel({ providers }: { providers: AiProviderV
         </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> In use</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.chat_only} onChange={(e) => setForm({ ...form, chat_only: e.target.checked })} /> Keep for the chat box</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.can_see} onChange={(e) => setForm({ ...form, can_see: e.target.checked })} /> This model can see pictures (for photo search and photo descriptions)</label>
         <div className="flex gap-2">
           <Button size="sm" disabled={isPending} onClick={() => run(async () => { const r = await saveAiProvider(form); if (r.error) return { ok: false, text: r.error }; setForm(blank); return { ok: true, text: "Saved." }; })}>{isPending ? "Working…" : "Save"}</Button>
           {form.id && <Button size="sm" variant="secondary" onClick={() => setForm(blank)}>Cancel</Button>}

@@ -1,7 +1,7 @@
 import { locales } from "@/lib/i18n";
 
 /** The only first words a page address can start with. The test beside this file compares the list with the app folder. */
-export const TOP_FOLDERS: readonly string[] = [...locales, "admin", "alerts", "portal", "quote", "review", "supplier-portal", "unsubscribe", "icon"];
+export const TOP_FOLDERS: readonly string[] = [...locales, "admin", "alerts", "portal", "products.xml", "quote", "review", "supplier-portal", "unsubscribe", "icon"];
 
 /** "/xyz" would otherwise be read as a language. */
 export function isUnknownAddress(pathname: string): boolean {

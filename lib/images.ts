@@ -34,3 +34,12 @@ export async function photoPrint(bytes: Uint8Array): Promise<string | null> {
     return null;
   }
 }
+
+/** A small copy for an AI service: enough to see the product, with nothing hidden in it. */
+export async function smallJpeg(bytes: Uint8Array): Promise<Buffer | null> {
+  try {
+    return await sharp(bytes, { limitInputPixels: MAX_PIXELS }).rotate().resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true }).flatten({ background: "#fff" }).jpeg({ quality: 75 }).toBuffer();
+  } catch {
+    return null;
+  }
+}

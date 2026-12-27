@@ -6,6 +6,8 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import ProductsCatalogBoard from "@/components/ProductsCatalogBoard";
 import { getPublicProducts } from "@/lib/actions/supplierProducts";
 import { getAllCategories } from "@/lib/actions/sourcingRequests";
+import { canSee } from "@/lib/ai/vision";
+import { inLanguage } from "@/lib/productText";
 import { flagOn } from "@/lib/flagStore";
 import { localeAlternates } from "@/lib/hreflang";
 
@@ -28,7 +30,7 @@ export async function generateMetadata({
   return {
     title: `${dict.products.catalog.title} — The Unique Choice`,
     description: dict.products.catalog.subtitle,
-    alternates: localeAlternates(locale, "/products"),
+    alternates: { ...localeAlternates(locale, "/products"), types: { "application/rss+xml": "https://theuniquechoice.com/products.xml" } },
   };
 }
 
@@ -38,7 +40,8 @@ export default async function ProductsCatalogPage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  const [alertsOn, dict, products, categories] = await Promise.all([
+  const [photoSearch, alertsOn, dict, products, categories] = await Promise.all([
+    canSee(),
     flagOn("alerts"),
     getDictionary(locale),
     getPublicProducts(),
@@ -62,7 +65,7 @@ export default async function ProductsCatalogPage({
 
         <section className="px-4 pb-20 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <ProductsCatalogBoard dict={dict} locale={locale} products={products} categories={categories} alertsOn={alertsOn} />
+            <ProductsCatalogBoard dict={dict} locale={locale} products={products.map((p) => inLanguage(p, locale))} photoSearch={photoSearch} categories={categories} alertsOn={alertsOn} />
           </div>
         </section>
       </main>

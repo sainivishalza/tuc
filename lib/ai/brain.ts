@@ -7,6 +7,7 @@ export interface AiProviderRow {
   api_key: string;
   is_active: boolean;
   chat_only: boolean;
+  can_see: boolean;
   sort: number;
   paused_until: string | null;
   last_ok_at: string | null;
@@ -17,6 +18,12 @@ export interface AiProviderRow {
 export interface AiMessage {
   role: "system" | "user" | "assistant";
   content: string;
+}
+
+/** A question with a picture. Only services marked as able to see get it. */
+export interface AiPictureMessage {
+  role: "user";
+  content: ({ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } })[];
 }
 
 export type AiResult = { ok: true; text: string; provider: string } | { ok: false; reason: string; pauseUntil: Date | null };
@@ -38,7 +45,7 @@ export function chatUrl(baseUrl: string): string {
   return base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
 }
 
-export async function askOne(p: AiProviderRow, messages: AiMessage[], fetcher: typeof fetch = fetch, timeoutMs = 30_000): Promise<AiResult> {
+export async function askOne(p: AiProviderRow, messages: (AiMessage | AiPictureMessage)[], fetcher: typeof fetch = fetch, timeoutMs = 30_000): Promise<AiResult> {
   const fail = (reason: string, pause: Date | null = null): AiResult => ({ ok: false, reason, pauseUntil: pause });
   let res: Response;
   try {
@@ -71,15 +78,15 @@ export async function recordResult(id: string, result: AiResult, record: AiRecor
 }
 
 /** The chat box tries its own services first; written drafts never use those. */
-export function queueFor(providers: AiProviderRow[], chat: boolean, now = new Date()): AiProviderRow[] {
+export function queueFor(providers: AiProviderRow[], chat: boolean, now = new Date(), picture = false): AiProviderRow[] {
   return providers
-    .filter((p) => p.is_active && p.api_key && !(p.paused_until && new Date(p.paused_until) > now) && (chat || !p.chat_only))
+    .filter((p) => p.is_active && p.api_key && !(p.paused_until && new Date(p.paused_until) > now) && (chat || !p.chat_only) && (!picture || p.can_see))
     .sort((a, b) => (chat ? Number(b.chat_only) - Number(a.chat_only) : 0) || a.sort - b.sort);
 }
 
-export async function askInOrder(providers: AiProviderRow[], messages: AiMessage[], options: { chat?: boolean; record: AiRecord; fetcher?: typeof fetch; timeoutMs?: number; budgetMs?: number }): Promise<{ text: string; provider: string } | null> {
+export async function askInOrder(providers: AiProviderRow[], messages: (AiMessage | AiPictureMessage)[], options: { chat?: boolean; record: AiRecord; fetcher?: typeof fetch; timeoutMs?: number; budgetMs?: number }): Promise<{ text: string; provider: string } | null> {
   const stopAt = Date.now() + (options.budgetMs ?? 60_000);
-  for (const p of queueFor(providers, options.chat ?? false)) {
+  for (const p of queueFor(providers, options.chat ?? false, new Date(), messages.some((m) => typeof m.content !== "string"))) {
     if (Date.now() >= stopAt) break;
     const result = await askOne(p, messages, options.fetcher, Math.min(options.timeoutMs ?? 30_000, stopAt - Date.now()));
     await recordResult(p.id, result, options.record);

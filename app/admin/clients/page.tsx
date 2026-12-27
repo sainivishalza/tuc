@@ -3,6 +3,7 @@ import { getClients } from "@/lib/actions/quoteRequests";
 import AdminShell from "@/components/admin/AdminShell";
 import { PageHeader, DownloadLink } from "@/components/admin/ui";
 import DuplicatesCard from "@/components/admin/DuplicatesCard";
+import EraseCard from "@/components/admin/EraseCard";
 import ClientsTable from "@/components/admin/ClientsTable";
 
 export const metadata = {
@@ -22,6 +23,7 @@ export default async function ClientsPage() {
       />
       <DuplicatesCard clients={clients} />
       <ClientsTable clients={clients} />
+      <EraseCard />
     </AdminShell>
   );
 }

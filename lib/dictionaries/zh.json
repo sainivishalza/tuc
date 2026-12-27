@@ -1274,6 +1274,26 @@
     "scamText": "八种常见手法、识别方法和应对措施。大多数无需花钱即可避免。",
     "scamSign": "迹象：",
     "scamAct": "应对：",
-    "scamAsk": "对供应商不放心？付款前先问我们。"
+    "scamAsk": "对供应商不放心？付款前先问我们。",
+    "qaTitle": "关于此产品的提问",
+    "qaCta": "提问",
+    "qaQuestion": "您的问题",
+    "qaName": "名字（与问题一同显示）",
+    "qaEmail": "邮箱，如需邮件回复（不会公开）",
+    "qaSend": "提交问题",
+    "qaSent": "谢谢。我们的团队回答后，您的问题会显示在这里。",
+    "qaNote": "每个问题都会先由我们的团队审阅。",
+    "photoCta": "以图搜索",
+    "photoBusy": "正在识别照片…",
+    "photoNote": "照片由 AI 服务识别，我们不会保存。",
+    "photoFailed": "暂时无法识别照片。请换一张，或直接输入需求。",
+    "photoNone": "没有找到类似产品：{words}。请让我们为您采购。",
+    "photoFound": "与照片类似的产品：{words}",
+    "searchTip": "可以输入一句话，例如：lamps 低于 5 美元 现货",
+    "sharedList": "分享的产品清单",
+    "showAll": "显示全部产品",
+    "shareList": "分享此清单",
+    "shareCompare": "分享此对比",
+    "linkCopied": "链接已复制"
   }
 }

@@ -1,3 +1,4 @@
+import type { Translations } from "@/lib/productText";
 export type FontChoice = "inter" | "poppins" | "playfair" | "publicsans";
 export type TextScale = "small" | "medium" | "large";
 export type CornerStyle = "sharp" | "rounded" | "soft";
@@ -79,6 +80,8 @@ export interface Client {
   email: string;
   company: string | null;
   phone: string | null;
+  whatsapp_updates: boolean;
+  whatsapp_number: string;
   created_at: string;
 }
 
@@ -481,6 +484,10 @@ export interface SupplierProduct {
   approved_at: string | null;
   /** Set when a photo also belongs to another supplier. For the owner only. */
   photo_note: string | null;
+  /** Texts in other languages, approved by the owner. See lib/productText.ts. */
+  translations: Translations | null;
+  /** What each photo shows, by photo address. */
+  image_alts: Record<string, string> | null;
   /** Separate from `status` (which is a visibility toggle) — this is a
    * fulfillment signal buyers actually care about when comparing
    * products: can they ship from stock, or does this need a production

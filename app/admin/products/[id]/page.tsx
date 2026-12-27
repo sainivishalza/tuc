@@ -3,6 +3,7 @@ import { requireAdminPage } from "@/lib/adminAuth";
 import { getProductByIdAdmin } from "@/lib/actions/supplierProducts";
 import { getAllCategories } from "@/lib/actions/sourcingRequests";
 import ProductEditForm from "@/components/admin/ProductEditForm";
+import ProductTextsPanel from "@/components/admin/ProductTextsPanel";
 import AdminShell from "@/components/admin/AdminShell";
 import { BackLink, PageHeader, Card } from "@/components/admin/ui";
 
@@ -29,6 +30,7 @@ export default async function EditProductPage({
       <Card className="max-w-3xl">
         <ProductEditForm product={product} categories={categories} />
       </Card>
+      <ProductTextsPanel product={product} />
     </AdminShell>
   );
 }

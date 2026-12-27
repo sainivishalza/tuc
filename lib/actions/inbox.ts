@@ -93,13 +93,16 @@ export interface InboxSettingsView {
   imap_user: string;
   meta_verify_token: string;
   whatsapp_phone_id: string;
-  saved: { imap_password: boolean; meta_app_secret: boolean; meta_page_token: boolean; whatsapp_token: boolean };
+  whatsapp_template: string;
+  instagram_id: string;
+  google_client_id: string;
+  saved: { imap_password: boolean; meta_app_secret: boolean; meta_page_token: boolean; whatsapp_token: boolean; google_client_secret: boolean };
 }
 
 export async function getInboxSettings(): Promise<InboxSettingsView> {
   await requireAdminAction();
   const s = await inboxSettings();
-  return { imap_user: s.imap_user, meta_verify_token: s.meta_verify_token, whatsapp_phone_id: s.whatsapp_phone_id, saved: { imap_password: !!s.imap_password, meta_app_secret: !!s.meta_app_secret, meta_page_token: !!s.meta_page_token, whatsapp_token: !!s.whatsapp_token } };
+  return { imap_user: s.imap_user, meta_verify_token: s.meta_verify_token, whatsapp_phone_id: s.whatsapp_phone_id, whatsapp_template: s.whatsapp_template, instagram_id: s.instagram_id, google_client_id: s.google_client_id, saved: { google_client_secret: !!s.google_client_secret, imap_password: !!s.imap_password, meta_app_secret: !!s.meta_app_secret, meta_page_token: !!s.meta_page_token, whatsapp_token: !!s.whatsapp_token } };
 }
 
 /** Empty secret boxes keep what is already saved. */
@@ -107,7 +110,7 @@ export async function saveInboxSettings(input: Partial<InboxSettings>): Promise<
   await requireAdminAction();
   const current = await inboxSettings();
   const next = { ...current };
-  for (const key of ["imap_user", "imap_password", "meta_app_secret", "meta_page_token", "whatsapp_token", "whatsapp_phone_id"] as const) {
+  for (const key of ["imap_user", "imap_password", "meta_app_secret", "meta_page_token", "whatsapp_token", "whatsapp_phone_id", "whatsapp_template", "instagram_id", "google_client_id", "google_client_secret"] as const) {
     const value = input[key]?.trim();
     if (value) next[key] = value;
   }

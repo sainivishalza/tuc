@@ -5,6 +5,8 @@ import { recordCronRun } from "@/lib/cronHealth";
 import { runAlerts } from "@/lib/alerts/run";
 import { noteEndingChecks } from "@/lib/crm/expiry";
 import { checkOlderPhotos } from "@/lib/photoCheck";
+import { runSocialPosts } from "@/lib/social";
+import { checkBackup, checkLinks } from "@/lib/siteChecks";
 import { sendFormReminders } from "@/lib/crm/reminders";
 
 const HOURS = 3_600_000;
@@ -13,6 +15,9 @@ const JOBS: { name: string; everyHours: number; run: () => Promise<unknown> }[] 
   { name: "form-reminders", everyHours: 6, run: sendFormReminders },
   { name: "ending-checks", everyHours: 23, run: noteEndingChecks },
   { name: "photo-check", everyHours: 6, run: checkOlderPhotos },
+  { name: "social-posts", everyHours: 0.1, run: runSocialPosts },
+  { name: "link-check", everyHours: 7 * 24, run: checkLinks },
+  { name: "backup-check", everyHours: 30 * 24, run: checkBackup },
 ];
 
 export async function runDueJobs(now = Date.now()): Promise<string[]> {

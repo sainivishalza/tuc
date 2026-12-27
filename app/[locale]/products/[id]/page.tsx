@@ -15,6 +15,9 @@ import PriceTag from "@/components/PriceTag";
 import CurrencySelector from "@/components/CurrencySelector";
 import { getPublicProductById, getPublicProducts } from "@/lib/actions/supplierProducts";
 import { priceRange, similarProducts } from "@/lib/priceRange";
+import { altFor, inLanguage } from "@/lib/productText";
+import { getProductQuestions } from "@/lib/actions/productQuestions";
+import ProductQuestions from "@/components/ProductQuestions";
 import PrintButton from "@/components/PrintButton";
 import { flagOn } from "@/lib/flagStore";
 import AlertBox from "@/components/AlertBox";
@@ -30,7 +33,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, id } = await params;
   const dict = await getDictionary(locale);
-  const product = await getPublicProductById(id);
+  const original = await getPublicProductById(id);
+  const product = original && inLanguage(original, locale);
   return {
     title: product ? `${product.title} — The Unique Choice` : `${dict.products.catalog.title} — The Unique Choice`,
     description: product?.description?.slice(0, 160),
@@ -44,12 +48,13 @@ export default async function ProductDetailPage({
   params: Promise<{ locale: Locale; id: string }>;
 }) {
   const { locale, id } = await params;
-  const [alertsOn, dict, product] = await Promise.all([flagOn("alerts"), getDictionary(locale), getPublicProductById(id)]);
+  const [alertsOn, dict, original, questions] = await Promise.all([flagOn("alerts"), getDictionary(locale), getPublicProductById(id), getProductQuestions(id)]);
   const t = dict.products.detail;
-  if (!product) notFound();
+  if (!original) notFound();
+  const product = inLanguage(original, locale);
   const all = await getPublicProducts();
   const range = priceRange(product, all);
-  const similar = similarProducts(product, all);
+  const similar = similarProducts(product, all).map((p) => inLanguage(p, locale));
 
   const jsonLd = product
     ? {
@@ -105,7 +110,7 @@ export default async function ProductDetailPage({
                       >
                         <Image
                           src={url}
-                          alt={product.title}
+                          alt={altFor(product, url)}
                           fill
                           sizes={i === 0 ? "(max-width: 768px) 100vw, 672px" : "(max-width: 640px) 50vw, 220px"}
                           className="object-cover"
@@ -231,6 +236,7 @@ export default async function ProductDetailPage({
                 </div>
               </div>
             )}
+            <ProductQuestions productId={product.id} questions={questions} t={dict.extra} />
             {similar.length > 0 && (
               <section className="no-print mt-10">
                 <h2 className="font-display text-xl font-semibold">{dict.extra.similar}</h2>

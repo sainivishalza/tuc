@@ -22,6 +22,8 @@ import { referralCodeFor } from "@/lib/referrals";
 import { getPortalClient, getPortalShipments, getPortalQuoteRequests } from "@/lib/actions/portal";
 import { getMySamples } from "@/lib/actions/samples";
 import { SAMPLE_LABELS } from "@/lib/crm/samples";
+import MyData from "@/components/portal/MyData";
+import { flagOn } from "@/lib/flagStore";
 import OrderAgain from "@/components/portal/OrderAgain";
 import OrderSteps from "@/components/portal/OrderSteps";
 import { logout } from "@/app/portal/logout/actions";
@@ -102,7 +104,8 @@ const FEATURES = [
 
 export default async function PortalPage() {
   const email = await requirePortalEmail();
-  const [samples, client, shipments, quoteRequests] = await Promise.all([
+  const [whatsappOn, samples, client, shipments, quoteRequests] = await Promise.all([
+    flagOn("whatsappUpdates"),
     getMySamples(),
     getPortalClient(email),
     getPortalShipments(email),
@@ -259,6 +262,8 @@ export default async function PortalPage() {
             </div>
           )}
         </section>
+
+        <MyData whatsapp={whatsappOn && client ? { on: client.whatsapp_updates, number: client.whatsapp_number } : null} />
 
         {referralCode && (
           <section className="glass-strong mt-14 rounded-2xl p-5">

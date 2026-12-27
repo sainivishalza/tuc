@@ -8,7 +8,7 @@ import type { InboxSettings, NewMessage } from "@/lib/inbox/types";
 export async function inboxSettings(): Promise<InboxSettings> {
   const { data } = await getSupabaseAdminClient().from("inbox_settings").select("*").eq("id", "default").maybeSingle();
   const row = (data ?? {}) as Partial<InboxSettings>;
-  return { imap_user: row.imap_user ?? "", imap_password: row.imap_password ?? "", meta_verify_token: row.meta_verify_token ?? "", meta_app_secret: row.meta_app_secret ?? "", meta_page_token: row.meta_page_token ?? "", whatsapp_token: row.whatsapp_token ?? "", whatsapp_phone_id: row.whatsapp_phone_id ?? "" };
+  return { imap_user: row.imap_user ?? "", imap_password: row.imap_password ?? "", meta_verify_token: row.meta_verify_token ?? "", meta_app_secret: row.meta_app_secret ?? "", meta_page_token: row.meta_page_token ?? "", whatsapp_token: row.whatsapp_token ?? "", whatsapp_phone_id: row.whatsapp_phone_id ?? "", whatsapp_template: row.whatsapp_template ?? "", instagram_id: row.instagram_id ?? "", google_client_id: row.google_client_id ?? "", google_client_secret: row.google_client_secret ?? "" };
 }
 
 /** Saves what is new. A message already stored is left as it is, read mark and all. */

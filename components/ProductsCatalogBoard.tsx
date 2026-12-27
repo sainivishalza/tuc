@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode, useEffect } from "react";
+import { useMemo, useState, type ReactNode, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, PackageX, Building2, Heart, Scale, X } from "lucide-react";
@@ -11,10 +11,18 @@ import PriceTag from "@/components/PriceTag";
 import CurrencySelector from "@/components/CurrencySelector";
 import { useSavedProducts } from "@/lib/savedProducts";
 import AlertBox from "@/components/AlertBox";
+import PhotoSearch from "@/components/PhotoSearch";
+import ShareLink from "@/components/ShareLink";
+import { matchesSearch } from "@/lib/searchQuery";
+import { altFor } from "@/lib/productText";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 
 const MAX_COMPARE = 4;
+
+const noChange = () => () => {};
+/** The ids in a shared link such as ?list=a,b or ?compare=a,b. */
+const idsIn = (query: string, key: string) => (new URLSearchParams(query).get(key) ?? "").split(",").filter(Boolean).slice(0, 60);
 
 function lowestPrice(product: PublicSupplierProduct): number | null {
   if (product.price_tiers.length === 0) return null;
@@ -79,7 +87,7 @@ function CompareTable({
                 </button>
                 {p.image_urls[0] ? (
                   <div className="relative mb-2 h-20 w-full overflow-hidden rounded-lg">
-                    <Image src={p.image_urls[0]} alt={p.title} fill sizes="140px" className="object-cover" />
+                    <Image src={p.image_urls[0]} alt={altFor(p, p.image_urls[0])} fill sizes="140px" className="object-cover" />
                   </div>
                 ) : (
                   <div className="mb-2 flex h-20 w-full items-center justify-center rounded-lg bg-surface-2 text-muted">
@@ -116,12 +124,14 @@ export default function ProductsCatalogBoard({
   products,
   categories,
   alertsOn,
+  photoSearch,
 }: {
   dict: Dictionary;
   locale: Locale;
   products: PublicSupplierProduct[];
   categories: SourcingCategory[];
   alertsOn: boolean;
+  photoSearch: boolean;
 }) {
   const t = dict.products.catalog;
   const [search, setSearch] = useState("");
@@ -130,8 +140,16 @@ export default function ProductsCatalogBoard({
   const [inStockOnly, setInStockOnly] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
   const { savedIds } = useSavedProducts();
-  const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [showCompare, setShowCompare] = useState(false);
+  const query = useSyncExternalStore(noChange, () => window.location.search, () => "");
+  const shared = useMemo(() => ({ list: idsIn(query, "list"), compare: idsIn(query, "compare").slice(0, MAX_COMPARE) }), [query]);
+  // Until the visitor changes them, a shared link decides what is listed and compared.
+  const [onlyPick, setOnly] = useState<{ ids: string[]; label: string } | null | undefined>(undefined);
+  const only = onlyPick === undefined ? (shared.list.length ? { ids: shared.list, label: dict.extra.sharedList } : null) : onlyPick;
+  const [comparePick, setComparePick] = useState<string[] | null>(null);
+  const compareIds = comparePick ?? shared.compare;
+  const setCompareIds = (next: string[] | ((prev: string[]) => string[])) => setComparePick((prev) => (typeof next === "function" ? next(prev ?? shared.compare) : next));
+  const [comparePressed, setShowCompare] = useState(false);
+  const showCompare = comparePressed || (comparePick === null && shared.compare.length >= 2);
 
   function toggleCompare(id: string) {
     setCompareIds((prev) => {
@@ -151,11 +169,11 @@ export default function ProductsCatalogBoard({
   );
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
     const max = priceMax.trim() ? Number(priceMax) : null;
     return products.filter((p) => {
       if (categoryFilter && p.category_id !== categoryFilter) return false;
-      if (q && !p.title.toLowerCase().includes(q) && !(p.description ?? "").toLowerCase().includes(q)) return false;
+      if (only && !only.ids.includes(p.id)) return false;
+      if (!matchesSearch(p, search)) return false;
       if (inStockOnly && p.stock_status !== "in_stock") return false;
       if (savedOnly && !savedIds.has(p.id)) return false;
       if (max !== null) {
@@ -164,7 +182,7 @@ export default function ProductsCatalogBoard({
       }
       return true;
     });
-  }, [products, search, categoryFilter, priceMax, inStockOnly, savedOnly, savedIds]);
+  }, [products, only, search, categoryFilter, priceMax, inStockOnly, savedOnly, savedIds]);
 
   // Once the visitor stops typing, note what was looked for and how much turned up.
   const shown = filtered.length;
@@ -231,10 +249,19 @@ export default function ProductsCatalogBoard({
           {t.savedOnly}
         </label>
         <CurrencySelector />
+        {photoSearch && <PhotoSearch t={dict.extra} onFound={(ids, words) => { setSearch(""); setOnly({ ids, label: dict.extra.photoFound.replace("{words}", words) }); }} />}
       </div>
+      <p className="-mt-5 mb-6 text-xs text-muted">{dict.extra.searchTip}</p>
+      {only && (
+        <p className="mb-6 flex flex-wrap items-center gap-3 text-sm"><span>{only.label}</span><button type="button" onClick={() => setOnly(null)} className="font-semibold underline">{dict.extra.showAll}</button></p>
+      )}
+      {savedOnly && savedIds.size > 0 && <p className="mb-6"><ShareLink query={`list=${[...savedIds].slice(0, 60).join(",")}`} label={dict.extra.shareList} copied={dict.extra.linkCopied} /></p>}
 
       {showCompare && compareProducts.length >= 2 && (
-        <CompareTable products={compareProducts} t={t} locale={locale} onRemove={removeFromCompare} />
+        <>
+          <p className="mb-3"><ShareLink query={`compare=${compareProducts.map((p) => p.id).join(",")}`} label={dict.extra.shareCompare} copied={dict.extra.linkCopied} /></p>
+          <CompareTable products={compareProducts} t={t} locale={locale} onRemove={removeFromCompare} />
+        </>
       )}
 
       {filtered.length === 0 ? (
@@ -252,7 +279,7 @@ export default function ProductsCatalogBoard({
             >
               {p.image_urls[0] ? (
                 <div className="relative h-40 w-full overflow-hidden rounded-xl">
-                  <Image src={p.image_urls[0]} alt={p.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
+                  <Image src={p.image_urls[0]} alt={altFor(p, p.image_urls[0])} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
                   <div className="absolute right-2 top-2">
                     <SaveProductButton productId={p.id} saveLabel={t.saveLabel} savedLabel={t.savedLabel} />
                   </div>

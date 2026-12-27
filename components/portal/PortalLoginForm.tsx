@@ -8,7 +8,7 @@ import TurnstileWidget from "@/components/TurnstileWidget";
 
 const initialState: RequestLinkState = {};
 
-export default function PortalLoginForm() {
+export default function PortalLoginForm({ google, googleFailed }: { google: boolean; googleFailed: boolean }) {
   const [state, formAction, pending] = useActionState(requestPortalLink, initialState);
   const [turnstileToken, setTurnstileToken] = useState("");
   const captchaConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
@@ -60,6 +60,10 @@ export default function PortalLoginForm() {
               </button>
             </form>
           )}
+
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a sign-in step that leaves the site, not a page */}
+          {google && !state?.message && <a href="/api/google-sign-in/start" className="btn-secondary mt-3 w-full">Sign in with Google</a>}
+          {googleFailed && <p role="alert" className="mt-3 text-sm text-red-600">Google sign-in did not work. Please try again or use your email.</p>}
 
           {state?.notRegistered && (
             <Link href="/portal/register" className="btn-primary mt-4 w-full">
