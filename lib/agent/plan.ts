@@ -14,6 +14,19 @@ export function awaitingReply<T extends { channel: string; thread: string; direc
   return [...last.values()].filter((m) => m.direction === "in").sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
+/** Deals we answered that then went quiet, 7 to 45 days ago. The date is part of the key, so each silence gets one draft. */
+export function quietDeals<T extends { id: string; email: string; status: string; created_at: string }>(deals: T[], sent: { thread: string; created_at: string }[], received: { thread: string; created_at: string }[], now: number): { deal: T; ref: string }[] {
+  const latest = (rows: { thread: string; created_at: string }[], email: string) => rows.filter((r) => r.thread.toLowerCase() === email.toLowerCase()).map((r) => r.created_at).sort().at(-1);
+  return deals.flatMap((deal) => {
+    if (deal.status !== "contacted") return [];
+    const ours = latest(sent, deal.email);
+    const theirs = latest(received, deal.email);
+    if (!ours || (theirs && theirs > ours)) return [];
+    const days = (now - new Date(ours).getTime()) / 86_400_000;
+    return days >= 7 && days <= 45 ? [{ deal, ref: `follow:${deal.id}:${ours.slice(0, 10)}` }] : [];
+  });
+}
+
 /** The searches take turns, so each one gets used over the days. */
 export function nextSearch(lines: string[], cursor: number): { query: string; cursor: number } | null {
   if (!lines.length) return null;

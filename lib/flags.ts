@@ -1,6 +1,8 @@
 /** Features that write to people or post outside. Each stays off until the owner switches it on in Admin, Switches. */
 export const FLAGS = {
   alerts: { title: "Product alerts", text: "Visitors can ask for an email when a new product matches their search or a price drops. They confirm their address first." },
+  hotBuyers: { title: "Hot buyer emails to you", text: "An email to your own lead address when a ready buyer writes or opens their quote. A task is made in any case." },
+  formReminder: { title: "Quote form reminder", text: "Visitors who start the quote form can tick a box to get one reminder if they do not finish it." },
 } as const;
 
 export type Flag = keyof typeof FLAGS;

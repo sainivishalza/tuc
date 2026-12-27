@@ -2,6 +2,7 @@ import { requireAdminPage } from "@/lib/adminAuth";
 import { getClients } from "@/lib/actions/quoteRequests";
 import AdminShell from "@/components/admin/AdminShell";
 import { PageHeader, DownloadLink } from "@/components/admin/ui";
+import DuplicatesCard from "@/components/admin/DuplicatesCard";
 import ClientsTable from "@/components/admin/ClientsTable";
 
 export const metadata = {
@@ -19,6 +20,7 @@ export default async function ClientsPage() {
         subtitle={`${clients.length} client${clients.length === 1 ? "" : "s"}, grouped from quote history by email. Click a row for order history and notes.`}
         action={<DownloadLink href="/api/admin/contract-template" label="Contract Template" />}
       />
+      <DuplicatesCard clients={clients} />
       <ClientsTable clients={clients} />
     </AdminShell>
   );

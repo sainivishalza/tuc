@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { moveDeal, type DealExtra } from "@/lib/actions/deals";
 import ClientLink from "@/components/admin/ClientLink";
+import { LOST_REASONS } from "@/lib/crm/forecast";
 import { leadScore } from "@/lib/leadScore";
 import type { QuoteRequest } from "@/lib/supabase/types";
 import ReplyDraft from "@/components/admin/ReplyDraft";
@@ -21,6 +22,8 @@ const TONE = { Hot: "danger", Warm: "warning", Cold: "neutral" } as const;
 export default function DealsBoard({ deals, owner, extras }: { deals: QuoteRequest[]; owner: boolean; extras: Record<string, DealExtra> }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
+  const [losing, setLosing] = useState<string | null>(null);
+  const move = (id: string, status: QuoteRequest["status"], reason?: string) => startTransition(async () => { await moveDeal(id, status, reason); setLosing(null); router.refresh(); });
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -41,6 +44,8 @@ export default function DealsBoard({ deals, owner, extras }: { deals: QuoteReque
                     <span className="block truncate text-xs text-gray-500">{[deal.product, deal.quantity].filter(Boolean).join(" · ") || deal.email}</span>
                   </button>
                   {extra.answer && <span><Badge tone={extra.answer === "accepted" ? "success" : "warning"}>{extra.answer === "accepted" ? "Quote accepted" : "Wants a change"}</Badge></span>}
+                  {deal.quote_opened_at && !extra.answer && <span><Badge tone="info">Opened the quote</Badge></span>}
+                  {deal.status === "lost" && deal.lost_reason && <span className="text-xs text-gray-600">{deal.lost_reason}</span>}
                   {open === deal.id && (
                     <div className="flex flex-col gap-2 border-t border-gray-100 pt-2 text-xs text-gray-700">
                       <p className="break-all">{deal.email}{deal.whatsapp ? ` · ${deal.whatsapp}` : ""}</p>
@@ -53,9 +58,15 @@ export default function DealsBoard({ deals, owner, extras }: { deals: QuoteReque
                       <ReplyDraft kind="quote" id={deal.id} />
                     </div>
                   )}
-                  <select aria-label={`Move ${deal.name}`} className={inputClass} value={deal.status} disabled={isPending} onChange={(e) => { const next = e.target.value as QuoteRequest["status"]; startTransition(async () => { await moveDeal(deal.id, next); router.refresh(); }); }}>
+                  <select aria-label={`Move ${deal.name}`} className={inputClass} value={deal.status} disabled={isPending} onChange={(e) => { const next = e.target.value as QuoteRequest["status"]; if (next === "lost") setLosing(deal.id); else move(deal.id, next); }}>
                     {COLUMNS.map((c) => <option key={c.status} value={c.status}>{c.label}</option>)}
                   </select>
+                  {losing === deal.id && (
+                    <select aria-label="Why was it lost?" autoFocus className={inputClass} defaultValue="" disabled={isPending} onChange={(e) => move(deal.id, "lost", e.target.value)}>
+                      <option value="" disabled>Why was it lost?</option>
+                      {LOST_REASONS.map((r) => <option key={r}>{r}</option>)}
+                    </select>
+                  )}
                 </Card>
               );
             })}

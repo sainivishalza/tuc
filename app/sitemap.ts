@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // requests — those are customer-submitted and ephemeral (often closed
   // within days), unlike products/suppliers, which are evergreen listings
   // worth indexing individually.
-  const staticPaths = ["", "/about", "/contact", "/blog", "/sourcing", "/glossary", "/case-studies", "/security", "/privacy", "/terms", "/bulk-quote", "/guide", "/shipping", "/suppliers", "/suppliers/register", "/products", "/sourcing-requests/new", "/sourcing-requests"];
+  const staticPaths = ["", "/about", "/contact", "/blog", "/sourcing", "/glossary", "/case-studies", "/security", "/privacy", "/terms", "/bulk-quote", "/hs-code", "/scam-alerts", "/guide", "/shipping", "/suppliers", "/suppliers/register", "/products", "/sourcing-requests/new", "/sourcing-requests"];
   const publishedSlugs = await getAllPublishedSlugs();
   const publishedCategorySlugs = await getAllPublishedCategorySlugs();
   const publishedCaseStudySlugs = await getAllPublishedCaseStudySlugs();

@@ -50,6 +50,8 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [reminderOn, setReminderOn] = useState(false);
+  const [remind, setRemind] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string }>({});
   const pathname = usePathname() ?? "/";
   const locale = pathname.split("/")[1] || "en";
@@ -71,6 +73,19 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
     window.addEventListener("tuc:quote-prefill", handlePrefill);
     return () => window.removeEventListener("tuc:quote-prefill", handlePrefill);
   }, []);
+
+  useEffect(() => {
+    if (step === 3) fetch("/api/quote-draft").then((r) => r.json()).then((d) => setReminderOn(d.on === true)).catch(() => {});
+  }, [step]);
+
+  function changeRemind(on: boolean) {
+    if (!EMAIL_RE.test(email.trim())) {
+      setFieldErrors((f) => ({ ...f, email: "Enter a valid email address." }));
+      return;
+    }
+    setRemind(on);
+    fetch("/api/quote-draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name, product: selectedCategory, locale, remind: on }) }).catch(() => {});
+  }
 
   const totalSteps = 3;
 
@@ -349,6 +364,12 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                       />
                     </div>
                   </div>
+                  {reminderOn && (
+                    <label className="flex items-start gap-2 text-sm text-muted">
+                      <input type="checkbox" checked={remind} onChange={(e) => changeRemind(e.target.checked)} className="mt-0.5 h-4 w-4 accent-accent" />
+                      {dict.extra.remindMe}
+                    </label>
+                  )}
                   <TurnstileWidget onVerify={setTurnstileToken} />
                 </div>
               )}

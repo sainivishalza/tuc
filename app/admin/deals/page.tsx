@@ -2,6 +2,7 @@ import { requireStaffPage } from "@/lib/staff";
 import { getDealExtras, getDeals } from "@/lib/actions/deals";
 import AdminShell from "@/components/admin/AdminShell";
 import StaffShell from "@/components/admin/StaffShell";
+import ForecastCard from "@/components/admin/ForecastCard";
 import DealsBoard from "@/components/admin/DealsBoard";
 import { PageHeader } from "@/components/admin/ui";
 
@@ -15,6 +16,7 @@ export default async function DealsPage() {
   const content = (
     <>
       <PageHeader title="Deals" subtitle="Quote requests by stage, the most ready buyers first. Open a card to reply." />
+      {viewer.role === "owner" && <ForecastCard deals={deals.map((d) => ({ status: d.status, quoted_value: d.quoted_value, expected_close: d.expected_close, lost_reason: d.lost_reason, answer: extras[d.id]?.answer }))} />}
       <DealsBoard deals={deals} owner={viewer.role === "owner"} extras={extras} />
     </>
   );

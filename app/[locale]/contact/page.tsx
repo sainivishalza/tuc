@@ -3,6 +3,7 @@ import { jsonLdHtml } from "@/lib/jsonLd";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import CallForm from "@/components/CallForm";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getOrganizationJsonLd } from "@/lib/organizationSchema";
@@ -97,6 +98,8 @@ export default async function ContactPage({
             </div>
           </div>
         </section>
+
+        <CallForm t={dict.extra} />
 
         {/* Regional phone numbers */}
         <section className="px-4 pb-16 sm:px-6">

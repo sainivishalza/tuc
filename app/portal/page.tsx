@@ -22,6 +22,7 @@ import { referralCodeFor } from "@/lib/referrals";
 import { getPortalClient, getPortalShipments, getPortalQuoteRequests } from "@/lib/actions/portal";
 import { getMySamples } from "@/lib/actions/samples";
 import { SAMPLE_LABELS } from "@/lib/crm/samples";
+import OrderAgain from "@/components/portal/OrderAgain";
 import OrderSteps from "@/components/portal/OrderSteps";
 import { logout } from "@/app/portal/logout/actions";
 import { STATUS_LABELS, STATUS_COLORS } from "@/lib/shipmentStatus";
@@ -221,6 +222,8 @@ export default async function PortalPage() {
                     {q.quoted_value !== null && createClientToken("quote", q.id) && (
                       <a href={`/quote/${createClientToken("quote", q.id)}`} className="text-xs font-semibold underline">View quote</a>
                     )}
+                    <Link href={`/portal/deal/${q.id}`} className="text-xs font-semibold underline">Messages and files</Link>
+                    {q.status === "closed" && <OrderAgain id={q.id} />}
                   </div>
 
                   {samples[q.id]?.map((s) => (

@@ -1,5 +1,7 @@
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { verifyClientToken } from "@/lib/clientLinks";
+import { getViewer } from "@/lib/staff";
+import { quoteOpened } from "@/lib/crm/hot";
 import QuoteAnswer from "@/components/QuoteAnswer";
 import type { QuoteRequest } from "@/lib/supabase/types";
 
@@ -11,6 +13,8 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
   const supabase = getSupabaseAdminClient();
   const { data } = id ? await supabase.from("quote_requests").select("*").eq("id", id).maybeSingle() : { data: null };
   const quote = data as QuoteRequest | null;
+  // The team checking its own link is not a customer opening it.
+  if (quote && quote.quoted_value !== null && !quote.quote_opened_at && !(await getViewer())) await quoteOpened(quote.id);
   const { data: response } = quote ? await supabase.from("quote_responses").select("answer").eq("quote_request_id", quote.id).maybeSingle() : { data: null };
 
   return (

@@ -44,6 +44,10 @@ export interface QuoteRequest {
    * already been reminded doesn't get a second nudge every day it stays
    * "new". */
   followup_sent_at: string | null;
+  lost_reason: string | null;
+  expected_close: string | null;
+  /** The first time the customer opened their private quote link. */
+  quote_opened_at: string | null;
 }
 
 /** A live aggregation over quote_requests grouped by email — see the

@@ -29,6 +29,7 @@ import {
   KeyRound,
   Bot,
   Search,
+  History,
   ListTodo,
   MessageSquareQuote,
   ToggleRight,
@@ -61,6 +62,13 @@ export const adminFeatures: AdminFeature[] = [
     href: "/admin/templates",
     status: "live",
     icon: MessageSquareQuote,
+  },
+  {
+    title: "Changes",
+    description: "Who changed what in the admin.",
+    href: "/admin/changes",
+    status: "live",
+    icon: History,
   },
   {
     title: "Switches",

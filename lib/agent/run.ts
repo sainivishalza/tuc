@@ -5,8 +5,8 @@ import { source, writeDraft, type ReplyKind } from "@/lib/ai/replySource";
 import { searchCompanies } from "@/lib/finder/search";
 import { fetchMail } from "@/lib/inbox/store";
 import { askAi } from "@/lib/ai/store";
-import { frameReply, replyMessages } from "@/lib/ai/replyDraft";
-import { awaitingReply, nextSearch, searchLines } from "@/lib/agent/plan";
+import { FOLLOW_UP_SYSTEM, frameReply, replyMessages } from "@/lib/ai/replyDraft";
+import { awaitingReply, nextSearch, quietDeals, searchLines } from "@/lib/agent/plan";
 
 const DRAFTS_PER_RUN = 5;
 const REQUESTS: { kind: ReplyKind; table: string; status: string }[] = [
@@ -68,6 +68,34 @@ async function draftInbox(limit: number): Promise<number> {
   return made;
 }
 
+/** A friendly nudge for customers who went quiet after our answer. Waits for approval like every other draft. */
+async function draftFollowUps(limit: number): Promise<number> {
+  if (limit <= 0) return 0;
+  const supabase = getSupabaseAdminClient();
+  const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
+  const [{ data: deals }, { data: messages }] = await Promise.all([
+    supabase.from("quote_requests").select("id, name, email, status, created_at").eq("status", "contacted").limit(300),
+    supabase.from("inbox_messages").select("thread, direction, created_at").eq("channel", "email").gte("created_at", since).limit(1000),
+  ]);
+  const rows = messages ?? [];
+  const quiet = quietDeals(deals ?? [], rows.filter((m) => m.direction === "out"), rows.filter((m) => m.direction === "in"), Date.now());
+  if (!quiet.length) return 0;
+  const { data: seen } = await supabase.from("agent_items").select("ref").eq("kind", "reply").in("ref", quiet.map((q) => q.ref));
+  const known = new Set((seen ?? []).map((r) => String(r.ref)));
+  let made = 0;
+  for (const { deal, ref } of quiet) {
+    if (made >= limit) break;
+    if (known.has(ref)) continue;
+    const request = await source("quote", deal.id);
+    if (!request?.email) continue;
+    const answer = await askAi(replyMessages({ customer: request.name, asked: request.asked }, FOLLOW_UP_SYSTEM));
+    if (!answer) break;
+    const { error } = await supabase.from("agent_items").insert({ kind: "reply", ref, title: `Follow up: ${request.name}`.slice(0, 200), data: { requestKind: "quote", requestId: deal.id, to: request.email, subject: `Re: ${request.subject}`, body: frameReply(request.name, answer.text), writtenBy: answer.provider } });
+    if (!error) made++;
+  }
+  return made;
+}
+
 async function findFromSearches(searches: string, cursor: number): Promise<{ companies: number; problem?: string }> {
   const next = nextSearch(searchLines(searches), cursor);
   if (!next) return { companies: 0 };
@@ -88,7 +116,8 @@ export async function runAgent(): Promise<AgentRun> {
   // New mail lands in the inbox on the same round. A mailbox not yet connected is not a fault.
   await fetchMail().catch(() => undefined);
   const requests = await draftNewRequests();
-  const drafts = requests + (await draftInbox(Math.max(0, DRAFTS_PER_RUN - requests)));
+  const answers = requests + (await draftInbox(Math.max(0, DRAFTS_PER_RUN - requests)));
+  const drafts = answers + (await draftFollowUps(DRAFTS_PER_RUN - answers));
   const search = await findFromSearches(String(settings.agent_searches ?? ""), Number(settings.agent_search_cursor ?? 0));
   return { drafts, ...search };
 }

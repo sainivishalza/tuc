@@ -1,6 +1,8 @@
 "use server";
 
 import { noteReferral } from "@/lib/referrals";
+import { hotBuyer } from "@/lib/crm/hot";
+import { leadScore } from "@/lib/leadScore";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
@@ -80,6 +82,7 @@ export async function submitQuoteRequest(
     timeline: input.timeline.trim() || null,
     message: input.message.trim() || null,
   });
+  if (leadScore({ ...input, items: null, quoted_value: null }).label === "Hot") await hotBuyer({ name: input.name.trim(), email: input.email.trim() }, "sent a full request");
 
   return { success: true };
 }

@@ -69,6 +69,11 @@ function verifyPortalSessionToken(token: string | undefined, secret: string | un
   return decode(token, secret, "session");
 }
 
+/** The signed-in client, or null. */
+export async function getPortalEmailIfValid(): Promise<string | null> {
+  return verifyPortalSessionToken((await cookies()).get(PORTAL_COOKIE_NAME)?.value, process.env.PORTAL_SESSION_SECRET);
+}
+
 /** Call at the top of a portal page (server component). Redirects to login if not authenticated. */
 export async function requirePortalEmail(): Promise<string> {
   const token = (await cookies()).get(PORTAL_COOKIE_NAME)?.value;

@@ -769,3 +769,11 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Saving a page as PDF: only the content, on white. */
+@media print {
+  header, footer, nav, .no-print, .fixed { display: none !important; }
+  body, .glass-strong { background: #fff !important; box-shadow: none !important; }
+  main section { padding-top: 0 !important; }
+  article, tr, img { break-inside: avoid; }
+}

@@ -3,9 +3,13 @@ import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { recordCronRun } from "@/lib/cronHealth";
 import { runAlerts } from "@/lib/alerts/run";
+import { sendFormReminders } from "@/lib/crm/reminders";
 
 const HOURS = 3_600_000;
-const JOBS: { name: string; everyHours: number; run: () => Promise<unknown> }[] = [{ name: "alerts", everyHours: 23, run: runAlerts }];
+const JOBS: { name: string; everyHours: number; run: () => Promise<unknown> }[] = [
+  { name: "alerts", everyHours: 23, run: runAlerts },
+  { name: "form-reminders", everyHours: 6, run: sendFormReminders },
+];
 
 export async function runDueJobs(now = Date.now()): Promise<string[]> {
   const { data, error } = await getSupabaseAdminClient().from("cron_runs").select("name, last_run_at").in("name", JOBS.map((j) => j.name));

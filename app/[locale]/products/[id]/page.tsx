@@ -13,7 +13,9 @@ import StockStatusBadge from "@/components/StockStatusBadge";
 import SaveProductButton from "@/components/SaveProductButton";
 import PriceTag from "@/components/PriceTag";
 import CurrencySelector from "@/components/CurrencySelector";
-import { getPublicProductById } from "@/lib/actions/supplierProducts";
+import { getPublicProductById, getPublicProducts } from "@/lib/actions/supplierProducts";
+import { priceRange, similarProducts } from "@/lib/priceRange";
+import PrintButton from "@/components/PrintButton";
 import { flagOn } from "@/lib/flagStore";
 import AlertBox from "@/components/AlertBox";
 import { localeAlternates } from "@/lib/hreflang";
@@ -45,6 +47,9 @@ export default async function ProductDetailPage({
   const [alertsOn, dict, product] = await Promise.all([flagOn("alerts"), getDictionary(locale), getPublicProductById(id)]);
   const t = dict.products.detail;
   if (!product) notFound();
+  const all = await getPublicProducts();
+  const range = priceRange(product, all);
+  const similar = similarProducts(product, all);
 
   const jsonLd = product
     ? {
@@ -177,6 +182,8 @@ export default async function ProductDetailPage({
                   </div>
                 )}
 
+                {range && <p className="mt-3 text-sm text-muted">{dict.extra.typicalPrice.replace("{low}", `$${range.low}`).replace("{high}", `$${range.high}`).replace("{n}", String(range.count))}</p>}
+
                 {alertsOn && product.price_tiers.length > 0 && <AlertBox t={dict.extra} title={dict.extra.alertPrice} request={{ locale, productId: product.id }} />}
 
                 <div className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-6 sm:grid-cols-3">
@@ -209,7 +216,9 @@ export default async function ProductDetailPage({
                   </div>
                 )}
 
-                <div className="mt-8 border-t border-border pt-6 text-center">
+                <div className="mt-6"><PrintButton label={dict.extra.savePdf} /></div>
+
+                <div className="no-print mt-8 border-t border-border pt-6 text-center">
                   <WhatsAppInquireButton
                     message={`Hi! I'm interested in "${product.title}" from ${product.supplier_company_name}.`}
                     label={t.inquireCta}
@@ -221,6 +230,22 @@ export default async function ProductDetailPage({
                   />
                 </div>
               </div>
+            )}
+            {similar.length > 0 && (
+              <section className="no-print mt-10">
+                <h2 className="font-display text-xl font-semibold">{dict.extra.similar}</h2>
+                <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {similar.map((p) => (
+                    <li key={p.id}>
+                      <Link href={`/${locale}/products/${p.id}`} className="block">
+                        {p.image_urls[0] ? <span className="relative block h-28 w-full overflow-hidden rounded-xl"><Image src={p.image_urls[0]} alt="" fill sizes="(max-width: 640px) 50vw, 180px" className="object-cover" /></span> : <span className="flex h-28 items-center justify-center rounded-xl bg-surface-2 text-muted"><PackageX size={24} /></span>}
+                        <span className="mt-2 line-clamp-2 block text-sm font-medium">{p.title}</span>
+                        {p.price_tiers.length > 0 && <span className="text-sm text-accent"><PriceTag amountUsd={Math.min(...p.price_tiers.map((x) => x.price))} prefix={dict.products.catalog.fromLabel} /></span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
           </div>
         </section>
