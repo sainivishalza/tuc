@@ -9,6 +9,9 @@ import { requireAdminAction } from "@/lib/adminAuth";
 import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { notifyNewSupplierReview } from "@/lib/notify";
+import { getPortalEmailIfValid } from "@/lib/portalAuth";
+import { flagOn } from "@/lib/flagStore";
+import { askToConfirmReview } from "@/lib/reviewConfirm";
 import { clip, readContact } from "@/lib/formFields";
 import type { SupplierReview } from "@/lib/supabase/types";
 
@@ -65,17 +68,23 @@ export async function submitSupplierReview(
     return { success: false, error: "We couldn't find that supplier." };
   }
 
-  const { error } = await supabase.from("supplier_reviews").insert({
+  // Signed in with the same address: it is theirs, and no email is needed.
+  const own = (await getPortalEmailIfValid())?.toLowerCase() === input.reviewerEmail;
+
+  const { data: added, error } = await supabase.from("supplier_reviews").insert({
+    ...(own ? { confirmed_at: new Date().toISOString() } : {}),
     supplier_id: input.supplierId,
     reviewer_name: input.reviewerName.trim(),
     reviewer_email: input.reviewerEmail.trim(),
     rating: input.rating,
     comment: input.comment.trim() || null,
-  });
+  }).select("id").single();
 
   if (error) {
     return { success: false, error: "Something went wrong. Please try again." };
   }
+
+  if (!own && added && (await flagOn("reviewConfirm"))) await askToConfirmReview(String(added.id), input.reviewerEmail);
 
   await notifyNewSupplierReview({
     reviewerName: input.reviewerName.trim(),
@@ -124,6 +133,7 @@ export interface AdminSupplierReview extends SupplierReview {
   supplier_company_name: string;
   /** The address has asked us for a quote before or has a client account. Reviewers' addresses are not otherwise proven. */
   known_customer: boolean;
+  confirmed_at?: string | null;
 }
 
 export async function getAllReviews(): Promise<AdminSupplierReview[]> {

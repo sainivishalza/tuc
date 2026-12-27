@@ -1,3 +1,5 @@
+import { contentSecurityPolicy, PRIVATE_AREAS } from "./lib/csp.mjs";
+
 // Only this project's storage and database, not every Supabase site. The wildcard is only for a build without settings.
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : "*.supabase.co";
 
@@ -49,36 +51,9 @@ const nextConfig = {
     return [{ source: "/", destination: "/en", permanent: false }];
   },
   async headers() {
-    // Next.js App Router hydrates via inline <script> tags (the RSC
-    // payload) and this app injects one inline <style> tag per request
-    // for the admin-editable theme colors (see app/layout.tsx) — neither
-    // carries a nonce today, so script-src/style-src need 'unsafe-inline'
-    // rather than being fully locked down. Real value here still comes
-    // from restricting which *external* origins can load as scripts/
-    // connections/images/frames at all, and from frame-ancestors/
-    // object-src/base-uri, which don't depend on inline content.
-    const csp = [
-      "default-src 'self'",
-      // https://challenges.cloudflare.com serves the Turnstile widget
-      // script (quote form + portal login, see components/TurnstileWidget.tsx)
-      // — renders nothing and is never fetched at all when
-      // NEXT_PUBLIC_TURNSTILE_SITE_KEY isn't set.
-      "script-src 'self' 'unsafe-inline' https://plausible.io https://challenges.cloudflare.com",
-      "style-src 'self' 'unsafe-inline'",
-      `img-src 'self' data: https://${supabaseHost}`,
-      "font-src 'self' data:",
-      // The site-analytics tracker (lib/analytics.ts) writes pageview/CTA
-      // events directly from the browser via the Supabase JS client using
-      // the public anon key (RLS-scoped, insert-only) — that request goes
-      // straight to Supabase's REST API, not through this app's server.
-      `connect-src 'self' https://plausible.io https://${supabaseHost} https://challenges.cloudflare.com`,
-      // Turnstile's actual challenge renders inside an iframe.
-      "frame-src https://challenges.cloudflare.com",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "object-src 'none'",
-    ].join("; ");
+    // Public pages are built ahead of time, so their inline scripts cannot carry a one-time code and need
+    // 'unsafe-inline'. Signed-in areas get the strict rule from proxy.ts instead.
+    const csp = contentSecurityPolicy(supabaseHost, "'unsafe-inline'");
 
     return [
       {
@@ -92,7 +67,6 @@ const nextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Content-Security-Policy", value: csp },
           // Forces HTTPS for two years including subdomains — Hostinger
           // already redirects http->https, this makes browsers skip that
           // redirect entirely (and refuse to fall back to plain HTTP) on
@@ -107,6 +81,10 @@ const nextConfig = {
           // is deliberately left unset.
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],
+      },
+      {
+        source: `/((?!(?:${PRIVATE_AREAS.join("|")})(?:/|$)).*)`,
+        headers: [{ key: "Content-Security-Policy", value: csp }],
       },
     ];
   },

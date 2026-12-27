@@ -2,7 +2,7 @@
 import { createHmac } from "node:crypto";
 import { safeCompare } from "@/lib/adminAuth";
 
-export type LinkKind = "quote" | "review" | "alert";
+export type LinkKind = "quote" | "review" | "alert" | "reviewer";
 export const LINK_DAYS = 90;
 
 function sign(payload: string): string | null {

@@ -4,6 +4,7 @@ import { isAdminRequest } from "@/lib/adminAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { recordCronRun } from "@/lib/cronHealth";
 import { tarEntry } from "@/lib/tar";
+import { formPassword, lockedDownload, MIN_PASSWORD } from "@/lib/lockedFile";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,8 @@ async function* archive() {
   const failed: string[] = [];
   const { data: buckets, error } = await storage.listBuckets();
   if (error) failed.push(`buckets: ${error.message}`);
-  for (const bucket of buckets ?? []) {
+  // The site's own locked table copies are downloaded with the other button.
+  for (const bucket of (buckets ?? []).filter((b) => b.name !== "backups")) {
     const folders = [""];
     while (folders.length) {
       const folder = folders.pop()!;
@@ -41,12 +43,17 @@ async function* archive() {
   await recordCronRun("backup-files", failed.length === 0, failed.join("; ").slice(0, 500) || undefined);
 }
 
-export async function GET() {
+export async function POST(request: Request) {
   if (!(await isAdminRequest())) return new Response("Not authenticated", { status: 401 });
-  const gzip = createGzip();
-  Readable.from(archive()).on("error", (err) => gzip.destroy(err)).pipe(gzip);
-  const day = new Date().toISOString().slice(0, 10);
-  return new Response(Readable.toWeb(gzip) as ReadableStream, {
-    headers: { "Content-Type": "application/gzip", "Content-Disposition": `attachment; filename="unique-choice-files-${day}.tar.gz"`, "Cache-Control": "no-store" },
-  });
+  const password = await formPassword(request);
+  if (!password) return new Response(`Choose a password of at least ${MIN_PASSWORD} characters.`, { status: 422 });
+  // Locking needs the whole file in memory, so there is a ceiling.
+  const parts: Buffer[] = [];
+  let size = 0;
+  for await (const part of Readable.from(archive()).pipe(createGzip())) {
+    size += (part as Buffer).length;
+    if (size > 150 * 1024 * 1024) return new Response("The uploaded files are too large for one download. Ask your developer for a split copy.", { status: 413 });
+    parts.push(part as Buffer);
+  }
+  return lockedDownload(Buffer.concat(parts), `unique-choice-files-${new Date().toISOString().slice(0, 10)}.tar.gz`, password);
 }

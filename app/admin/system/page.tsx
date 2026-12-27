@@ -1,10 +1,11 @@
 import { requireAdminPage } from "@/lib/adminAuth";
 import { getSystemState } from "@/lib/actions/system";
 import AdminShell from "@/components/admin/AdminShell";
+import BackupDownload from "@/components/admin/BackupDownload";
 import IndexNowCard from "@/components/admin/IndexNowCard";
 import CronHealthCard from "@/components/admin/CronHealthCard";
 import IntegrationsStatusCard from "@/components/admin/IntegrationsStatusCard";
-import { PageHeader, Card, EmptyState, DownloadLink, formatReceivedDate } from "@/components/admin/ui";
+import { PageHeader, Card, EmptyState, formatReceivedDate } from "@/components/admin/ui";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -22,8 +23,8 @@ export default async function SystemAdminPage() {
         <p className={`text-sm ${backupStale ? "text-amber-700" : "text-gray-600"}`}>
           {lastBackup ? `Last copy taken ${formatReceivedDate(lastBackup)}.` : "No copy has been taken yet."} {backupStale && "Take one now and keep it somewhere safe."}
         </p>
-        <p className="text-xs text-gray-500">The first file holds the tables, without passwords or keys. The second holds the uploaded photos and documents; keep it private.</p>
-        <div className="flex flex-wrap gap-2"><DownloadLink href="/api/admin/backup" label="Download backup" /><DownloadLink href="/api/admin/backup?stored=latest" label="Download last automatic copy" /><DownloadLink href="/api/admin/backup/files" label="Download uploaded files" /></div>
+        <p className="text-xs text-gray-500">The first file holds the tables, without passwords or keys. The second holds the uploaded photos and documents. Each download is locked with the password you type: open the saved file in your browser and type it again. It cannot be recovered if forgotten.</p>
+        <BackupDownload />
       </Card>
       <IndexNowCard />
       <CronHealthCard />

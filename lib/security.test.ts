@@ -6,9 +6,11 @@ vi.mock("@/lib/supabase/adminClient", () => ({ getSupabaseAdminClient: () => ({}
 
 import { readEvent } from "@/lib/analyticsEvent";
 import { toCsv } from "@/lib/csv";
-import { sharedFileType } from "@/lib/fileTypes";
+import { activePdf, sharedFileType } from "@/lib/fileTypes";
 import { knownLink, plainName, readContact } from "@/lib/formFields";
 import { reviewAfterEdit } from "@/lib/productReview";
+import { contentSecurityPolicy } from "@/lib/csp.mjs";
+import { lockedPage } from "@/lib/lockedFile";
 import { privateAddress, publicAddress } from "@/lib/publicAddress";
 import { readJson, readText } from "@/lib/readLimited";
 import { isSealed, seal, unseal } from "@/lib/secretBox";
@@ -94,5 +96,27 @@ describe("visitor counts", () => {
     expect(readEvent({ event_type: "pageview", path: "/en", extra: "x" })?.row).not.toHaveProperty("extra");
     expect(readEvent({ event_type: "delete", path: "/en" })).toBeNull();
     expect(readEvent({ kind: "inquiry", path: "/en", entity_type: "product", entity_id: "1" })).toBeNull();
+  });
+});
+
+describe("downloads and pages", () => {
+  it("a locked backup opens with the password only", async () => {
+    const page = lockedPage(Buffer.from("secret rows"), "b.json", "correct horse battery");
+    expect(page).not.toContain("secret rows");
+    const pick = (name: string) => Uint8Array.from(Buffer.from(page.match(new RegExp(`${name}="([^"]+)"`))![1], "base64"));
+    const open = async (password: string) => {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: pick("salt"), iterations: 600000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: pick("iv") }, key, pick("data")));
+    };
+    expect(await open("correct horse battery")).toBe("secret rows");
+    await expect(open("wrong password!")).rejects.toThrow();
+  });
+  it("refuses a PDF that runs script", () => {
+    expect(activePdf(new TextEncoder().encode("%PDF-1.7 /OpenAction << /S /JavaScript >>"))).toBe(true);
+    expect(activePdf(new TextEncoder().encode("%PDF-1.7 /Type /Page /JSName"))).toBe(false);
+  });
+  it("signed-in pages allow no unmarked inline script", () => {
+    expect(contentSecurityPolicy("x.supabase.co", "'nonce-abc'").match(/script-src[^;]*/)![0]).not.toContain("unsafe-inline");
   });
 });

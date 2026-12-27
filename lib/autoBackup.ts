@@ -1,6 +1,9 @@
-/** A locked copy of the business tables, kept in private storage for two weeks. It is in the same Supabase project as the
- * data, so it helps after a wrong edit or delete, not if the whole project is lost. */
+/** A locked copy of the business tables, kept for two weeks in two places: private storage next to the database, and a
+ * folder on the web server, which survives if the database project is lost. */
 import "server-only";
+import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { BACKUP_TABLES, withoutSecrets } from "@/lib/backup";
@@ -39,6 +42,12 @@ export async function storeBackup(): Promise<void> {
   const { data } = await storage.list("", { limit: 100, sortBy: { column: "name", order: "desc" } });
   const old = (data ?? []).slice(KEEP).map((f) => f.name);
   if (old.length) await storage.remove(old);
+  // A second copy away from the database company: on the web server, outside the site's folders.
+  const folder = path.join(homedir(), "backups", "uc-auto");
+  await mkdir(folder, { recursive: true, mode: 0o700 });
+  await writeFile(path.join(folder, `${copy.takenAt.slice(0, 10)}.bin`), locked, { mode: 0o600 });
+  const kept = (await readdir(folder)).filter((f) => /^\d{4}-\d\d-\d\d\.bin$/.test(f)).sort();
+  for (const name of kept.slice(0, -KEEP)) await unlink(path.join(folder, name));
   if (copy.missing.length) throw new Error(copy.missing.join("; ").slice(0, 500));
 }
 

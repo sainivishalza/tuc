@@ -8,6 +8,8 @@ import { flagOn } from "@/lib/flagStore";
 // Next.js only allows async function exports from those, and a plain
 // const export (BUCKET, IMAGE_TYPES, ...) alongside one silently breaks
 // every export from that module.
+import { activePdf } from "@/lib/fileTypes";
+
 export const BUCKET = "site-assets";
 /** Licences and visiting cards go here; it has no public address. The row keeps "private:<path>". */
 export const DOCS_BUCKET = "supplier-docs";
@@ -81,6 +83,10 @@ export async function validateAndUploadFile(
     const clean = await cleanImage(new Uint8Array(arrayBuffer), { mark });
     if (!clean) return { ok: false, message: `That ${field.replace(/_/g, " ")} picture could not be read. Try a different file.` };
     content = clean;
+  }
+
+  if (file.type === "application/pdf" && activePdf(new Uint8Array(await file.arrayBuffer()))) {
+    return { ok: false, message: "This PDF contains scripts, so it was not accepted. Save it as a plain PDF and try again." };
   }
 
   const ext = file.type === "application/pdf" ? "pdf" : file.type.split("/")[1];
