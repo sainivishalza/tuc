@@ -4,7 +4,7 @@ import { Inter, Poppins, Playfair_Display, Public_Sans, Fraunces, IBM_Plex_Sans 
 import AnalyticsProvider from "@/components/AnalyticsProvider";
 import { getSiteTheme } from "@/lib/actions/theme";
 import type { FontChoice, TextScale, CornerStyle } from "@/lib/supabase/types";
-import "./globals.css";
+import "@/app/globals.css";
 
 // Only one of inter/poppins/playfair is ever active at a time (the
 // admin's font_choice pick, applied via --font-selected below) but
@@ -87,21 +87,24 @@ const CORNER_RADIUS_VALUE: Record<CornerStyle, { lg: string; xl: string; xl2: st
   soft: { lg: "1rem", xl: "1.25rem", xl2: "1.75rem", xl3: "2.25rem" },
 };
 
-export const viewport: Viewport = {
+export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 };
 
-export const metadata: Metadata = {
+export const rootMetadata: Metadata = {
   metadataBase: new URL("https://theuniquechoice.com"),
   title: "The Unique Choice",
   description:
     "Sourcing, inspection, and door-to-door shipping from China & Hong Kong.",
 };
 
-export default async function RootLayout({
+/** The <html> of every page. Each top folder's layout passes its own language, so it is right in the server's HTML. */
+export default async function RootShell({
+  lang,
   children,
 }: Readonly<{
+  lang: string;
   children: React.ReactNode;
 }>) {
   const theme = await getSiteTheme();
@@ -137,7 +140,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang={lang}
       className={`${inter.variable} ${poppins.variable} ${playfair.variable} ${publicSans.variable} ${fraunces.variable} ${plex.variable}`}
     >
       <head>

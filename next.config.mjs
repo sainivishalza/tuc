@@ -30,6 +30,8 @@ const nextConfig = {
   // Node require() instead.
   serverExternalPackages: ["pdfkit"],
   experimental: {
+    // There is no single root layout (each language sets its own <html lang>), so the 404 page brings its own.
+    globalNotFound: true,
     serverActions: {
       // Default is 1MB — too small for a phone-camera proof-of-delivery
       // photo or a packing list with many rows. Bounded rather than
@@ -37,6 +39,9 @@ const nextConfig = {
       // requests; both upload actions are admin-only anyway.
       bodySizeLimit: "10mb",
     },
+  },
+  async redirects() {
+    return [{ source: "/", destination: "/en", permanent: false }];
   },
   async headers() {
     // Next.js App Router hydrates via inline <script> tags (the RSC
