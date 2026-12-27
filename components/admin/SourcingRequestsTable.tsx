@@ -60,7 +60,7 @@ export default function SourcingRequestsTable({ requests }: { requests: AdminSou
             setStatusFilter(e.target.value as SourcingRequestStatus | "all");
             setPage(1);
           }}
-          className={`${inputClass} w-auto py-2`}
+          className={`${inputClass} w-auto! py-2`}
         >
           <option value="all">All statuses</option>
           {ALL_STATUSES.map((s) => (
@@ -78,7 +78,7 @@ export default function SourcingRequestsTable({ requests }: { requests: AdminSou
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-400">
                   <th className="px-4 py-3">Title</th>
                   <th className="px-3 py-3">Customer</th>
                   <th className="px-3 py-3">Category</th>

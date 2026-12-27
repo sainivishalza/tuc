@@ -31,7 +31,7 @@ export default async function EmailAdminPage() {
   return (
     <AdminShell current="/admin/email">
       <PageHeader
-        title="Email Sender"
+        title="Email sender"
         subtitle="Send templated campaigns to clients, suppliers, newsletter subscribers, and prospects you're inviting to join — with built-in deliverability safeguards."
         action={
           <div className="flex flex-wrap gap-2">

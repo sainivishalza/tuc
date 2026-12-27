@@ -17,5 +17,5 @@ export function useRun() {
       }
       router.refresh();
     });
-  return { message, isPending, run };
+  return { message, isPending, run, clear: () => setMessage(null) };
 }

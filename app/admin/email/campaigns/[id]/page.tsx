@@ -90,7 +90,7 @@ export default async function EmailCampaignDetailPage({ params }: { params: Prom
 
       <Card className="overflow-hidden p-0">
         <div className="border-b border-gray-100 bg-gray-50 px-5 py-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Recipients (first 500)</p>
+          <p className="text-xs font-semibold text-gray-500">Recipients (first 500)</p>
         </div>
         <div className="max-h-[480px] overflow-y-auto">
           {recipients.map((r) => {

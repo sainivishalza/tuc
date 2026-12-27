@@ -15,7 +15,7 @@ export default async function ThemeAdminPage() {
   return (
     <AdminShell current="/admin/theme">
       <PageHeader
-        title="Theme Settings"
+        title="Theme"
         subtitle="Controls the whole public site — brand color, accent color, font, and text size. Saving applies everywhere instantly: headings, buttons, the nav bar, and dropdown menus all read from these same settings."
       />
 

@@ -21,7 +21,7 @@ export default async function CaseStudiesAdminPage() {
   return (
     <AdminShell current="/admin/case-studies">
       <PageHeader
-        title="Case Studies"
+        title="Case studies"
         subtitle={`${caseStudies.length} case stud${caseStudies.length === 1 ? "y" : "ies"} across all locales.`}
         action={
           <LinkButton href="/admin/case-studies/new">

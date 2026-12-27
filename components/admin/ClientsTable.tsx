@@ -41,7 +41,7 @@ export default function ClientsTable({ clients }: { clients: AdminClient[] }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-400">
                   <th className="px-4 py-3">Client</th>
                   <th className="px-3 py-3">Quotes</th>
                   <th className="px-3 py-3">Won value</th>
@@ -123,7 +123,7 @@ function ClientDetailModal({ client, onClose }: { client: AdminClient; onClose: 
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Order history</p>
+          <p className="mb-2 text-xs font-semibold text-gray-400">Order history</p>
           {quotes === null ? (
             <div className="flex flex-col gap-2">
               {[1, 2].map((i) => (
@@ -151,7 +151,7 @@ function ClientDetailModal({ client, onClose }: { client: AdminClient; onClose: 
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-400">
+          <label className="mb-1.5 block text-xs font-semibold text-gray-400">
             Internal notes
           </label>
           <textarea

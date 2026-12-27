@@ -21,7 +21,7 @@ export default async function BlogAdminPage() {
   return (
     <AdminShell current="/admin/blog">
       <PageHeader
-        title="Blog Posts"
+        title="Blog posts"
         subtitle={`${posts.length} post${posts.length === 1 ? "" : "s"} across all locales.`}
         action={
           <LinkButton href="/admin/blog/new">

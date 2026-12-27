@@ -46,6 +46,26 @@ export interface AdminFeature {
   icon: LucideIcon;
 }
 
+/** The side menu, in order. A page that is in no group shows under Settings. */
+const GROUPS: [string, string[]][] = [
+  ["Sales", ["tasks", "inbox", "deals", "quote-requests", "clients", "inquiries", "templates"]],
+  ["Orders", ["shipments", "carriers"]],
+  ["Suppliers", ["suppliers", "products", "sourcing-requests", "questions", "reviews", "agreement"]],
+  ["Marketing", ["agent", "finder", "email", "newsletter", "posts"]],
+  ["Website", ["blog", "case-studies", "testimonials", "categories", "shipping-routes", "glossary"]],
+  ["Reports", ["analytics", "searches"]],
+  ["Settings", ["switches", "ai", "theme", "staff", "security", "redirects", "system", "changes"]],
+];
+
+export function menuGroups(): { title: string; items: AdminFeature[] }[] {
+  const pages = adminFeatures.filter((f) => f.status === "live" && f.href.startsWith("/admin/"));
+  const placed = new Set(GROUPS.flatMap(([, names]) => names.map((n) => `/admin/${n}`)));
+  return GROUPS.map(([title, names]) => ({
+    title,
+    items: [...names.flatMap((n) => pages.filter((f) => f.href === `/admin/${n}`)), ...(title === "Settings" ? pages.filter((f) => !placed.has(f.href)) : [])],
+  }));
+}
+
 /**
  * Registry of admin-panel links. Add an entry here whenever a new
  * feature needs a place in /admin — this file is the single source
@@ -172,7 +192,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Sparkles,
   },
   {
-    title: "Site Analytics",
+    title: "Site analytics",
     description:
       "Real pageviews and CTA clicks from all visitors, stored in the database — a genuine cross-visitor view, not just this browser.",
     href: "/admin/analytics",
@@ -188,7 +208,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Globe,
   },
   {
-    title: "Quote Requests",
+    title: "Quote requests",
     description:
       "Real submissions from the Quote Wizard, stored in the database. Update status as you follow up with each lead.",
     href: "/admin/quote-requests",
@@ -204,7 +224,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Star,
   },
   {
-    title: "Blog Posts",
+    title: "Blog posts",
     description:
       "Real blog articles, stored in the database — create, edit, and publish per locale without a code deploy.",
     href: "/admin/blog",
@@ -212,7 +232,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Newspaper,
   },
   {
-    title: "Case Studies",
+    title: "Case studies",
     description:
       "Real client project write-ups — challenge, solution, and verified outcome numbers — stored in the database. Create, edit, and publish per locale without a code deploy.",
     href: "/admin/case-studies",
@@ -236,7 +256,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: ShieldCheck,
   },
   {
-    title: "Sourcing Requests",
+    title: "Sourcing requests",
     description:
       "Customer-posted requirements for products or services — approve to publish on the public board and notify matching suppliers. Suppliers connect with the customer directly.",
     href: "/admin/sourcing-requests",
@@ -252,7 +272,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Package,
   },
   {
-    title: "Supplier Reviews",
+    title: "Supplier reviews",
     description:
       "Real customer reviews of individual suppliers (separate from site-wide Testimonials) — approve to show the rating and comment on that supplier's public profile.",
     href: "/admin/reviews",
@@ -268,7 +288,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: MessageCircle,
   },
   {
-    title: "Shipping Routes",
+    title: "Shipping routes",
     description:
       "Templated \"Shipping from China to [Country]\" landing pages with transit times and customs notes, stored in the database — create, edit, and publish per locale without a code deploy.",
     href: "/admin/shipping-routes",
@@ -276,7 +296,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Ship,
   },
   {
-    title: "Category Pages",
+    title: "Category pages",
     description:
       "Templated \"Sourcing [Category] from China\" landing pages targeting category-specific search intent, stored in the database — create, edit, and publish per locale without a code deploy.",
     href: "/admin/categories",
@@ -292,7 +312,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: BookOpen,
   },
   {
-    title: "Shipment Tracking",
+    title: "Order tracking",
     description:
       "Give each customer their own tracking number and status — they look it up on /track without ever seeing whose parcel is whose. Upload a packing list as Excel and a matching PDF is generated automatically for download in either format.",
     href: "/admin/shipments",
@@ -308,7 +328,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Building2,
   },
   {
-    title: "Email Sender",
+    title: "Email sender",
     description:
       "Send templated campaigns to clients, suppliers, and newsletter subscribers — with sending-rate limits and an automatic pause if too many sends start failing, so a bad batch can't damage your domain's inbox reputation.",
     href: "/admin/email",
@@ -316,7 +336,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Send,
   },
   {
-    title: "Newsletter & Guide Leads",
+    title: "Newsletter and guide",
     description:
       "Emails captured from the footer newsletter signup and the downloadable sourcing guide.",
     href: "/admin/newsletter",
@@ -324,7 +344,7 @@ export const adminFeatures: AdminFeature[] = [
     icon: Mail,
   },
   {
-    title: "Theme Settings",
+    title: "Theme",
     description:
       "Control the whole site's look from one screen — brand color, accent color, font, and text size. Changes apply everywhere (headings, buttons, nav) instantly, no code deploy.",
     href: "/admin/theme",

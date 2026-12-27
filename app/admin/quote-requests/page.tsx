@@ -15,7 +15,7 @@ export default async function QuoteRequestsPage() {
   return (
     <AdminShell current="/admin/quote-requests">
       <PageHeader
-        title="Quote Management"
+        title="Quote requests"
         subtitle={`${requests.length} submission${requests.length === 1 ? "" : "s"} from the Quote Wizard. Click a row to view details, update status, or set a value.`}
         action={<ExportCsvLink href="/api/admin/export/quote-requests" />}
       />

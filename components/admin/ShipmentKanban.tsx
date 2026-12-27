@@ -82,7 +82,7 @@ export default function ShipmentKanban({ shipments }: { shipments: ShipmentListI
       {grouped.map((col) => (
         <div key={col.id} className="flex w-72 shrink-0 flex-col gap-3">
           <div className="flex items-center justify-between px-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">{col.label}</h3>
+            <h3 className="text-xs font-semibold text-gray-500">{col.label}</h3>
             <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-500">
               {col.items.length}
             </span>

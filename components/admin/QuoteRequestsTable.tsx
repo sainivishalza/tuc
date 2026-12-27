@@ -112,7 +112,7 @@ export default function QuoteRequestsTable({ requests }: { requests: QuoteReques
             setStatusFilter(e.target.value as QuoteRequest["status"] | "all");
             setPage(1);
           }}
-          className={`${inputClass} w-auto py-2`}
+          className={`${inputClass} w-auto! py-2`}
         >
           <option value="all">All statuses</option>
           {ALL_STATUSES.map((s) => (
@@ -143,7 +143,7 @@ export default function QuoteRequestsTable({ requests }: { requests: QuoteReques
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-400">
                   <th className="w-10 px-4 py-3">
                     <input
                       type="checkbox"

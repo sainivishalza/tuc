@@ -21,7 +21,7 @@ export default async function CategoryPagesAdminPage() {
   return (
     <AdminShell current="/admin/categories">
       <PageHeader
-        title="Category Pages"
+        title="Category pages"
         subtitle={`${categories.length} page${categories.length === 1 ? "" : "s"} across all locales.`}
         action={
           <LinkButton href="/admin/categories/new">

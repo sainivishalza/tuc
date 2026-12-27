@@ -14,7 +14,7 @@ export default async function FinderAdminPage() {
 
   return (
     <AdminShell current="/admin/finder">
-      <PageHeader title="Supplier and client finder" subtitle="Searches the web, reads each company's own contact page and lists the email. You choose who to keep." />
+      <PageHeader title="Company finder" subtitle="Searches the web, reads each company's own contact page and lists the email. You choose who to keep." />
       <FinderPanel hasKey={hasKey} />
     </AdminShell>
   );

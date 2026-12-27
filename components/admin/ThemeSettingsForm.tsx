@@ -357,7 +357,7 @@ export default function ThemeSettingsForm({ initial }: { initial: SiteTheme }) {
       {/* Live preview — reflects unsaved changes so the admin can see the
           effect before committing. */}
       <div className="rounded-xl border border-gray-200 bg-gray-50 p-5">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Preview</p>
+        <p className="mb-3 text-xs font-semibold text-gray-400">Preview</p>
         <div
           className="border border-gray-200 p-6"
           style={{

@@ -39,7 +39,7 @@ export default async function AdminPage() {
       </Suspense>
 
       <div>
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Quick actions</h2>
+        <h2 className="mb-3 text-xs font-semibold text-gray-400">Quick actions</h2>
         <div className="flex flex-wrap gap-2">
           <LinkButton href="/admin/shipments/new" size="sm">
             <Plus size={14} />
@@ -88,10 +88,10 @@ async function KpiRow() {
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <KpiCard label="Active Quotes" value={String(activeQuotes)} icon={MessageSquareText} />
-      <KpiCard label="Orders in Transit" value={String(shipmentCounts.inTransit)} icon={Truck} />
+      <KpiCard label="Active quotes" value={String(activeQuotes)} icon={MessageSquareText} />
+      <KpiCard label="Orders in transit" value={String(shipmentCounts.inTransit)} icon={Truck} />
       <KpiCard
-        label="Inspections Pending"
+        label="Inspections pending"
         value={String(shipmentCounts.inspectionsPending)}
         icon={ClipboardCheck}
         tone={shipmentCounts.inspectionsPending > 0 ? "warning" : "neutral"}

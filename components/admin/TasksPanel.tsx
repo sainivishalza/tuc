@@ -44,7 +44,7 @@ export default function TasksPanel({ tasks, people, contact, owner, today }: Tas
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-admin-display text-base font-semibold text-gray-900">{showDone ? "Done" : "To do"} ({shown.length})</h2>
           <div className="flex gap-2">
-            <select aria-label="Whose tasks" value={who} onChange={(e) => setWho(e.target.value)} className={`${inputClass} w-auto py-1.5`}>
+            <select aria-label="Whose tasks" value={who} onChange={(e) => setWho(e.target.value)} className={`${inputClass} w-auto! py-1.5`}>
               <option value="">Everyone</option>
               {people.map((p) => <option key={p}>{p}</option>)}
             </select>

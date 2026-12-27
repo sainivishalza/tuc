@@ -16,7 +16,7 @@ export default async function SourcingRequestsAdminPage() {
   return (
     <AdminShell current="/admin/sourcing-requests">
       <PageHeader
-        title="Sourcing Requests"
+        title="Sourcing requests"
         subtitle={`${requests.length} requirement${requests.length === 1 ? "" : "s"} posted by customers. Approve a request to publish it on the public board and notify matching suppliers.`}
         action={<ExportCsvLink href="/api/admin/export/sourcing-requests" />}
       />

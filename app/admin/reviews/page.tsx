@@ -15,7 +15,7 @@ export default async function ReviewsAdminPage() {
   return (
     <AdminShell current="/admin/reviews">
       <PageHeader
-        title="Supplier Reviews"
+        title="Supplier reviews"
         subtitle={`${reviews.length} review${reviews.length === 1 ? "" : "s"} submitted by customers. Approve to show on the supplier's public profile.`}
       />
       <ReviewsTable reviews={reviews} />

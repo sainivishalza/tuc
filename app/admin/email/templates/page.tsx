@@ -31,7 +31,7 @@ export default async function EmailTemplatesPage() {
     <AdminShell current="/admin/email">
       <BackLink href="/admin/email">Email</BackLink>
       <PageHeader
-        title="Email Templates"
+        title="Email templates"
         subtitle={`${templates.length} template${templates.length === 1 ? "" : "s"}.`}
         action={
           <LinkButton href="/admin/email/templates/new">

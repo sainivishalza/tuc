@@ -29,7 +29,7 @@ export default async function EmailEventsPage() {
 
       <Card className="overflow-hidden p-0">
         <div className="border-b border-gray-100 bg-gray-50 px-5 py-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Most recent {events.length}</p>
+          <p className="text-xs font-semibold text-gray-500">Most recent {events.length}</p>
         </div>
         <div className="max-h-[640px] overflow-y-auto">
           {events.length === 0 && (

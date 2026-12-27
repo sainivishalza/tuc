@@ -15,7 +15,7 @@ export default async function DealsPage() {
   const [deals, extras] = await Promise.all([getDeals(), getDealExtras()]);
   const content = (
     <>
-      <PageHeader title="Deals" subtitle="Quote requests by stage, the most ready buyers first. Open a card to reply." />
+      <PageHeader title="Deals board" subtitle="Quote requests by stage, the most ready buyers first. Open a card to reply." />
       {viewer.role === "owner" && <ForecastCard deals={deals.map((d) => ({ status: d.status, quoted_value: d.quoted_value, expected_close: d.expected_close, lost_reason: d.lost_reason, answer: extras[d.id]?.answer }))} />}
       <DealsBoard deals={deals} owner={viewer.role === "owner"} extras={extras} />
     </>

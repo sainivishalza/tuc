@@ -17,7 +17,7 @@ export default async function ClientsPage() {
   return (
     <AdminShell current="/admin/clients">
       <PageHeader
-        title="Client Management"
+        title="Clients"
         subtitle={`${clients.length} client${clients.length === 1 ? "" : "s"}, grouped from quote history by email. Click a row for order history and notes.`}
         action={<DownloadLink href="/api/admin/contract-template" label="Contract Template" />}
       />

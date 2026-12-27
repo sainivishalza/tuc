@@ -69,7 +69,7 @@ export default async function InquiriesAdminPage() {
 
       {topProducts.length > 0 && (
         <Card>
-          <h2 className="mb-4 flex items-center gap-2 font-admin-display text-sm font-semibold uppercase tracking-wider text-gray-500">
+          <h2 className="mb-4 flex items-center gap-2 font-admin-display text-sm font-semibold text-gray-500">
             <Package size={14} />
             Most Inquired Products
           </h2>
@@ -83,7 +83,7 @@ export default async function InquiriesAdminPage() {
 
       {topSuppliers.length > 0 && (
         <Card>
-          <h2 className="mb-4 flex items-center gap-2 font-admin-display text-sm font-semibold uppercase tracking-wider text-gray-500">
+          <h2 className="mb-4 flex items-center gap-2 font-admin-display text-sm font-semibold text-gray-500">
             <Building2 size={14} />
             Most Inquired Suppliers
           </h2>
@@ -97,7 +97,7 @@ export default async function InquiriesAdminPage() {
 
       {recent.length > 0 && (
         <Card>
-          <h2 className="mb-4 font-admin-display text-sm font-semibold uppercase tracking-wider text-gray-500">
+          <h2 className="mb-4 font-admin-display text-sm font-semibold text-gray-500">
             Recent Inquiries (last 20)
           </h2>
           <div className="space-y-1">

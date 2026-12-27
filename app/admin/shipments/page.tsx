@@ -1,9 +1,9 @@
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { requireAdminPage } from "@/lib/adminAuth";
 import { getAllShipments } from "@/lib/actions/shipments";
 import { getAllCarriers } from "@/lib/actions/carriers";
 import AdminShell from "@/components/admin/AdminShell";
-import { Card, PageHeader, LinkButton } from "@/components/admin/ui";
+import { Card, ExportCsvLink, PageHeader, LinkButton } from "@/components/admin/ui";
 import TrackingReviewPanel from "@/components/admin/TrackingReviewPanel";
 import { getTrackingReviews } from "@/lib/actions/trackingReviews";
 import TrackingCheckPanel from "@/components/admin/TrackingCheckPanel";
@@ -32,7 +32,7 @@ export default async function ShipmentsAdminPage() {
   return (
     <AdminShell current="/admin/shipments" fullWidth>
       <PageHeader
-        title="Order Tracking"
+        title="Order tracking"
         subtitle={
           <>
             {shipments.length} shipment{shipments.length === 1 ? "" : "s"}. Customers track these directly
@@ -45,11 +45,7 @@ export default async function ShipmentsAdminPage() {
         }
         action={
           <div className="flex flex-wrap gap-2">
-            {/* A download, not a page: the router must not open it. */}
-            <a href="/api/admin/export/shipments" download className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-gray-50">
-              <Download size={15} />
-              Excel (CSV)
-            </a>
+            <ExportCsvLink href="/api/admin/export/shipments" />
             <LinkButton href="/admin/shipments/new">
               <Plus size={15} />
               New shipment

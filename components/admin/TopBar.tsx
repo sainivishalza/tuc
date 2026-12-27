@@ -45,15 +45,22 @@ export default function TopBar({ notifications }: { notifications: NotificationI
   const totalNotifications = notifications.reduce((sum, n) => sum + n.count, 0);
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-gray-200 bg-white/90 px-4 py-3 backdrop-blur-sm sm:px-6">
+    <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-gray-200/80 bg-white px-4 py-3 sm:px-8 lg:px-10">
       <div ref={searchRef} className="relative w-full max-w-sm">
-        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
         <input
+          type="search"
+          name="admin-section"
+          // A password manager would otherwise put a saved address in this box.
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          aria-label="Jump to a section"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setSearchOpen(true)}
           placeholder="Jump to a section…"
-          className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-1 focus:ring-accent"
+          className="min-h-11 w-full rounded-full border border-gray-300 bg-white py-2 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-accent focus:bg-white focus:outline-none focus:ring-1 focus:ring-accent"
         />
         {searchOpen && query.trim() && (
           <div className="absolute left-0 top-full mt-2 w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
@@ -84,12 +91,12 @@ export default function TopBar({ notifications }: { notifications: NotificationI
           <button
             type="button"
             onClick={() => setNotifOpen((v) => !v)}
-            aria-label="Notifications"
-            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
+            aria-label={`Notifications: ${totalNotifications}`}
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
           >
             <Bell size={17} />
             {totalNotifications > 0 && (
-              <span className="absolute right-1.5 top-1.5 flex h-2 w-2 rounded-full bg-accent" />
+              <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-brand-navy">{totalNotifications > 99 ? "99+" : totalNotifications}</span>
             )}
           </button>
           {notifOpen && (
@@ -105,7 +112,7 @@ export default function TopBar({ notifications }: { notifications: NotificationI
                     .filter((n) => n.count > 0)
                     .map((n) => (
                       <Link
-                        key={n.href}
+                        key={n.label}
                         href={n.href}
                         onClick={() => setNotifOpen(false)}
                         className="flex items-center justify-between px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
@@ -127,7 +134,7 @@ export default function TopBar({ notifications }: { notifications: NotificationI
             type="button"
             onClick={() => setAccountOpen((v) => !v)}
             aria-label="Account menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-900 text-white transition hover:opacity-90"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-900 text-white transition hover:opacity-90"
           >
             <User size={15} />
           </button>

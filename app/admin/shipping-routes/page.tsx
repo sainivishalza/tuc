@@ -21,7 +21,7 @@ export default async function ShippingRoutesAdminPage() {
   return (
     <AdminShell current="/admin/shipping-routes">
       <PageHeader
-        title="Shipping Routes"
+        title="Shipping routes"
         subtitle={`${routes.length} route page${routes.length === 1 ? "" : "s"} across all locales.`}
         action={
           <LinkButton href="/admin/shipping-routes/new">

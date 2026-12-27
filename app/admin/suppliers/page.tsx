@@ -16,7 +16,7 @@ export default async function SuppliersAdminPage() {
   return (
     <AdminShell current="/admin/suppliers">
       <PageHeader
-        title="Supplier Directory"
+        title="Suppliers"
         subtitle={`${suppliers.length} registration${suppliers.length === 1 ? "" : "s"}. Only approved suppliers show on the public Verified Suppliers page.`}
       />
       <BulkSupplierImportForm />

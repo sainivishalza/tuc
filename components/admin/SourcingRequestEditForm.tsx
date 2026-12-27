@@ -196,7 +196,7 @@ export default function SourcingRequestEditForm({
         )}
 
         <div className="border-t border-gray-100 pt-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          <p className="mb-2 text-xs font-semibold text-gray-400">
             Translations {request.translation_status === "failed" && <span className="text-red-500">(auto-translation failed — edit manually)</span>}
             {request.translation_status === "skipped" && <span className="text-amber-500">(auto-translation not configured)</span>}
           </p>

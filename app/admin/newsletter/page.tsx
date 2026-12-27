@@ -25,7 +25,7 @@ export default async function NewsletterAdminPage() {
   return (
     <AdminShell current="/admin/newsletter">
       <PageHeader
-        title="Newsletter & Guide Leads"
+        title="Newsletter and guide"
         subtitle={`${subscribers.length} email${subscribers.length === 1 ? "" : "s"} captured from the footer signup and guide download.`}
       />
 

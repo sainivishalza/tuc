@@ -4,6 +4,7 @@ import { getPendingSourcingRequestCount } from "@/lib/actions/sourcingRequests";
 import { getPendingReviewCount } from "@/lib/actions/supplierReviews";
 import { getUnreadAdminMessageCount } from "@/lib/actions/supplierMessages";
 import { getTrackingAlertCount } from "@/lib/actions/trackingChecks";
+import { getUnreadInboxCount } from "@/lib/actions/inbox";
 import Sidebar from "@/components/admin/Sidebar";
 import TopBar from "@/components/admin/TopBar";
 
@@ -28,16 +29,18 @@ export default async function AdminShell({
    * text-content-width column first. */
   fullWidth?: boolean;
 }) {
-  const [activeQuotes, pendingSuppliers, pendingSourcingRequests, pendingReviews, unreadMessages, trackingAlerts] = await Promise.all([
+  const [activeQuotes, pendingSuppliers, pendingSourcingRequests, pendingReviews, unreadMessages, trackingAlerts, unreadInbox] = await Promise.all([
     getActiveQuoteCount(),
     getPendingSupplierCount(),
     getPendingSourcingRequestCount(),
     getPendingReviewCount(),
     getUnreadAdminMessageCount(),
     getTrackingAlertCount(),
+    getUnreadInboxCount(),
   ]);
 
   const notifications = [
+    { label: "Unread messages in the inbox", count: unreadInbox, href: "/admin/inbox" },
     { label: "New quote requests", count: activeQuotes, href: "/admin/quote-requests" },
     { label: "Suppliers awaiting review", count: pendingSuppliers, href: "/admin/suppliers" },
     { label: "Sourcing requests awaiting review", count: pendingSourcingRequests, href: "/admin/sourcing-requests" },
@@ -47,8 +50,8 @@ export default async function AdminShell({
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 lg:flex">
-      <Sidebar current={current} />
+    <div className="admin-shell min-h-screen lg:flex">
+      <Sidebar current={current} counts={notifications} />
 
       <div className="min-w-0 flex-1">
         <TopBar notifications={notifications} />

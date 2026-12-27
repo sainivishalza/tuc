@@ -41,6 +41,12 @@ export async function getThreads(): Promise<Thread[]> {
   return [...threads.values()];
 }
 
+export async function getUnreadInboxCount(): Promise<number> {
+  await requireStaffAction();
+  const { count } = await getSupabaseAdminClient().from("inbox_messages").select("id", { count: "exact", head: true }).eq("direction", "in").eq("is_read", false);
+  return count ?? 0;
+}
+
 export async function markRead(channel: Channel, thread: string): Promise<void> {
   await requireStaffAction();
   await getSupabaseAdminClient().from("inbox_messages").update({ is_read: true }).eq("channel", channel).eq("thread", thread);

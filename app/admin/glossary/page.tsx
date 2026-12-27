@@ -21,7 +21,7 @@ export default async function GlossaryAdminPage() {
   return (
     <AdminShell current="/admin/glossary">
       <PageHeader
-        title="Glossary Terms"
+        title="Glossary"
         subtitle={`${terms.length} term${terms.length === 1 ? "" : "s"} across all locales.`}
         action={
           <LinkButton href="/admin/glossary/new">

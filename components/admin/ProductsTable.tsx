@@ -42,7 +42,7 @@ export default function ProductsTable({ products, initialSearch = "" }: { produc
             className={`${inputClass} py-2 pl-9`}
           />
         </div>
-        <select aria-label="Status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className={`${inputClass} w-auto py-2`}>
+        <select aria-label="Status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className={`${inputClass} w-auto! py-2`}>
           <option value="all">All statuses</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
@@ -59,7 +59,7 @@ export default function ProductsTable({ products, initialSearch = "" }: { produc
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-400">
+                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-400">
                   <th className="px-4 py-3">Product</th>
                   <th className="px-3 py-3">Supplier</th>
                   <th className="px-3 py-3">Category</th>
@@ -99,7 +99,7 @@ export default function ProductsTable({ products, initialSearch = "" }: { produc
                       <td className="px-3 py-3 font-medium text-gray-900">{low !== null ? `$${+low.toFixed(2)}${p.price_unit ? ` / ${p.price_unit}` : ""}` : "—"}</td>
                       <td className="px-3 py-3">
                         <span className="flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                          <Badge tone={p.status === "active" ? "success" : "neutral"}>{p.status}</Badge>
+                          <Badge tone={p.status === "active" ? "success" : "neutral"}>{p.status === "active" ? "Active" : "Not active"}</Badge>
                           {p.review_status === "rejected" && <Badge tone="danger">Refused</Badge>}
                           {p.review_status !== "approved" && <Button size="sm" disabled={isPending} onClick={() => run(() => reviewProduct(p.id, "approved"))}>Approve</Button>}
                           {p.review_status === "pending" && <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(() => reviewProduct(p.id, "rejected"))}>Refuse</Button>}
