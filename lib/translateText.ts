@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { askAi } from "@/lib/ai/store";
 import type { AiProvider } from "@/lib/supabase/types";
 
 export interface Translation {
@@ -144,6 +145,10 @@ export async function translateSourcingRequest(params: {
   const prompt = buildPrompt(params.title, params.description);
 
   try {
+    // The services in Admin, AI providers come first; the older single setting stays as the last resort.
+    const answer = await askAi([{ role: "user", content: prompt }], { timeoutMs: 8000, budgetMs: 20000 });
+    if (answer) return parseTranslationJson(answer.text);
+
     if (config.provider === "anthropic" && config.apiKey) {
       return await translateViaAnthropic(config.apiKey, config.model || "claude-sonnet-5-5", prompt);
     }

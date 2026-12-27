@@ -19,6 +19,7 @@ import {
   Handshake,
   Package,
   MessageCircle,
+  Sparkles,
 } from "lucide-react";
 
 export interface AdminFeature {
@@ -35,6 +36,13 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "AI providers",
+    description: "Free and paid AI services the site uses, tried in order with a Test button for each.",
+    href: "/admin/ai",
+    status: "live",
+    icon: Sparkles,
+  },
   {
     title: "Site Analytics",
     description:
