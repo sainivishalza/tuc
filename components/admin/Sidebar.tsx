@@ -66,7 +66,7 @@ export default function Sidebar({ current, counts = [] }: { current: string; cou
           overlay drawer below lg. */}
       <div className="flex items-center justify-between border-b border-gray-800 bg-brand-950 px-4 py-3 lg:hidden">
         <Link href="/admin" className="flex items-center gap-2.5">
-          <span className="gradient-brand flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-admin-display text-[15px] font-semibold text-white">
+          <span className="gradient-brand flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-admin-display text-[15px] font-semibold text-white">
             U
           </span>
           <span className="font-admin-display text-[15px] font-semibold text-white">The Unique Choice</span>
@@ -76,7 +76,7 @@ export default function Sidebar({ current, counts = [] }: { current: string; cou
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-white/80 hover:bg-white/5 hover:text-white"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 hover:bg-white/5 hover:text-white"
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -89,7 +89,7 @@ export default function Sidebar({ current, counts = [] }: { current: string; cou
       >
         <div className="flex h-full flex-col px-3 py-5 lg:px-3.5 lg:py-6">
           <Link href="/admin" className={`hidden items-center gap-2.5 px-1 lg:flex ${collapsed ? "justify-center" : ""}`}>
-            <span className="gradient-brand flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-admin-display text-[15px] font-semibold text-white">
+            <span className="gradient-brand flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-admin-display text-[15px] font-semibold text-white">
               U
             </span>
             {!collapsed && (

@@ -267,49 +267,71 @@ export function TableSkeleton({ rows = 6, columns = 5 }: { rows?: number; column
 /** Placeholder for a row of KPI cards on the dashboard. */
 export function KpiCardSkeleton() {
   return (
-    <Card className="flex flex-col gap-3">
-      <Skeleton className="h-3.5 w-24" />
-      <Skeleton className="h-8 w-16" />
-      <Skeleton className="h-3 w-20" />
+    <Card className="flex items-center gap-4">
+      <Skeleton className="h-14 w-14 shrink-0 rounded-full!" />
+      <div className="flex flex-1 flex-col gap-2">
+        <Skeleton className="h-3.5 w-24" />
+        <Skeleton className="h-7 w-14" />
+      </div>
     </Card>
   );
 }
 
-/** A real KPI figure card for the dashboard — large bold number, small
- * label, optional trend/context line and icon, matching the same
- * large-bold-serif-number treatment used on the public site. */
+const ICON_TINTS = {
+  blue: "bg-blue-50 text-blue-700",
+  amber: "bg-accent/15 text-brand-navy",
+  purple: "bg-purple-50 text-purple-700",
+  green: "bg-emerald-50 text-emerald-700",
+  red: "bg-red-50 text-red-700",
+  gray: "bg-gray-100 text-gray-600",
+} as const;
+
+export type IconTint = keyof typeof ICON_TINTS;
+
+/** An icon in a soft coloured circle. */
+export function RoundIcon({
+  icon: Icon,
+  tint = "gray",
+  size = "md",
+}: {
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  tint?: IconTint;
+  size?: "md" | "lg";
+}) {
+  return (
+    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full ${size === "lg" ? "h-14 w-14" : "h-9 w-9"} ${ICON_TINTS[tint]}`}>
+      <Icon size={size === "lg" ? 23 : 16} strokeWidth={1.8} />
+    </span>
+  );
+}
+
+/** One figure on the dashboard: a wide card with a round icon, opening the list behind the number. */
 export function KpiCard({
   label,
   value,
-  icon: Icon,
+  icon,
+  tint,
+  href,
   context,
-  tone = "neutral",
 }: {
   label: string;
   value: string;
-  icon?: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  tint: IconTint;
+  /** The list behind the number, where there is one. */
+  href?: string;
   context?: string;
-  tone?: "neutral" | "success" | "warning" | "danger";
 }) {
-  const toneClass = {
-    neutral: "text-gray-400",
-    success: "text-emerald-600",
-    warning: "text-amber-600",
-    danger: "text-red-600",
-  }[tone];
-
-  return (
-    <Card className="flex flex-col gap-1">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-gray-500">{label}</p>
-        {Icon && (
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-900">
-            <Icon size={15} />
-          </span>
-        )}
-      </div>
-      <p className="kpi-value-compact text-gray-900">{value}</p>
-      {context && <p className={`text-xs font-medium ${toneClass}`}>{context}</p>}
-    </Card>
+  const box = "flex items-center gap-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm shadow-gray-900/5";
+  const content = (
+    <>
+      <RoundIcon icon={icon} tint={tint} size="lg" />
+      <span className="min-w-0">
+        <span className="block text-sm font-medium text-gray-600">{label}</span>
+        <span className="block text-3xl font-semibold leading-tight tabular-nums text-gray-900">{value}</span>
+        {context && <span className="block text-xs text-gray-500">{context}</span>}
+      </span>
+    </>
   );
+  return href ? <Link href={href} className={`${box} transition hover:border-gray-300 hover:shadow-md`}>{content}</Link> : <div className={box}>{content}</div>;
 }

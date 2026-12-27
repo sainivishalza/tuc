@@ -1,6 +1,6 @@
 import { CheckCircle2, XCircle } from "lucide-react";
 import { getIntegrationsStatus } from "@/lib/actions/dashboard";
-import { Card } from "@/components/admin/ui";
+import { Card, RoundIcon } from "@/components/admin/ui";
 
 /** Every optional integration on this site degrades silently when its
  * env var is missing — the form still submits, nothing throws, and
@@ -25,9 +25,9 @@ export default async function IntegrationsStatusCard() {
         {statuses.map((s) => (
           <div key={s.name} className="flex items-start gap-3 px-5 py-3.5">
             {s.configured ? (
-              <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-500" />
+              <RoundIcon icon={CheckCircle2} tint="green" />
             ) : (
-              <XCircle size={15} className="mt-0.5 shrink-0 text-gray-300" />
+              <RoundIcon icon={XCircle} tint="gray" />
             )}
             <div className="min-w-0 flex-1">
               <p className="text-sm text-gray-700">{s.name}</p>

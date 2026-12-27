@@ -274,8 +274,8 @@ body {
   /* Its own soft corners, whatever corner style the public site uses. */
   --corner-radius-lg: 0.625rem;
   --corner-radius-xl: 0.75rem;
-  --corner-radius-2xl: 1rem;
-  --corner-radius-3xl: 1.25rem;
+  --corner-radius-2xl: 1.375rem;
+  --corner-radius-3xl: 1.75rem;
   background: color-mix(in srgb, var(--accent) 5%, #f8f8f6);
   color: #111827;
 }

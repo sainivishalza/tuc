@@ -1,6 +1,6 @@
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { getCronRunsStatus } from "@/lib/actions/dashboard";
-import { Card } from "@/components/admin/ui";
+import { Card, RoundIcon } from "@/components/admin/ui";
 
 const JOB_LABEL: Record<string, string> = {
   digest: "Daily digest & follow-ups",
@@ -30,9 +30,9 @@ export default async function CronHealthCard() {
         {statuses.map((s) => (
           <div key={s.name} className="flex items-start gap-3 px-5 py-3.5">
             {s.stale ? (
-              <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-500" />
+              <RoundIcon icon={AlertTriangle} tint="amber" />
             ) : (
-              <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-500" />
+              <RoundIcon icon={CheckCircle2} tint="green" />
             )}
             <div className="min-w-0 flex-1">
               <p className="text-sm text-gray-700">{JOB_LABEL[s.name] ?? s.name}</p>

@@ -13,7 +13,7 @@ import {
   PageHeader,
   Card,
   KpiCard,
-  KpiCardSkeleton,
+  KpiCardSkeleton, RoundIcon,
   LinkButton,
   EmptyState,
 } from "@/components/admin/ui";
@@ -87,29 +87,18 @@ async function KpiRow() {
   ]);
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <KpiCard label="Active quotes" value={String(activeQuotes)} icon={MessageSquareText} />
-      <KpiCard label="Orders in transit" value={String(shipmentCounts.inTransit)} icon={Truck} />
-      <KpiCard
-        label="Inspections pending"
-        value={String(shipmentCounts.inspectionsPending)}
-        icon={ClipboardCheck}
-        tone={shipmentCounts.inspectionsPending > 0 ? "warning" : "neutral"}
-      />
-      <KpiCard
-        label="Revenue (won)"
-        value={formatMoney(revenue)}
-        icon={DollarSign}
-        tone={revenue > 0 ? "success" : "neutral"}
-        context={revenue === 0 ? "No quotes priced yet" : undefined}
-      />
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+      <KpiCard label="Active quotes" value={String(activeQuotes)} icon={MessageSquareText} tint="blue" href="/admin/quote-requests" />
+      <KpiCard label="Orders in transit" value={String(shipmentCounts.inTransit)} icon={Truck} tint="amber" href="/admin/shipments" />
+      <KpiCard label="Inspections pending" value={String(shipmentCounts.inspectionsPending)} icon={ClipboardCheck} tint="purple" href="/admin/shipments" />
+      <KpiCard label="Revenue (won)" value={formatMoney(revenue)} icon={DollarSign} tint="green" href="/admin/deals" context={revenue === 0 ? "No quotes priced yet" : undefined} />
     </div>
   );
 }
 
 function KpiSkeletonRow() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
       <KpiCardSkeleton />
       <KpiCardSkeleton />
       <KpiCardSkeleton />
@@ -122,7 +111,7 @@ async function ActivityFeed() {
   const items = await getRecentActivity(12);
 
   return (
-    <Card className="p-0">
+    <Card className="overflow-hidden p-0">
       <div className="border-b border-gray-100 px-5 py-4">
         <h2 className="font-admin-display text-sm font-semibold text-gray-900">Recent activity</h2>
       </div>
@@ -141,16 +130,16 @@ async function ActivityFeed() {
   );
 }
 
-const KIND_DOT: Record<ActivityItem["kind"], string> = {
-  quote: "bg-blue-500",
-  shipment: "bg-accent",
-  supplier: "bg-emerald-500",
-};
+const KIND_ICON = {
+  quote: { icon: MessageSquareText, tint: "blue" },
+  shipment: { icon: Truck, tint: "amber" },
+  supplier: { icon: ShieldCheck, tint: "green" },
+} as const satisfies Record<ActivityItem["kind"], unknown>;
 
 function ActivityRow({ item }: { item: ActivityItem }) {
   return (
-    <Link href={item.href} className="flex items-start gap-3 px-5 py-3.5 transition hover:bg-gray-50">
-      <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${KIND_DOT[item.kind]}`} />
+    <Link href={item.href} className="flex items-center gap-3 px-5 py-3 transition hover:bg-gray-50">
+      <RoundIcon {...KIND_ICON[item.kind]} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-gray-700">{item.text}</p>
         <p className="text-xs text-gray-400">{new Date(item.at).toLocaleString()}</p>

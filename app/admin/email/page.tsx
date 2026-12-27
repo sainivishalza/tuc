@@ -58,24 +58,24 @@ export default async function EmailAdminPage() {
       <div>
         <p className="mb-3 font-admin-display text-sm font-semibold text-gray-900">Deliverability (last 30 days)</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <KpiCard label="Delivered" value={deliverability.delivered.toLocaleString()} icon={MailCheck} tone="success" />
+          <KpiCard label="Delivered" value={deliverability.delivered.toLocaleString()} icon={MailCheck} tint="green" />
           <KpiCard
             label="Bounced"
             value={deliverability.bounced.toLocaleString()}
             icon={AlertOctagon}
-            tone={deliverability.bounced > 0 ? "warning" : "neutral"}
+            tint={deliverability.bounced > 0 ? "amber" : "gray"}
           />
           <KpiCard
             label="Spam complaints"
             value={deliverability.complained.toLocaleString()}
             icon={Ban}
-            tone={deliverability.complained > 0 ? "danger" : "neutral"}
+            tint={deliverability.complained > 0 ? "red" : "gray"}
           />
         </div>
       </div>
 
       <Card>
-        <p className="mb-1 font-admin-display text-sm font-semibold text-gray-900">Sending Limits & Safety</p>
+        <p className="mb-1 font-admin-display text-sm font-semibold text-gray-900">Sending limits and safety</p>
         <p className="mb-4 text-xs text-gray-500">
           These caps protect your domain&apos;s reputation — Gmail and Yahoo throttle or spam-box senders whose volume or failure
           rate looks abnormal, so it&apos;s better to send in controlled batches than all at once.
