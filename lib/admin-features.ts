@@ -20,6 +20,7 @@ import {
   Package,
   MessageCircle,
   Sparkles,
+  Inbox as InboxIcon,
   Signpost,
   Activity,
   Kanban,
@@ -43,6 +44,13 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "Inbox",
+    description: "Email, Facebook, Instagram and WhatsApp messages in one place, with AI drafts.",
+    href: "/admin/inbox",
+    status: "live",
+    icon: InboxIcon,
+  },
   {
     title: "Redirects",
     description: "Send old or broken addresses to pages that exist.",

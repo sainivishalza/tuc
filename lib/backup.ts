@@ -1,4 +1,4 @@
-/** A copy of the business tables as one JSON file. Passwords, keys and tokens are left out. */
+/** A copy of the business tables as one JSON file. Passwords, keys and tokens are left out, and so is the inbox settings table. */
 export const BACKUP_TABLES = [
   "admin_clients", "admin_staff", "agent_items", "ai_providers", "blog_posts", "carriers", "case_studies", "category_pages", "chat_messages", "client_notes", "clients",
   "email_campaigns", "email_campaign_recipients", "email_prospects", "email_templates", "email_unsubscribes", "email_send_settings", "glossary_terms", "inbox_messages", "inquiries",

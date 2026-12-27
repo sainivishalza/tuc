@@ -3,6 +3,7 @@ import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { source, writeDraft, type ReplyKind } from "@/lib/ai/replySource";
 import { searchCompanies } from "@/lib/finder/search";
+import { fetchMail } from "@/lib/inbox/store";
 import { nextSearch, searchLines } from "@/lib/agent/plan";
 
 const DRAFTS_PER_RUN = 5;
@@ -58,6 +59,8 @@ async function findFromSearches(searches: string, cursor: number): Promise<{ com
 export async function runAgent(): Promise<AgentRun> {
   const { data: settings } = await getSupabaseAdminClient().from("platform_settings").select("*").eq("id", "default").single();
   if (settings?.agent_enabled !== true) return { off: true, drafts: 0, companies: 0 };
+  // New mail lands in the inbox on the same round. A mailbox not yet connected is not a fault.
+  await fetchMail().catch(() => undefined);
   const drafts = await draftNewRequests();
   const search = await findFromSearches(String(settings.agent_searches ?? ""), Number(settings.agent_search_cursor ?? 0));
   return { drafts, ...search };
