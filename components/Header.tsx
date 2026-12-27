@@ -90,7 +90,7 @@ export default async function Header({
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-6 xl:flex">
+          <nav className="hidden items-center gap-5 xl:flex">
             {pageLinks.map((l) => (
               <a
                 key={l.href}
