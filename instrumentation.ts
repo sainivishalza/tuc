@@ -19,3 +19,10 @@ export function register() {
       });
   }
 }
+
+// Next.js calls this for errors thrown while serving a request.
+export async function onRequestError(err: unknown, request: { path: string }) {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { recordError } = await import("@/lib/errorLog");
+  await recordError(request.path, err instanceof Error ? err.message : String(err));
+}

@@ -20,6 +20,7 @@ import {
   Package,
   MessageCircle,
   Sparkles,
+  Activity,
   Kanban,
   UserCog,
   KeyRound,
@@ -41,6 +42,13 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "System",
+    description: "Backup download, scheduled jobs, connections and recent errors.",
+    href: "/admin/system",
+    status: "live",
+    icon: Activity,
+  },
   {
     title: "Deals board",
     description: "Quote requests by stage, the most ready buyers first.",
