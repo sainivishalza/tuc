@@ -465,6 +465,8 @@
     "locationLabel": "当前所在地",
     "carrierLabel": "承运商",
     "liveTracking": "实时",
+    "arrivalLabel": "预计到港时间",
+    "lastChecked": "最近一次向承运商查询",
     "production": {
       "title": "生产进度",
       "depositPaid": "已付定金",

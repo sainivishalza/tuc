@@ -12,6 +12,7 @@ import { autoSyncIfStale } from "@/lib/actions/dhlSync";
 import { notifyStatusChange, notifyNewUpdate } from "@/lib/notify";
 import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
 import type { Shipment, PublicShipment, ShipmentStatus, ShipmentEvent } from "@/lib/supabase/types";
+import { expectedArrival } from "@/lib/shipmentWatch";
 
 const BUCKET = "packing-lists";
 
@@ -244,6 +245,8 @@ export async function getShipmentKpiCounts(): Promise<{ inTransit: number; inspe
  * here" at a glance, without opening each one. */
 export interface ShipmentListItem extends Shipment {
   first_event_at: string | null;
+  last_event_at: string | null;
+  expected_arrival: string | null;
 }
 
 export async function getAllShipments(): Promise<ShipmentListItem[]> {
@@ -251,23 +254,16 @@ export async function getAllShipments(): Promise<ShipmentListItem[]> {
   const supabase = getSupabaseAdminClient();
   const [{ data: shipments, error }, { data: events }] = await Promise.all([
     supabase.from("shipments").select("*").order("created_at", { ascending: false }),
-    supabase.from("shipment_events").select("shipment_id, event_at"),
+    supabase.from("shipment_events").select("shipment_id, event_at, description"),
   ]);
 
   if (error) throw new Error(error.message);
 
-  const firstEventByShipment = new Map<string, string>();
-  for (const ev of events ?? []) {
-    const current = firstEventByShipment.get(ev.shipment_id);
-    if (!current || new Date(ev.event_at).getTime() < new Date(current).getTime()) {
-      firstEventByShipment.set(ev.shipment_id, ev.event_at);
-    }
-  }
-
-  const items: ShipmentListItem[] = (shipments as Shipment[]).map((s) => ({
-    ...s,
-    first_event_at: firstEventByShipment.get(s.id) ?? null,
-  }));
+  const eventsByShipment = Map.groupBy(events ?? [], (ev) => ev.shipment_id as string);
+  const items: ShipmentListItem[] = (shipments as Shipment[]).map((s) => {
+    const own = (eventsByShipment.get(s.id) ?? []).sort((a, b) => new Date(a.event_at).getTime() - new Date(b.event_at).getTime());
+    return { ...s, first_event_at: own[0]?.event_at ?? null, last_event_at: own.at(-1)?.event_at ?? null, expected_arrival: expectedArrival(s.status, own) };
+  });
 
   // Delivered shipments sink to the bottom — they're done, so they
   // shouldn't compete for attention with ones still moving. Within each

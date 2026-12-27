@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, Package, MapPin, Truck, Clock, FileSpreadsheet, FileText, Check, Radio } from "lucide-react";
+import { Search, Package, MapPin, Truck, Clock, FileSpreadsheet, FileText, Check, Radio, CalendarClock } from "lucide-react";
 import {
   trackShipments,
   getPackingListUrl,
@@ -12,6 +12,7 @@ import {
 import type { Dictionary } from "@/lib/i18n";
 import type { PublicShipment, ShipmentEvent } from "@/lib/supabase/types";
 import { STATUS_COLORS } from "@/lib/shipmentStatus";
+import { expectedArrival } from "@/lib/shipmentWatch";
 
 type ProductionMilestoneField =
   | "milestone_deposit_paid_at"
@@ -201,12 +202,15 @@ function ShipmentResultCard({
   downloading: "excel" | "pdf" | "pod" | null;
   onDownload: (kind: "excel" | "pdf" | "pod") => void;
 }) {
+  const expected = expectedArrival(shipment.status, events);
+  // A date that has passed tells the customer nothing; the admin page lists such shipments.
+  const arrival = expected && expected >= new Date().toISOString().slice(0, 10) ? expected : null;
   return (
     <div className="glass-strong rounded-2xl p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-display text-lg font-semibold">{shipment.tracking_number}</p>
-          {shipment.carrier_api_provider === "dhl" && (
+          {shipment.carrier_api_provider && (
             <span className="flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-yellow-800">
               <Radio size={10} />
               {dict.tracking.liveTracking}
@@ -225,6 +229,9 @@ function ShipmentResultCard({
         )}
         {shipment.current_location && (
           <Detail icon={<Truck size={15} />} label={dict.tracking.locationLabel} value={shipment.current_location} />
+        )}
+        {arrival && (
+          <Detail icon={<CalendarClock size={15} />} label={dict.tracking.arrivalLabel} value={new Date(`${arrival}T00:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })} />
         )}
         {shipment.total_pieces != null && (
           <Detail icon={<Package size={15} />} label={dict.tracking.piecesLabel} value={String(shipment.total_pieces)} />
@@ -267,6 +274,9 @@ function ShipmentResultCard({
           </ul>
         ) : (
           <p className="mt-2 text-xs text-muted">{dict.tracking.noUpdates}</p>
+        )}
+        {shipment.carrier_api_provider && shipment.last_api_sync_at && shipment.status !== "delivered" && (
+          <p className="mt-3 text-xs text-muted">{dict.tracking.lastChecked}: {formatEventDate(shipment.last_api_sync_at)}</p>
         )}
       </div>
 

@@ -480,6 +480,8 @@
     "locationLabel": "अभी कहां है",
     "carrierLabel": "कैरियर",
     "liveTracking": "लाइव",
+    "arrivalLabel": "पहुँचने की अनुमानित तारीख",
+    "lastChecked": "कैरियर से आख़िरी जाँच",
     "production": {
       "title": "उत्पादन की प्रगति",
       "depositPaid": "एडवांस मिला",

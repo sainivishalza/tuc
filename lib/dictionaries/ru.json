@@ -465,6 +465,8 @@
     "locationLabel": "Текущее местоположение",
     "carrierLabel": "Перевозчик",
     "liveTracking": "Онлайн",
+    "arrivalLabel": "Ожидаемое прибытие",
+    "lastChecked": "Последняя проверка у перевозчика",
     "production": {
       "title": "Ход производства",
       "depositPaid": "Депозит оплачен",

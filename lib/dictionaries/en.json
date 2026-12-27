@@ -480,6 +480,8 @@
     "locationLabel": "Current location",
     "carrierLabel": "Carrier",
     "liveTracking": "Live",
+    "arrivalLabel": "Estimated arrival",
+    "lastChecked": "Last checked with the carrier",
     "production": {
       "title": "Production Progress",
       "depositPaid": "Deposit Paid",

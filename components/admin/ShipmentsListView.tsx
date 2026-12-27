@@ -76,7 +76,7 @@ export default function ShipmentsListView({
               {s.customer_name && <span className="ml-2 font-normal text-gray-400">— {s.customer_name}</span>}
             </p>
             <p className="truncate text-xs text-gray-400">
-              {[s.destination_country, s.current_location, s.total_pieces ? `${s.total_pieces} pcs` : null]
+              {[s.destination_country, s.current_location, s.total_pieces ? `${s.total_pieces} pcs` : null, s.expected_arrival ? `expected ${s.expected_arrival}` : null]
                 .filter(Boolean)
                 .join(" · ") || "No details yet"}
             </p>

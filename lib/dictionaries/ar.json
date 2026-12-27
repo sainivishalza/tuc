@@ -480,6 +480,8 @@
     "locationLabel": "الموقع الحالي",
     "carrierLabel": "الناقل",
     "liveTracking": "مباشر",
+    "arrivalLabel": "موعد الوصول المتوقع",
+    "lastChecked": "آخر تحقق لدى شركة الشحن",
     "production": {
       "title": "تقدم الإنتاج",
       "depositPaid": "دُفع العربون",
