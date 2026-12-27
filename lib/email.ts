@@ -28,6 +28,8 @@ export async function sendEmail(params: {
    * rules effectively require for mail to land in the inbox rather than
    * spam. Left undefined for ordinary transactional sends. */
   headers?: Record<string, string>;
+  /** Where the customer's answer should go, when it is not the sending address. */
+  replyTo?: string;
 }): Promise<SendEmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
@@ -50,6 +52,7 @@ export async function sendEmail(params: {
         html: params.html,
         ...(params.text ? { text: params.text } : {}),
         ...(params.headers ? { headers: params.headers } : {}),
+        ...(params.replyTo ? { reply_to: params.replyTo } : {}),
       }),
       // A hung Resend call must never hold up the server action that
       // triggered it (a customer submitting a form, an admin saving a

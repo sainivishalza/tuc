@@ -51,7 +51,7 @@ export default function AiProvidersPanel({ providers }: { providers: AiProviderV
                   <td className="pr-3 py-3">
                     <Badge tone="neutral">{p.is_active ? (p.chat_only ? "Chat only" : "In use") : "Off"}</Badge>
                     {p.last_error && <p className="mt-1 text-xs text-red-700">{p.last_error}</p>}
-                    {p.paused_until && new Date(p.paused_until) > new Date() && <p className="mt-1 text-xs text-amber-700">Resting until {new Date(p.paused_until).toLocaleString()}</p>}
+                    {p.paused_until && new Date(p.paused_until) > new Date() && <p suppressHydrationWarning className="mt-1 text-xs text-amber-700">Resting until {new Date(p.paused_until).toLocaleString()}</p>}
                   </td>
                   <td className="py-3 text-right whitespace-nowrap">
                     <Button size="sm" variant="secondary" disabled={isPending || !p.key_preview} onClick={() => run(async () => { const r = await testAiProvider(p.id); return { ok: r.ok, text: r.message }; })}>Test</Button>{" "}

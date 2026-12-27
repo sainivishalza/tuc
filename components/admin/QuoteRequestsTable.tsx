@@ -9,6 +9,7 @@ import {
   updateQuoteValue,
   bulkUpdateQuoteStatus,
 } from "@/lib/actions/quoteRequests";
+import ReplyDraft from "@/components/admin/ReplyDraft";
 import { promoteQuoteRequestToSourcingRequest } from "@/lib/actions/sourcingRequests";
 import { Badge, Button, EmptyState, inputClass, DownloadLink, type BadgeTone } from "@/components/admin/ui";
 import Modal from "@/components/admin/Modal";
@@ -324,6 +325,10 @@ function QuoteDetailModal({ quote, onClose }: { quote: QuoteRequest; onClose: ()
               className={inputClass}
             />
           </div>
+        </div>
+
+        <div className="border-t border-gray-100 pt-4">
+          <ReplyDraft kind="quote" id={quote.id} />
         </div>
 
         <div className="flex items-center justify-between gap-2">

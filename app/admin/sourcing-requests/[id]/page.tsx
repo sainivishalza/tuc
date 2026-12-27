@@ -7,6 +7,7 @@ import {
   getApprovedSuppliersForPush,
 } from "@/lib/actions/sourcingRequests";
 import SourcingRequestEditForm from "@/components/admin/SourcingRequestEditForm";
+import ReplyDraft from "@/components/admin/ReplyDraft";
 import AdminShell from "@/components/admin/AdminShell";
 import { BackLink, PageHeader, Card } from "@/components/admin/ui";
 
@@ -42,6 +43,11 @@ export default async function EditSourcingRequestPage({
           interestedSuppliers={interestedSuppliers}
           approvedSuppliers={approvedSuppliers}
         />
+      </Card>
+
+      <Card className="max-w-3xl">
+        <h3 className="font-admin-display mb-3 text-sm font-semibold text-gray-900">Reply to the customer</h3>
+        <ReplyDraft kind="sourcing" id={request.id} />
       </Card>
     </AdminShell>
   );
