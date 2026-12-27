@@ -85,6 +85,8 @@ export async function getPublishedPosts(locale: string): Promise<BlogPost[]> {
     .order("published_at", { ascending: false });
 
   if (error) return [];
+  // Nothing in this language yet: show the English texts.
+  if (!data.length && locale !== "en") return getPublishedPosts("en");
   return data as BlogPost[];
 }
 
@@ -101,6 +103,7 @@ export async function getPublishedPost(
     .eq("status", "published")
     .maybeSingle();
 
+  if (!error && !data && locale !== "en") return getPublishedPost("en", slug);
   if (error || !data) return null;
   return data as BlogPost;
 }

@@ -42,7 +42,7 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
       {open && (
         <div
           role="listbox"
-          className="glass-strong absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-xl py-1"
+          className="glass-strong absolute end-0 z-50 mt-2 w-36 overflow-hidden rounded-xl py-1"
         >
           {locales.map((l) => (
             <button
@@ -50,7 +50,7 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
               role="option"
               aria-selected={l === locale}
               onClick={() => switchTo(l)}
-              className={`block w-full px-3 py-2 text-left text-sm transition hover:bg-surface-2 ${
+              className={`block w-full px-3 py-2 text-start text-sm transition hover:bg-surface-2 ${
                 l === locale ? "font-semibold text-accent" : "text-foreground/80"
               }`}
             >

@@ -1,5 +1,6 @@
 "use server";
 
+import { locales } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
@@ -15,7 +16,7 @@ import type { SupplierProduct, PublicSupplierProduct, PriceTier } from "@/lib/su
 function revalidateProductPaths(supplierId?: string, productId?: string) {
   revalidatePath("/admin/products");
   revalidatePath("/supplier-portal/products");
-  for (const locale of ["en", "zh", "ru"]) {
+  for (const locale of locales) {
     revalidatePath(`/${locale}/products`);
     if (productId) revalidatePath(`/${locale}/products/${productId}`);
     if (supplierId) revalidatePath(`/${locale}/suppliers/${supplierId}`);
@@ -429,6 +430,7 @@ export async function adminUpdateProduct(id: string, input: ProductFormInput, fo
     .eq("id", id);
   if (error) throw new Error(error.message);
 
+  await logChange("Changed a product", input.title);
   revalidateProductPaths(existing.supplier_id as string, id);
 }
 
@@ -447,5 +449,6 @@ export async function adminDeleteProduct(id: string): Promise<void> {
   const { data: existing } = await supabase.from("supplier_products").select("supplier_id").eq("id", id).maybeSingle();
   const { error } = await supabase.from("supplier_products").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  await logChange("Deleted a product", id);
   revalidateProductPaths(existing?.supplier_id as string | undefined, id);
 }

@@ -15,7 +15,7 @@ import {
 } from "@/lib/incotermGuide";
 
 const OPTION_CLASS =
-  "w-full rounded-xl border-2 border-border px-4 py-3.5 text-left text-sm font-medium transition-all duration-200 hover:border-accent/50";
+  "w-full rounded-xl border-2 border-border px-4 py-3.5 text-start text-sm font-medium transition-all duration-200 hover:border-accent/50";
 
 export default function IncotermGuide({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   const t = dict.tools.incotermGuide;

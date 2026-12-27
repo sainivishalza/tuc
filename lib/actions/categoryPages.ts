@@ -16,6 +16,8 @@ export async function getPublishedCategories(locale: string): Promise<CategoryPa
     .order("name", { ascending: true });
 
   if (error) return [];
+  // Nothing in this language yet: show the English texts.
+  if (!data.length && locale !== "en") return getPublishedCategories("en");
   return data as CategoryPage[];
 }
 
@@ -32,6 +34,7 @@ export async function getPublishedCategory(
     .eq("status", "published")
     .maybeSingle();
 
+  if (!error && !data && locale !== "en") return getPublishedCategory("en", slug);
   if (error || !data) return null;
   return data as CategoryPage;
 }

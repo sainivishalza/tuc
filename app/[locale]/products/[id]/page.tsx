@@ -167,7 +167,7 @@ export default async function ProductDetailPage({
                     <div className="overflow-hidden rounded-xl border border-border">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="bg-surface-2 text-left text-xs font-semibold uppercase tracking-wide text-muted">
+                          <tr className="bg-surface-2 text-start text-xs font-semibold uppercase tracking-wide text-muted">
                             <th className="px-4 py-2">{t.quantityColumn}</th>
                             <th className="px-4 py-2">{t.priceColumn}</th>
                           </tr>

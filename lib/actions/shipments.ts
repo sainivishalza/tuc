@@ -1,5 +1,6 @@
 "use server";
 
+import { logChange } from "@/lib/adminLog";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import ExcelJS from "exceljs";
@@ -386,6 +387,7 @@ export async function updateShipmentStatus(id: string, status: ShipmentStatus): 
     });
   }
 
+  await logChange(`Set a shipment to ${status}`, existing.tracking_number);
   revalidateShipmentPaths();
   revalidatePath("/admin");
 }
@@ -535,6 +537,7 @@ export async function deleteShipment(id: string): Promise<void> {
 
   const { error } = await supabase.from("shipments").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  await logChange("Deleted a shipment", id);
   revalidateShipmentPaths();
 }
 

@@ -79,7 +79,7 @@ export default function Testimonials({
                 <div className="glass-strong card card-no-rule relative flex h-full flex-col gap-1 overflow-hidden">
                   <span
                     aria-hidden
-                    className="font-display pointer-events-none absolute -top-3 left-4 select-none text-7xl leading-none text-foreground/15"
+                    className="font-display pointer-events-none absolute -top-3 start-4 select-none text-7xl leading-none text-foreground/15"
                   >
                     &ldquo;
                   </span>
@@ -95,7 +95,7 @@ export default function Testimonials({
                       <p className="font-display text-sm font-semibold">
                         {t.name}
                         {countryFlagEmoji(t.country_code) && (
-                          <span aria-hidden className="ml-1.5">
+                          <span aria-hidden className="ms-1.5">
                             {countryFlagEmoji(t.country_code)}
                           </span>
                         )}

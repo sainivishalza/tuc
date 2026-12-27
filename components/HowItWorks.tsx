@@ -16,7 +16,7 @@ export default function HowItWorks({ dict }: { dict: Dictionary }) {
         />
 
         <div className="relative mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="pointer-events-none absolute top-7 left-0 right-0 hidden h-px bg-border lg:block" />
+          <div className="pointer-events-none absolute top-7 start-0 end-0 hidden h-px bg-border lg:block" />
           {dict.howItWorks.steps.map((step, i) => {
             const Icon = icons[i % icons.length];
             return (

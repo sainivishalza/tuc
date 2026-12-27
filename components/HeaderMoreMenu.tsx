@@ -36,7 +36,7 @@ export default function HeaderMoreMenu({
         <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full mt-2 flex min-w-44 flex-col border border-border bg-surface py-1.5 shadow-lg">
+        <div className="absolute start-0 top-full mt-2 flex min-w-44 flex-col border border-border bg-surface py-1.5 shadow-lg">
           {links.map((l) => (
             <a
               key={l.href}

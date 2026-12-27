@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { getCalendarEvents, planOrderTiming, type TimingResult } from "@/lib/orderTiming";
 
-const DATE_LOCALES: Record<Locale, string> = { en: "en-US", zh: "zh-CN", ru: "ru-RU" };
+const DATE_LOCALES: Record<Locale, string> = { en: "en-US", zh: "zh-CN", ru: "ru-RU", hi: "hi-IN", ar: "ar-u-nu-latn" };
 
 function defaultTargetDate(): string {
   const d = new Date();

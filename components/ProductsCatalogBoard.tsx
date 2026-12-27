@@ -76,7 +76,7 @@ function CompareTable({
           <tr>
             <th className="w-28" />
             {products.map((p) => (
-              <th key={p.id} className="px-3 pb-3 text-left align-top">
+              <th key={p.id} className="px-3 pb-3 text-start align-top">
                 <button
                   type="button"
                   onClick={() => onRemove(p.id)}
@@ -104,7 +104,7 @@ function CompareTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.label} className="border-t border-border">
-              <td className="py-2.5 pr-3 text-xs font-semibold uppercase tracking-wide text-muted">{row.label}</td>
+              <td className="py-2.5 pe-3 text-xs font-semibold uppercase tracking-wide text-muted">{row.label}</td>
               {products.map((p) => (
                 <td key={p.id} className="px-3 py-2.5">
                   {row.render(p)}
@@ -198,13 +198,13 @@ export default function ProductsCatalogBoard({
     <div className={compareIds.length > 0 ? "pb-16" : ""}>
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
-          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <Search size={14} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label={t.searchPlaceholder}
             placeholder={t.searchPlaceholder}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-2.5 pl-9 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none"
+            className="w-full rounded-xl border border-border bg-surface px-4 py-2.5 ps-9 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none"
           />
         </div>
         <select
@@ -280,14 +280,14 @@ export default function ProductsCatalogBoard({
               {p.image_urls[0] ? (
                 <div className="relative h-40 w-full overflow-hidden rounded-xl">
                   <Image src={p.image_urls[0]} alt={altFor(p, p.image_urls[0])} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
-                  <div className="absolute right-2 top-2">
+                  <div className="absolute end-2 top-2">
                     <SaveProductButton productId={p.id} saveLabel={t.saveLabel} savedLabel={t.savedLabel} />
                   </div>
                 </div>
               ) : (
                 <div className="relative flex h-40 w-full items-center justify-center rounded-xl bg-surface-2 text-muted">
                   <PackageX size={28} />
-                  <div className="absolute right-2 top-2">
+                  <div className="absolute end-2 top-2">
                     <SaveProductButton productId={p.id} saveLabel={t.saveLabel} savedLabel={t.savedLabel} />
                   </div>
                 </div>

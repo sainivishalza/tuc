@@ -24,7 +24,7 @@ export default function PriceTag({
     <span className={className}>
       {prefix ? `${prefix} ` : ""}${amountUsd}
       {suffix ? ` ${suffix}` : ""}
-      {currency !== "USD" && <span className="ml-1 font-normal text-muted">(≈ {formatCurrency(amountUsd, currency, rate)})</span>}
+      {currency !== "USD" && <span className="ms-1 font-normal text-muted">(≈ {formatCurrency(amountUsd, currency, rate)})</span>}
     </span>
   );
 }

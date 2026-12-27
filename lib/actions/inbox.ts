@@ -1,5 +1,6 @@
 "use server";
 
+import { logChange } from "@/lib/adminLog";
 import { revalidatePath } from "next/cache";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { requireStaffAction } from "@/lib/staff";
@@ -117,6 +118,7 @@ export async function saveInboxSettings(input: Partial<InboxSettings>): Promise<
   next.meta_verify_token ||= crypto.randomUUID().replaceAll("-", "");
   const { error } = await getSupabaseAdminClient().from("inbox_settings").upsert({ id: "default", ...next });
   if (error) return { error: error.message };
+  await logChange("Changed the inbox connections", Object.keys(input).join(", "));
   revalidatePath("/admin/inbox");
   return {};
 }

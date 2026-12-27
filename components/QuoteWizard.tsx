@@ -179,7 +179,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                         )}
                       </div>
                       <span
-                        className={`ml-2 hidden text-sm sm:block ${
+                        className={`ms-2 hidden text-sm sm:block ${
                           i + 1 <= step ? "text-foreground" : "text-muted"
                         }`}
                       >

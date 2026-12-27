@@ -1,5 +1,6 @@
 "use server";
 
+import { locales } from "@/lib/i18n";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
@@ -33,7 +34,7 @@ function revalidateSourcingPaths(id?: string) {
   revalidatePath("/admin/sourcing-requests");
   revalidatePath("/admin/quote-requests");
   revalidatePath("/supplier-portal/requirements");
-  for (const locale of ["en", "zh", "ru"]) {
+  for (const locale of locales) {
     revalidatePath(`/${locale}/sourcing-requests`);
     if (id) revalidatePath(`/${locale}/sourcing-requests/${id}`);
   }

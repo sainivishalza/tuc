@@ -10,6 +10,8 @@ const TEXT = {
   en: ["Your quote request is not sent yet", "You started a quote request on The Unique Choice and asked us to remind you. You can finish it here:", "This is the only reminder. If you no longer need it, do nothing."],
   zh: ["您的询价尚未提交", "您在 The Unique Choice 开始填写询价，并请我们提醒您。您可以在此继续：", "这是唯一一次提醒。如不再需要，无需任何操作。"],
   ru: ["Ваш запрос ещё не отправлен", "Вы начали заполнять запрос на The Unique Choice и попросили напомнить. Продолжить можно здесь:", "Это единственное напоминание. Если запрос больше не нужен, ничего не делайте."],
+  hi: ["आपका कोटेशन अनुरोध अभी भेजा नहीं गया", "आपने The Unique Choice पर कोटेशन का अनुरोध शुरू किया था और याद दिलाने को कहा था। यहां पूरा करें:", "यह एकमात्र याद दिलाने वाला ईमेल है। अब जरूरत न हो तो कुछ न करें।"],
+  ar: ["لم يُرسل طلب عرض السعر بعد", "بدأت طلب عرض سعر في The Unique Choice وطلبت منا تذكيرك. يمكنك إكماله هنا:", "هذا هو التذكير الوحيد. إن لم تعد بحاجة إليه فلا تفعل شيئاً."],
 };
 
 export async function sendFormReminders(): Promise<number> {

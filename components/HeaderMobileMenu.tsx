@@ -43,7 +43,7 @@ export default function HeaderMobileMenu({
       {open && (
         <div
           ref={menuRef}
-          className="absolute left-0 top-full flex w-full flex-col gap-1 border-t border-white/10 bg-brand-navy p-4 xl:hidden"
+          className="absolute start-0 top-full flex w-full flex-col gap-1 border-t border-white/10 bg-brand-navy p-4 xl:hidden"
         >
           {links.map((l) => (
             <a

@@ -48,7 +48,7 @@ export default function NewsletterForm({ dict, locale }: { dict: Dictionary; loc
       <p className="text-xs font-semibold uppercase tracking-wider text-white/40">{dict.newsletter.label}</p>
       <div className="mt-2 flex gap-2">
         <div className="relative flex-1">
-          <Mail size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+          <Mail size={14} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-white/30" />
           <input
             type="email"
             value={email}
@@ -56,7 +56,7 @@ export default function NewsletterForm({ dict, locale }: { dict: Dictionary; loc
             aria-label={dict.newsletter.placeholder}
             placeholder={dict.newsletter.placeholder}
             required
-            className="w-full rounded border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-white/30 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            className="w-full rounded border border-white/10 bg-white/5 py-2 ps-9 pe-3 text-sm text-white placeholder:text-white/30 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
         <button

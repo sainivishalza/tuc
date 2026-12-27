@@ -149,6 +149,16 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
                   </Link>
                 </li>
                 <li>
+                  <Link href={`/${locale}/hs-code`} className="hover:text-white">
+                    {dict.extra.hsLink}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/scam-alerts`} className="hover:text-white">
+                    {dict.extra.scamLink}
+                  </Link>
+                </li>
+                <li>
                   <Link href={`/${locale}/shipping`} className="hover:text-white">
                     {dict.shipping.title}
                   </Link>
@@ -171,8 +181,8 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
         <div className="border-t border-white/10 px-4 py-6 sm:px-6">
           <div className="mx-auto max-w-6xl text-xs text-white/40">
             © {year} The Unique Choice. {dict.footer.rights}{" "}
-            <Link href={`/${locale}/privacy`} className="ml-3 inline-block py-1 underline hover:text-white">{(LEGAL[locale] ?? LEGAL.en).privacy.title}</Link>
-            <Link href={`/${locale}/terms`} className="ml-3 inline-block py-1 underline hover:text-white">{(LEGAL[locale] ?? LEGAL.en).terms.title}</Link>
+            <Link href={`/${locale}/privacy`} className="ms-3 inline-block py-1 underline hover:text-white">{(LEGAL[locale] ?? LEGAL.en).privacy.title}</Link>
+            <Link href={`/${locale}/terms`} className="ms-3 inline-block py-1 underline hover:text-white">{(LEGAL[locale] ?? LEGAL.en).terms.title}</Link>
           </div>
         </div>
       </div>

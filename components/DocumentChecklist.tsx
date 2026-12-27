@@ -78,7 +78,7 @@ export default function DocumentChecklist({ dict, locale }: { dict: Dictionary; 
                         key={doc.name}
                         type="button"
                         onClick={() => toggle(doc.name)}
-                        className="flex items-start gap-3 py-4 text-left first:pt-0 last:pb-0"
+                        className="flex items-start gap-3 py-4 text-start first:pt-0 last:pb-0"
                       >
                         <span
                           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${

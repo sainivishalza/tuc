@@ -155,7 +155,7 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
           {dict.tracking.button}
         </button>
       </form>
-      <p className="mx-auto mt-2 max-w-xl text-center text-xs text-muted sm:text-left">
+      <p className="mx-auto mt-2 max-w-xl text-center text-xs text-muted sm:text-start">
         {dict.tracking.multiHint}
       </p>
 

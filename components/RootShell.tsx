@@ -4,6 +4,7 @@ import { Inter, Poppins, Playfair_Display, Public_Sans, Fraunces, IBM_Plex_Sans 
 import AnalyticsProvider from "@/components/AnalyticsProvider";
 import { getSiteTheme } from "@/lib/actions/theme";
 import type { FontChoice, TextScale, CornerStyle } from "@/lib/supabase/types";
+import { textDirection } from "@/lib/i18n";
 import "@/app/globals.css";
 
 // Only one of inter/poppins/playfair is ever active at a time (the
@@ -141,6 +142,7 @@ export default async function RootShell({
   return (
     <html
       lang={lang}
+      dir={textDirection(lang)}
       className={`${inter.variable} ${poppins.variable} ${playfair.variable} ${publicSans.variable} ${fraunces.variable} ${plex.variable}`}
     >
       <head>

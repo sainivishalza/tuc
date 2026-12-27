@@ -1,5 +1,6 @@
 "use server";
 
+import { logChange } from "@/lib/adminLog";
 import { revalidatePath } from "next/cache";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
@@ -30,6 +31,7 @@ export async function saveSupplierCheck(supplierId: string, key: string, input: 
     ? await table.upsert({ supplier_id: supplierId, check_key: key, checked_on: input.checked_on, expires_on: input.expires_on || null, note: input.note.trim().slice(0, 500) })
     : await table.delete().eq("supplier_id", supplierId).eq("check_key", key);
   if (error) return { error: error.message };
+  await logChange(input.done ? "Recorded a supplier check" : "Removed a supplier check", `${key}, ${supplierId}`);
   revalidatePath(`/admin/suppliers/${supplierId}`);
   revalidatePath("/[locale]/suppliers/[id]", "page");
   return {};

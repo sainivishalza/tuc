@@ -32,7 +32,7 @@ export async function generateMetadata({
   return {
     title: `Shipping from China to ${route.destination_name} — The Unique Choice`,
     description: route.tagline,
-    alternates: localeAlternates(locale, `/shipping/${slug}`),
+    alternates: localeAlternates(locale, `/shipping/${slug}`, route.locale),
     openGraph: {
       title: `Shipping from China to ${route.destination_name}`,
       description: route.tagline,
@@ -169,7 +169,7 @@ export default async function ShippingRoutePage({
               <h2 className="font-display text-xl font-semibold sm:text-2xl">
                 What we handle
               </h2>
-              <ul className="mt-4 flex flex-col gap-2 pl-1">
+              <ul className="mt-4 flex flex-col gap-2 ps-1">
                 {route.highlights.map((item) => (
                   <li
                     key={item}

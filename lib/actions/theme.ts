@@ -1,5 +1,6 @@
 "use server";
 
+import { logChange } from "@/lib/adminLog";
 import { unstable_cache, revalidateTag } from "next/cache";
 import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
@@ -175,6 +176,7 @@ export async function updateSiteTheme(input: ThemeInput): Promise<ThemeSaveResul
   // it marks the cached theme stale and refreshes it in the background on
   // the next page visit, rather than blocking. In practice this means the
   // new theme is live within moments, not instantly on this exact request.
+  await logChange("Changed the site design");
   revalidateTag("site-theme", "max");
   return { ok: true, message: "Saved — give it a few seconds, then refresh the site to see it applied everywhere." };
 }
@@ -261,6 +263,7 @@ export async function removeSiteLogo(): Promise<ThemeSaveResult> {
     .eq("id", "default");
   if (error) return { ok: false, message: error.message };
 
+  await logChange("Removed the logo");
   revalidateTag("site-theme", "max");
   return { ok: true, message: "Logo removed — the default mark will show again." };
 }

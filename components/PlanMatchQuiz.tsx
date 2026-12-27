@@ -16,7 +16,7 @@ import { matchPlan, type SupplierAnswer, type CustomAnswer, type ScaleAnswer } f
 // treatment already used by the Quote Wizard's own category/timeline
 // pickers, for one consistent "selected option" language site-wide.
 function optionClass(selected: boolean) {
-  return `w-full rounded-xl border-2 px-4 py-3.5 text-left text-sm font-medium transition-all duration-200 ${
+  return `w-full rounded-xl border-2 px-4 py-3.5 text-start text-sm font-medium transition-all duration-200 ${
     selected ? "border-accent bg-accent/10 text-accent" : "border-border hover:border-accent/50"
   }`;
 }

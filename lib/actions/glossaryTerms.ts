@@ -16,6 +16,8 @@ export async function getPublishedGlossaryTerms(locale: string): Promise<Glossar
     .order("term", { ascending: true });
 
   if (error) return [];
+  // Nothing in this language yet: show the English texts.
+  if (!data.length && locale !== "en") return getPublishedGlossaryTerms("en");
   return data as GlossaryTerm[];
 }
 

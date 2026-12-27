@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { buildPaymentSchedule, type PaymentScheduleResult } from "@/lib/paymentSchedule";
 
-const INTL_LOCALES: Record<Locale, string> = { en: "en-US", zh: "zh-CN", ru: "ru-RU" };
+const INTL_LOCALES: Record<Locale, string> = { en: "en-US", zh: "zh-CN", ru: "ru-RU", hi: "hi-IN", ar: "ar-u-nu-latn" };
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);

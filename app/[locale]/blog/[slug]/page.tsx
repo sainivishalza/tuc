@@ -32,7 +32,7 @@ export async function generateMetadata({
   return {
     title: pageTitle(post.title),
     description: pageDescription(post.excerpt),
-    alternates: localeAlternates(locale, `/blog/${slug}`),
+    alternates: localeAlternates(locale, `/blog/${slug}`, post.locale),
     openGraph: {
       title: post.title,
       description: post.excerpt,
@@ -136,7 +136,7 @@ export default async function BlogPostPage({
 
         <section className="px-4 pb-6 sm:px-6">
           <div className="mx-auto max-w-3xl">
-            <div className="glass-strong rounded-2xl border-l-4 border-accent p-6">
+            <div className="glass-strong rounded-2xl border-s-4 border-accent p-6">
               <p className="text-xs font-bold uppercase tracking-wider text-accent">
                 TL;DR
               </p>
@@ -162,7 +162,7 @@ export default async function BlogPostPage({
               }
               if (block.type === "list") {
                 return (
-                  <ul key={i} className="mt-4 flex flex-col gap-2 pl-1">
+                  <ul key={i} className="mt-4 flex flex-col gap-2 ps-1">
                     {block.items?.map((item) => (
                       <li
                         key={item}

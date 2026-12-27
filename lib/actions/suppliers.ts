@@ -1,5 +1,7 @@
 "use server";
 
+import { logChange } from "@/lib/adminLog";
+import { locales } from "@/lib/i18n";
 import { syncSupplierCategories } from "@/lib/supplierCategories";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -278,9 +280,7 @@ export async function getSupplierById(id: string): Promise<Supplier | null> {
 
 function revalidateSupplierPaths() {
   revalidatePath("/admin/suppliers");
-  revalidatePath("/en/suppliers");
-  revalidatePath("/zh/suppliers");
-  revalidatePath("/ru/suppliers");
+  for (const locale of locales) revalidatePath(`/${locale}/suppliers`);
 }
 
 export async function updateSupplierStatus(id: string, status: Supplier["status"]): Promise<void> {
@@ -315,6 +315,7 @@ export async function updateSupplierStatus(id: string, status: Supplier["status"
     }
   }
 
+  await logChange(`Set a supplier to ${status}`, existing?.company_name ?? id);
   revalidateSupplierPaths();
 }
 
@@ -402,6 +403,7 @@ export async function updateSupplier(id: string, input: SupplierEditInput, formD
   if (error) throw new Error(error.message);
 
   await syncSupplierCategories(id, input.category_ids);
+  await logChange("Changed a supplier", id);
   revalidateSupplierPaths();
 }
 
@@ -433,5 +435,6 @@ export async function deleteSupplier(id: string): Promise<void> {
   const { error } = await supabase.from("suppliers").delete().eq("id", id);
   if (error) throw new Error(error.message);
 
+  await logChange("Deleted a supplier", id);
   revalidateSupplierPaths();
 }

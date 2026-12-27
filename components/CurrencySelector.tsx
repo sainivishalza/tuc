@@ -34,7 +34,7 @@ export default function CurrencySelector() {
         <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div role="listbox" className="glass-strong absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl py-1">
+        <div role="listbox" className="glass-strong absolute end-0 z-50 mt-2 w-44 overflow-hidden rounded-xl py-1">
           {CURRENCIES.map((c) => (
             <button
               key={c.code}
@@ -45,7 +45,7 @@ export default function CurrencySelector() {
                 setCurrency(c.code);
                 setOpen(false);
               }}
-              className={`block w-full px-3 py-2 text-left text-sm transition hover:bg-surface-2 ${
+              className={`block w-full px-3 py-2 text-start text-sm transition hover:bg-surface-2 ${
                 c.code === currency ? "font-semibold text-accent" : "text-foreground/80"
               }`}
             >

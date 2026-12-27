@@ -18,12 +18,14 @@ export default async function Header({
 }) {
   const theme = await getSiteTheme();
 
+  // These words are longer and push the row past the page edge.
+  const longWords = locale === "ru" || locale === "hi" || locale === "ar";
   const whyUs = { href: `/${locale}#why-us`, label: dict.nav.whyUs };
   const pageLinks = [
     { href: `/${locale}#services`, label: dict.nav.services },
     { href: `/${locale}#pricing`, label: dict.nav.pricing },
     { href: `/${locale}#how-it-works`, label: dict.nav.howItWorks },
-    ...(locale === "ru" ? [] : [whyUs]),
+    ...(longWords ? [] : [whyUs]),
     { href: `/${locale}#faq`, label: dict.nav.faq },
     { href: `/${locale}/blog`, label: dict.nav.blog },
   ];
@@ -32,8 +34,7 @@ export default async function Header({
   // already nine-item-long nav row (still every one of these is also
   // linked from the footer's own site map).
   const moreLinks = [
-    // The Russian words are longer and push the row past the page edge.
-    ...(locale === "ru" ? [whyUs] : []),
+    ...(longWords ? [whyUs] : []),
     { href: `/${locale}/sourcing`, label: dict.categories.title },
     { href: `/${locale}/products`, label: dict.products.navLabel },
     { href: `/${locale}/sourcing-requests`, label: dict.sourcingRequests.navLabel },
@@ -62,7 +63,7 @@ export default async function Header({
       <div className="hidden bg-brand-navy sm:block">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-1.5 text-[11px] font-medium text-white/60 sm:px-6">
           {ticker.map((t, i) => (
-            <span key={t.label} className={`flex items-center gap-1.5 ${i > 0 ? "border-l border-white/15 pl-6" : ""}`}>
+            <span key={t.label} className={`flex items-center gap-1.5 ${i > 0 ? "border-s border-white/15 ps-6" : ""}`}>
               <span className="font-display text-xs font-semibold text-accent">{t.value}</span>
               {t.label}
             </span>
@@ -98,7 +99,7 @@ export default async function Header({
                 className="group relative whitespace-nowrap text-sm font-medium text-foreground/70 transition hover:text-foreground"
               >
                 {l.label}
-                <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+                <span className="absolute -bottom-1 start-0 h-0.5 w-0 bg-accent transition-all duration-300 group-hover:w-full" />
               </a>
             ))}
             <HeaderMoreMenu label={dict.nav.more} links={moreLinks} />
@@ -110,7 +111,7 @@ export default async function Header({
               className="group relative whitespace-nowrap text-[13px] font-medium text-foreground/70 transition hover:text-foreground"
             >
               {accountLink.label}
-              <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+              <span className="absolute -bottom-1 start-0 h-0.5 w-0 bg-accent transition-all duration-300 group-hover:w-full" />
             </a>
             <LanguageSwitcher locale={locale} />
             <a

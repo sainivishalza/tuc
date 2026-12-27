@@ -62,13 +62,13 @@ export default function ChatBox() {
   if (!enabled) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label="Ask us a question" className="fixed bottom-5 left-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand-navy text-white shadow-lg shadow-black/20">
+      <button type="button" onClick={() => setOpen(true)} aria-label="Ask us a question" className="fixed bottom-5 start-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand-navy text-white shadow-lg shadow-black/20">
         <MessageCircle size={24} />
       </button>
     );
   }
   return (
-    <div role="dialog" aria-label="Chat" onKeyDown={(e) => e.key === "Escape" && setOpen(false)} className="fixed bottom-4 left-4 right-4 z-[60] flex h-[28rem] max-h-[80vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:right-auto sm:w-96">
+    <div role="dialog" aria-label="Chat" onKeyDown={(e) => e.key === "Escape" && setOpen(false)} className="fixed bottom-4 start-4 end-4 z-[60] flex h-[28rem] max-h-[80vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:end-auto sm:w-96">
       <div className="flex items-center justify-between bg-brand-navy px-4 py-3 text-white">
         <p className="text-sm font-semibold">Ask The Unique Choice</p>
         <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="p-1"><X size={18} /></button>
@@ -77,7 +77,7 @@ export default function ChatBox() {
         <p className="text-xs text-gray-500">Answers are written by AI and may be wrong. Chats are saved. For a price, use the quote form.</p>
         {turns.map((turn, i) => (
           <div key={i}>
-            <p dir="auto" className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${turn.role === "user" ? "ml-auto bg-accent text-brand-navy" : "bg-gray-100 text-gray-800"}`}>{turn.body}</p>
+            <p dir="auto" className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${turn.role === "user" ? "ms-auto bg-accent text-brand-navy" : "bg-gray-100 text-gray-800"}`}>{turn.body}</p>
             {turn.products && turn.products.length > 0 && (
               <ul className="mt-2 space-y-1">
                 {turn.products.map((p) => <li key={p.id}><Link href={`/${locale}/products/${p.id}`} className="text-sm font-semibold text-brand-navy underline">{p.title}</Link></li>)}
@@ -89,7 +89,7 @@ export default function ChatBox() {
         <div ref={end} />
       </div>
       {person === "sent" && <p role="status" className="border-t border-gray-100 px-4 py-3 text-sm text-emerald-700">Thank you. Our team will write to you.</p>}
-      {person === "ask" && <button type="button" onClick={() => setPerson("form")} className="border-t border-gray-100 px-4 py-2 text-left text-sm font-semibold text-brand-navy underline">Ask a person to contact me</button>}
+      {person === "ask" && <button type="button" onClick={() => setPerson("form")} className="border-t border-gray-100 px-4 py-2 text-start text-sm font-semibold text-brand-navy underline">Ask a person to contact me</button>}
       {person === "form" && (
         <form onSubmit={askPerson} className="flex flex-col gap-2 border-t border-gray-100 p-3">
           {(["name", "email", "whatsapp"] as const).map((key) => (

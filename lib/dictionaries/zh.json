@@ -1294,6 +1294,8 @@
     "showAll": "显示全部产品",
     "shareList": "分享此清单",
     "shareCompare": "分享此对比",
-    "linkCopied": "链接已复制"
+    "linkCopied": "链接已复制",
+    "hsLink": "HS 编码查询",
+    "scamLink": "防骗提醒"
   }
 }

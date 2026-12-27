@@ -1,12 +1,12 @@
 /** What our team checks about a supplier. A check counts only when a person recorded it with a date. */
 export const CHECKS = {
-  licence: { en: "Business licence seen", zh: "已查看营业执照", ru: "Бизнес-лицензия проверена" },
-  company_register: { en: "Found in the official company register", zh: "已在官方企业登记系统中核实", ru: "Найден в официальном реестре компаний" },
-  address: { en: "Factory or office address confirmed", zh: "工厂或办公地址已确认", ru: "Адрес фабрики или офиса подтверждён" },
-  visit: { en: "Visited in person or by live video", zh: "已实地或视频探访", ru: "Посещён лично или по видеосвязи" },
-  bank: { en: "Bank account name matches the company", zh: "银行账户名称与公司一致", ru: "Имя банковского счёта совпадает с компанией" },
-  sample: { en: "Product sample checked", zh: "已检查产品样品", ru: "Образец товара проверен" },
-  references: { en: "Customer references checked", zh: "已核实客户推荐", ru: "Отзывы клиентов проверены" },
+  licence: { en: "Business licence seen", zh: "已查看营业执照", ru: "Бизнес-лицензия проверена", hi: "बिजनेस लाइसेंस देखा गया", ar: "اطلعنا على الرخصة التجارية" },
+  company_register: { en: "Found in the official company register", zh: "已在官方企业登记系统中核实", ru: "Найден в официальном реестре компаний", hi: "सरकारी कंपनी रजिस्टर में मिला", ar: "موجود في السجل الرسمي للشركات" },
+  address: { en: "Factory or office address confirmed", zh: "工厂或办公地址已确认", ru: "Адрес фабрики или офиса подтверждён", hi: "फैक्टरी या दफ्तर का पता पक्का किया", ar: "تأكد عنوان المصنع أو المكتب" },
+  visit: { en: "Visited in person or by live video", zh: "已实地或视频探访", ru: "Посещён лично или по видеосвязи", hi: "खुद जाकर या लाइव वीडियो से देखा", ar: "زيارة شخصية أو بفيديو مباشر" },
+  bank: { en: "Bank account name matches the company", zh: "银行账户名称与公司一致", ru: "Имя банковского счёта совпадает с компанией", hi: "बैंक खाते का नाम कंपनी से मेल खाता है", ar: "اسم الحساب البنكي يطابق الشركة" },
+  sample: { en: "Product sample checked", zh: "已检查产品样品", ru: "Образец товара проверен", hi: "उत्पाद का सैंपल जांचा", ar: "فحصنا عينة المنتج" },
+  references: { en: "Customer references checked", zh: "已核实客户推荐", ru: "Отзывы клиентов проверены", hi: "ग्राहकों के संदर्भ जांचे", ar: "تحققنا من مراجع العملاء" },
 } as const;
 
 export type CheckKey = keyof typeof CHECKS;

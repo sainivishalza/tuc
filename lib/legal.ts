@@ -1,5 +1,6 @@
 /** Privacy and terms, kept to what the site really does. When a form, cookie or outside service changes, change the words here too. */
 import type { Locale } from "@/lib/i18n";
+import { LEGAL_AR, LEGAL_HI, OPTIONAL_FEATURES } from "@/lib/legalMore";
 
 export interface LegalPage {
   title: string;
@@ -8,7 +9,9 @@ export interface LegalPage {
   sections: { heading: string; points: string[] }[];
 }
 
-export const LEGAL: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
+const PAGES: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
+  hi: LEGAL_HI,
+  ar: LEGAL_AR,
   en: {
     privacy: {
       title: "Privacy Policy",
@@ -46,7 +49,7 @@ export const LEGAL: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
         ] },
         { heading: "How long we keep it, and your choices", points: [
           "We keep requests, orders and messages while we work with you and afterwards as business records, until they are no longer needed or you ask us to delete them.",
-          "You can ask what we hold about you, and ask us to correct or delete it. We may have to keep some order records where the law requires it.",
+          "You can ask what we hold about you, and ask us to correct or delete it. In the client portal you can download it and ask for deletion yourself. We may have to keep some order records where the law requires it.",
           "Write to hello@theuniquechoice.com from the address you used with us.",
         ] },
       ],
@@ -125,7 +128,7 @@ export const LEGAL: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
         ] },
         { heading: "保存时间和您的选择", points: [
           "在合作期间及之后，我们会将需求、订单和消息作为业务记录保存，直到不再需要或您要求删除。",
-          "您可以询问我们保存了您的哪些信息，并要求更正或删除。法律要求保留的部分订单记录可能需要继续保存。",
+          "您可以询问我们保存了您的哪些信息，并要求更正或删除。您也可以在客户门户中自行下载并申请删除。法律要求保留的部分订单记录可能需要继续保存。",
           "请用您与我们联系时使用的邮箱写信至 hello@theuniquechoice.com。",
         ] },
       ],
@@ -204,7 +207,7 @@ export const LEGAL: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
         ] },
         { heading: "Срок хранения и ваш выбор", points: [
           "Запросы, заказы и сообщения мы храним во время работы с вами и после неё как деловые записи, пока они нужны или пока вы не попросите их удалить.",
-          "Вы можете узнать, какие данные о вас мы храним, и попросить исправить или удалить их. Часть записей о заказах может храниться дольше, если этого требует закон.",
+          "Вы можете узнать, какие данные о вас мы храним, и попросить исправить или удалить их. В кабинете клиента можно самостоятельно скачать их и запросить удаление. Часть записей о заказах может храниться дольше, если этого требует закон.",
           "Напишите на hello@theuniquechoice.com с адреса, который вы использовали при обращении к нам.",
         ] },
       ],
@@ -247,3 +250,8 @@ export const LEGAL: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
     },
   },
 };
+
+/** The part about optional features comes before the last section, which says how to ask us to change or delete data. */
+export const LEGAL = Object.fromEntries(
+  Object.entries(PAGES).map(([locale, { privacy, terms }]) => [locale, { terms, privacy: { ...privacy, sections: [...privacy.sections.slice(0, -1), OPTIONAL_FEATURES[locale as Locale], ...privacy.sections.slice(-1)] } }]),
+) as typeof PAGES;

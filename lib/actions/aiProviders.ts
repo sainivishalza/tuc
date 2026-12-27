@@ -1,5 +1,6 @@
 "use server";
 
+import { logChange } from "@/lib/adminLog";
 import { revalidatePath } from "next/cache";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
@@ -42,6 +43,7 @@ export async function saveAiProvider(input: { id?: string; name: string; base_ur
   const table = getSupabaseAdminClient().from("ai_providers");
   const { error } = input.id ? await table.update(row).eq("id", input.id) : await table.insert(row);
   if (error) return { error: error.code === "23505" ? "This service and model are already in the list." : error.message };
+  await logChange(input.id ? "Changed an AI service" : "Added an AI service", `${name}, ${model}`);
   revalidatePath("/admin/ai");
   return {};
 }
@@ -50,6 +52,7 @@ export async function deleteAiProvider(id: string): Promise<void> {
   await requireAdminAction();
   const { error } = await getSupabaseAdminClient().from("ai_providers").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  await logChange("Deleted an AI service", id);
   revalidatePath("/admin/ai");
 }
 

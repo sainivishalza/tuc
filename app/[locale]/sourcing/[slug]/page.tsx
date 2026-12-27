@@ -32,7 +32,7 @@ export async function generateMetadata({
   return {
     title: `${category.name} — The Unique Choice`,
     description: category.tagline,
-    alternates: localeAlternates(locale, `/sourcing/${slug}`),
+    alternates: localeAlternates(locale, `/sourcing/${slug}`, category.locale),
     openGraph: {
       title: category.name,
       description: category.tagline,
@@ -147,7 +147,7 @@ export default async function CategoryPage({
               <h2 className="font-display text-xl font-semibold sm:text-2xl">
                 What we handle
               </h2>
-              <ul className="mt-4 flex flex-col gap-2 pl-1">
+              <ul className="mt-4 flex flex-col gap-2 ps-1">
                 {category.highlights.map((item) => (
                   <li
                     key={item}

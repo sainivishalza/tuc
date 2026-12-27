@@ -9,7 +9,7 @@ const icons = [Network, BadgeCheck, ShieldCheck, Building2, MapPin, Users];
 export default function WhyUs({ dict }: { dict: Dictionary }) {
   return (
     <section id="why-us" className="relative overflow-hidden bg-surface-2 px-4 py-20 sm:px-6">
-      <div className="blob top-0 right-0 h-96 w-96 bg-brand-blue/15" />
+      <div className="blob top-0 end-0 h-96 w-96 bg-brand-blue/15" />
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           badge={dict.whyUs.badge}

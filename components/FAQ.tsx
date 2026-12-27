@@ -23,7 +23,7 @@ export default function FAQ({ dict }: { dict: Dictionary }) {
                 <div className={`glass-strong overflow-hidden rounded-2xl transition-all duration-300 ${isOpen ? "ring-1 ring-accent/20" : ""}`}>
                   <button
                     onClick={() => setOpenIndex(isOpen ? null : i)}
-                    className={`flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-200 ${isOpen ? "bg-accent/[0.03]" : ""}`}
+                    className={`flex w-full items-center justify-between gap-4 px-5 py-4 text-start transition-colors duration-200 ${isOpen ? "bg-accent/[0.03]" : ""}`}
                     aria-expanded={isOpen}
                   >
                     <span className="font-display text-base font-medium sm:text-lg">{item.q}</span>

@@ -27,7 +27,7 @@ export default async function LegalText({ locale, kind }: { locale: Locale; kind
           {page.sections.map((section) => (
             <section key={section.heading} className="mt-10">
               <h2 className="font-display text-xl font-semibold">{section.heading}</h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed">
+              <ul className="mt-3 list-disc space-y-2 ps-5 text-base leading-relaxed">
                 {section.points.map((point) => (
                   <li key={point}>{point}</li>
                 ))}

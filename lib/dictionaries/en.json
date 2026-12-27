@@ -1294,6 +1294,8 @@
     "showAll": "Show all products",
     "shareList": "Share this list",
     "shareCompare": "Share this comparison",
-    "linkCopied": "Link copied"
+    "linkCopied": "Link copied",
+    "hsLink": "HS code finder",
+    "scamLink": "Scam alerts"
   }
 }

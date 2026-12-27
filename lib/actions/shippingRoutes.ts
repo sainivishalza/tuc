@@ -16,6 +16,8 @@ export async function getPublishedRoutes(locale: string): Promise<ShippingRoute[
     .order("destination_name", { ascending: true });
 
   if (error) return [];
+  // Nothing in this language yet: show the English texts.
+  if (!data.length && locale !== "en") return getPublishedRoutes("en");
   return data as ShippingRoute[];
 }
 
@@ -32,6 +34,7 @@ export async function getPublishedRoute(
     .eq("status", "published")
     .maybeSingle();
 
+  if (!error && !data && locale !== "en") return getPublishedRoute("en", slug);
   if (error || !data) return null;
   return data as ShippingRoute;
 }

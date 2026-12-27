@@ -32,7 +32,7 @@ export async function generateMetadata({
   return {
     title: `${caseStudy.title} — The Unique Choice`,
     description: caseStudy.summary,
-    alternates: localeAlternates(locale, `/case-studies/${slug}`),
+    alternates: localeAlternates(locale, `/case-studies/${slug}`, caseStudy.locale),
     openGraph: {
       title: caseStudy.title,
       description: caseStudy.summary,

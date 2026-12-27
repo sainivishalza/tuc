@@ -1,5 +1,7 @@
 "use server";
 
+import { logChange } from "@/lib/adminLog";
+import { locales } from "@/lib/i18n";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
@@ -110,7 +112,7 @@ export async function getApprovedReviewsForSupplier(supplierId: string): Promise
 function revalidateReviewPaths(supplierId?: string) {
   revalidatePath("/admin/reviews");
   if (supplierId) {
-    for (const locale of ["en", "zh", "ru"]) {
+    for (const locale of locales) {
       revalidatePath(`/${locale}/suppliers/${supplierId}`);
     }
   }
@@ -146,6 +148,7 @@ export async function updateReviewStatus(id: string, status: SupplierReview["sta
     .single();
 
   if (error) throw new Error(error.message);
+  await logChange(`Set a review to ${status}`, id);
   revalidateReviewPaths(data?.supplier_id);
 }
 
@@ -155,6 +158,7 @@ export async function deleteReview(id: string): Promise<void> {
   const { data } = await supabase.from("supplier_reviews").select("supplier_id").eq("id", id).maybeSingle();
   const { error } = await supabase.from("supplier_reviews").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  await logChange("Deleted a review", id);
   revalidateReviewPaths(data?.supplier_id);
 }
 

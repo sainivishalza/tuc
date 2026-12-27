@@ -16,6 +16,8 @@ export async function getPublishedCaseStudies(locale: string): Promise<CaseStudy
     .order("published_at", { ascending: false });
 
   if (error) return [];
+  // Nothing in this language yet: show the English texts.
+  if (!data.length && locale !== "en") return getPublishedCaseStudies("en");
   return data as CaseStudy[];
 }
 
@@ -32,6 +34,7 @@ export async function getPublishedCaseStudy(
     .eq("status", "published")
     .maybeSingle();
 
+  if (!error && !data && locale !== "en") return getPublishedCaseStudy("en", slug);
   if (error || !data) return null;
   return data as CaseStudy;
 }
