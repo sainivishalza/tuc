@@ -21,8 +21,8 @@ export default async function SystemAdminPage() {
         <p className={`text-sm ${backupStale ? "text-amber-700" : "text-gray-600"}`}>
           {lastBackup ? `Last copy taken ${formatReceivedDate(lastBackup)}.` : "No copy has been taken yet."} {backupStale && "Take one now and keep it somewhere safe."}
         </p>
-        <p className="text-xs text-gray-500">The file holds the tables, without passwords or keys. Uploaded photos and documents are not in it.</p>
-        <div><DownloadLink href="/api/admin/backup" label="Download backup" /></div>
+        <p className="text-xs text-gray-500">The first file holds the tables, without passwords or keys. The second holds the uploaded photos and documents; keep it private.</p>
+        <div className="flex flex-wrap gap-2"><DownloadLink href="/api/admin/backup" label="Download backup" /><DownloadLink href="/api/admin/backup/files" label="Download uploaded files" /></div>
       </Card>
       <CronHealthCard />
       <IntegrationsStatusCard />
