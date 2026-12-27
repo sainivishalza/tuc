@@ -1,3 +1,4 @@
+import { pageDescription, pageTitle } from "@/lib/seo";
 import type { Metadata } from "next";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
@@ -19,8 +20,8 @@ export async function generateMetadata({
   const { locale } = await params;
   const dict = await getDictionary(locale);
   return {
-    title: `${dict.guide.title} — The Unique Choice`,
-    description: dict.guide.subtitle,
+    title: pageTitle(`${dict.guide.title} (PDF)`),
+    description: pageDescription(dict.guide.subtitle),
     alternates: localeAlternates(locale, "/guide"),
   };
 }

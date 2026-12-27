@@ -1,3 +1,4 @@
+import { breadcrumbs } from "@/lib/seo";
 import type { Metadata } from "next";
 import { jsonLdHtml } from "@/lib/jsonLd";
 import { notFound } from "next/navigation";
@@ -66,6 +67,7 @@ export default async function CaseStudyDetailPage({
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbs(locale, [["Home", ""], ["Case studies", "/case-studies"], [caseStudy.title, `/case-studies/${slug}`]])) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}

@@ -1,3 +1,4 @@
+import { pageDescription } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
@@ -20,7 +21,7 @@ export async function generateMetadata({
   const dict = await getDictionary(locale);
   return {
     title: `${dict.suppliers.register.title} — The Unique Choice`,
-    description: dict.suppliers.register.subtitle,
+    description: pageDescription(dict.suppliers.register.subtitle),
     alternates: localeAlternates(locale, "/suppliers/register"),
   };
 }
