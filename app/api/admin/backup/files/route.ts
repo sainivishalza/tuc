@@ -1,5 +1,4 @@
-import { Readable } from "node:stream";
-import { createGzip } from "node:zlib";
+import { gzipSync } from "node:zlib";
 import { isAdminRequest } from "@/lib/adminAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { recordCronRun } from "@/lib/cronHealth";
@@ -47,13 +46,18 @@ export async function POST(request: Request) {
   if (!(await isAdminRequest())) return new Response("Not authenticated", { status: 401 });
   const password = await formPassword(request);
   if (!password) return new Response(`Choose a password of at least ${MIN_PASSWORD} characters.`, { status: 422 });
-  // Locking needs the whole file in memory, so there is a ceiling.
+  // Locking needs the whole file in memory, so there is a ceiling. Read directly, so a storage fault is caught here.
   const parts: Buffer[] = [];
   let size = 0;
-  for await (const part of Readable.from(archive()).pipe(createGzip())) {
-    size += (part as Buffer).length;
-    if (size > 150 * 1024 * 1024) return new Response("The uploaded files are too large for one download. Ask your developer for a split copy.", { status: 413 });
-    parts.push(part as Buffer);
+  try {
+    for await (const part of archive()) {
+      size += part.length;
+      if (size > 150 * 1024 * 1024) return new Response("The uploaded files are too large for one download. Ask your developer for a split copy.", { status: 413 });
+      parts.push(part);
+    }
+  } catch (err) {
+    console.error("[backup files]", err instanceof Error ? err.message : err);
+    return new Response("The files could not be read just now. Please try again.", { status: 502 });
   }
-  return lockedDownload(Buffer.concat(parts), `unique-choice-files-${new Date().toISOString().slice(0, 10)}.tar.gz`, password);
+  return await lockedDownload(gzipSync(Buffer.concat(parts)), `unique-choice-files-${new Date().toISOString().slice(0, 10)}.tar.gz`, password);
 }

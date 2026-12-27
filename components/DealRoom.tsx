@@ -27,7 +27,7 @@ export default function DealRoom({ quoteId, side, messages }: { quoteId: string;
           </div>
         ))}
       </div>
-      <form
+      <form method="post"
         ref={form}
         className="flex flex-col gap-2 border-t border-gray-100 pt-3"
         onSubmit={(e) => {

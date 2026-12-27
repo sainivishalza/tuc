@@ -108,7 +108,7 @@ export default function SupplierRegistrationForm({ dict }: { dict: Dictionary })
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
+    <form method="post" ref={formRef} onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="supplier-registration-form-1" className="mb-2 block text-sm font-medium">{t("Company Name *")}</label>

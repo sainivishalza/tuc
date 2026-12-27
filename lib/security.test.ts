@@ -101,7 +101,7 @@ describe("visitor counts", () => {
 
 describe("downloads and pages", () => {
   it("a locked backup opens with the password only", async () => {
-    const page = lockedPage(Buffer.from("secret rows"), "b.json", "correct horse battery");
+    const page = await lockedPage(Buffer.from("secret rows"), "b.json", "correct horse battery");
     expect(page).not.toContain("secret rows");
     const pick = (name: string) => Uint8Array.from(Buffer.from(page.match(new RegExp(`${name}="([^"]+)"`))![1], "base64"));
     const open = async (password: string) => {
@@ -118,5 +118,12 @@ describe("downloads and pages", () => {
   });
   it("signed-in pages allow no unmarked inline script", () => {
     expect(contentSecurityPolicy("x.supabase.co", "'nonce-abc'").match(/script-src[^;]*/)![0]).not.toContain("unsafe-inline");
+  });
+});
+
+describe("database clients", () => {
+  it("start no timers, so a finished request can be freed", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const file of ["lib/supabase/adminClient.ts", "lib/supabase/publicClient.ts"]) expect(readFileSync(file, "utf8")).toContain("autoRefreshToken: false");
   });
 });

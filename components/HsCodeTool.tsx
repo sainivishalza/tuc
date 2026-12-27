@@ -17,7 +17,7 @@ export default function HsCodeTool({ t, locale }: { t: Dictionary["extra"]; loca
   }
   return (
     <div className="glass-strong rounded-2xl p-6 sm:p-8">
-      <form onSubmit={ask} className="flex flex-col gap-3">
+      <form method="post" onSubmit={ask} className="flex flex-col gap-3">
         <label htmlFor="hs-product" className="text-sm font-medium">{t.hsLabel}</label>
         <textarea id="hs-product" required minLength={3} maxLength={300} rows={2} value={product} onChange={(e) => setProduct(e.target.value)} placeholder={t.hsExample} className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground focus:border-accent focus:outline-none" />
         <div><button type="submit" disabled={busy} className="btn-primary">{busy ? t.hsBusy : t.hsCta}</button></div>

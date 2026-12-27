@@ -141,7 +141,7 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
 
   return (
     <div>
-      <form onSubmit={handleSubmit} className="mx-auto flex max-w-xl flex-col gap-3 sm:flex-row sm:items-start">
+      <form method="post" onSubmit={handleSubmit} className="mx-auto flex max-w-xl flex-col gap-3 sm:flex-row sm:items-start">
         <textarea
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -171,7 +171,7 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
       )}
 
       {asking && (
-        <form onSubmit={(e) => { e.preventDefault(); handleDownload(asking.trackingNumber, asking.kind); }} className="glass-strong mx-auto mt-8 flex max-w-xl flex-col gap-3 rounded-2xl p-6">
+        <form method="post" onSubmit={(e) => { e.preventDefault(); handleDownload(asking.trackingNumber, asking.kind); }} className="glass-strong mx-auto mt-8 flex max-w-xl flex-col gap-3 rounded-2xl p-6">
           <label htmlFor="document-email" className="text-sm font-medium">{dict.tracking.documentEmail} <span className="text-muted">({asking.trackingNumber})</span></label>
           <input id="document-email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl border border-border bg-surface px-4 py-3 text-base text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent" />
           {asking.refused && <p role="alert" className="text-sm text-[var(--color-error)]">{dict.tracking.documentRefused}</p>}

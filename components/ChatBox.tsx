@@ -95,7 +95,7 @@ export default function ChatBox() {
       {person === "sent" && <p role="status" className="border-t border-gray-100 px-4 py-3 text-sm text-emerald-700">{t("Thank you. Our team will write to you.")}</p>}
       {person === "ask" && <button type="button" onClick={() => setPerson("form")} className="border-t border-gray-100 px-4 py-2 text-start text-sm font-semibold text-brand-navy underline">{t("Ask a person to contact me")}</button>}
       {person === "form" && (
-        <form onSubmit={askPerson} className="flex flex-col gap-2 border-t border-gray-100 p-3">
+        <form method="post" onSubmit={askPerson} className="flex flex-col gap-2 border-t border-gray-100 p-3">
           {(["name", "email", "whatsapp"] as const).map((key) => (
             <input key={key} type={key === "email" ? "email" : "text"} required={key !== "whatsapp"} aria-label={{ name: t("Your name"), email: t("Your email"), whatsapp: t("WhatsApp number (optional)") }[key]} placeholder={{ name: t("Your name"), email: t("Your email"), whatsapp: t("WhatsApp number (optional)") }[key]} value={lead[key]} onChange={(e) => setLead({ ...lead, [key]: e.target.value })} className="rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-900" />
           ))}
@@ -105,7 +105,7 @@ export default function ChatBox() {
           <button type="submit" disabled={busy} className="rounded-xl bg-accent px-3 py-2 text-sm font-semibold text-brand-navy disabled:opacity-50">{t("Send to the team")}</button>
         </form>
       )}
-      <form onSubmit={send} className="flex gap-2 border-t border-gray-100 p-3">
+      <form method="post" onSubmit={send} className="flex gap-2 border-t border-gray-100 p-3">
         <input autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={500} aria-label={t("Your question")} placeholder={t("Your question")} className="min-w-0 flex-1 rounded-xl border border-gray-200 px-3 py-2 text-base text-gray-900" />
         <button type="submit" disabled={busy} aria-label={t("Send")} className="rounded-xl bg-accent px-3 text-brand-navy disabled:opacity-50"><Send size={18} /></button>
       </form>

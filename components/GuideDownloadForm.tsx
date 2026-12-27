@@ -49,7 +49,7 @@ export default function GuideDownloadForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
+    <form method="post" onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
       <div>
         <label htmlFor="guide-download-form-1" className="mb-2 block text-sm font-medium">Email Address *</label>
         <input id="guide-download-form-1"

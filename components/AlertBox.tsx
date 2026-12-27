@@ -9,7 +9,7 @@ export default function AlertBox({ t, title, request }: { t: Dictionary["extra"]
   const [state, setState] = useState<"" | "sent" | "failed">("");
   const [isPending, startTransition] = useTransition();
   return (
-    <form
+    <form method="post"
       onSubmit={(e) => {
         e.preventDefault();
         startTransition(async () => setState((await requestAlert({ ...request, email })).ok ? "sent" : "failed"));

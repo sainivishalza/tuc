@@ -25,7 +25,7 @@ export default function ProductQuestions({ productId, questions, t }: { productI
       {state === "sent" ? <p role="status" className="mt-4 text-sm">{t.qaSent}</p> : (
         <details className="mt-4">
           <summary className="cursor-pointer text-sm font-semibold underline">{t.qaCta}</summary>
-          <form
+          <form method="post"
             className="mt-4 grid gap-3 sm:grid-cols-2"
             onSubmit={(e) => {
               e.preventDefault();

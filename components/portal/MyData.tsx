@@ -12,7 +12,7 @@ export default function MyData({ whatsapp }: { whatsapp: { on: boolean; number: 
     <section className="glass-strong mt-10 rounded-2xl p-5">
       <h2 className="font-display text-base font-semibold">Your settings and data</h2>
       {whatsapp && (
-        <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); run(() => setWhatsAppUpdates(true, number)); }}>
+        <form method="post" className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); run(() => setWhatsAppUpdates(true, number)); }}>
           <div><label htmlFor="wa-number" className="mb-1 block text-sm">WhatsApp number for shipment updates</label><input id="wa-number" type="tel" required value={number} onChange={(e) => setNumber(e.target.value)} placeholder="+44 7700 900123" className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm" /></div>
           <button type="submit" disabled={isPending} className="btn-secondary px-4 py-2.5 text-sm">{whatsapp.on ? "Change" : "Send me updates"}</button>
           {whatsapp.on && <button type="button" disabled={isPending} onClick={() => run(() => setWhatsAppUpdates(false, ""))} className="py-2.5 text-sm font-semibold underline">Stop</button>}

@@ -13,7 +13,7 @@ export default function ReviewForm({ token }: { token: string }) {
 
   if (result?.ok) return <p role="status" className="mt-6 text-sm font-semibold">{result.message}</p>;
   return (
-    <form className="mt-6 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); startTransition(async () => setResult(await submitReview(token, { quote, company, rating: Number(rating) }))); }}>
+    <form method="post" className="mt-6 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); startTransition(async () => setResult(await submitReview(token, { quote, company, rating: Number(rating) }))); }}>
       <label htmlFor="review-rating" className="text-sm font-semibold">Rating</label>
       <select id="review-rating" value={rating} onChange={(e) => setRating(e.target.value)} className={input}>
         {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} out of 5</option>)}

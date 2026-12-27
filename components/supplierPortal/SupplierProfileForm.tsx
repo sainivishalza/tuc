@@ -197,7 +197,7 @@ export default function SupplierProfileForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
+    <form method="post" ref={formRef} onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="supplier-profile-form-2" className={labelClass}>Company Name *</label>

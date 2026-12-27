@@ -14,6 +14,8 @@ export function getSupabasePublicClient() {
     );
   }
   return createClient(url, key, {
-    auth: { persistSession: false },
+    // No auto-refresh: it starts a timer that never ends, and each one kept its whole request in memory until the
+    // server ran out.
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }

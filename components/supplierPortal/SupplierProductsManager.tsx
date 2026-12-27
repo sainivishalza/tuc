@@ -181,7 +181,7 @@ function ProductForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="glass-strong card flex flex-col gap-4">
+    <form method="post" ref={formRef} onSubmit={handleSubmit} className="glass-strong card flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="supplier-products-manager-3" className={labelClass}>Product title *</label>

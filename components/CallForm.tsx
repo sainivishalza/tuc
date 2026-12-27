@@ -26,7 +26,7 @@ export default function CallForm({ t }: { t: Dictionary["extra"] }) {
         {state === "sent" ? (
           <p role="status" className="mt-6 text-sm font-semibold">{t.callSent}</p>
         ) : (
-          <form
+          <form method="post"
             className="mt-6 grid gap-4 sm:grid-cols-2"
             onSubmit={(e) => {
               e.preventDefault();

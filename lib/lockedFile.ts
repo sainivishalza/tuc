@@ -1,14 +1,17 @@
 /** A download only the password opens: a web page holding the locked file and the few lines that unlock it in the browser.
  * Nothing is sent anywhere when it is opened. */
-import { createCipheriv, pbkdf2Sync, randomBytes } from "node:crypto";
+import { createCipheriv, pbkdf2, randomBytes } from "node:crypto";
+import { promisify } from "node:util";
 
 export const MIN_PASSWORD = 10;
 const ROUNDS = 600_000;
+// In the background, so the site keeps answering while a password is stretched.
+const stretch = promisify(pbkdf2);
 
-export function lockedPage(data: Buffer, fileName: string, password: string): string {
+export async function lockedPage(data: Buffer, fileName: string, password: string): Promise<string> {
   const salt = randomBytes(16);
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", pbkdf2Sync(password, salt, ROUNDS, 32, "sha256"), iv);
+  const cipher = createCipheriv("aes-256-gcm", await stretch(password, salt, ROUNDS, 32, "sha256"), iv);
   // The browser expects the check tag at the end of the locked bytes.
   const locked = Buffer.concat([cipher.update(data), cipher.final(), cipher.getAuthTag()]);
   const safeName = fileName.replace(/[^\w.-]/g, "_");
@@ -27,8 +30,8 @@ catch{m.textContent="Wrong password, or the file is damaged.";}};
 </script></body></html>`;
 }
 
-export function lockedDownload(data: Buffer, fileName: string, password: string): Response {
-  return new Response(lockedPage(data, fileName, password), {
+export async function lockedDownload(data: Buffer, fileName: string, password: string): Promise<Response> {
+  return new Response(await lockedPage(data, fileName, password), {
     headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="${fileName}.locked.html"`, "Cache-Control": "no-store" },
   });
 }

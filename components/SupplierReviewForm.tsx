@@ -64,7 +64,7 @@ export default function SupplierReviewForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <form method="post" ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-xl border border-border p-4">
       <p className="text-sm font-semibold">{writeReviewLabel}</p>
       <div className="flex items-center gap-1" onMouseLeave={() => setHoverRating(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
