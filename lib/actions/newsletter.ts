@@ -1,7 +1,6 @@
 "use server";
 
 import { headers } from "next/headers";
-import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
@@ -45,7 +44,7 @@ export async function subscribe(
     return { success: false, error: "Verification failed — please try again." };
   }
 
-  const supabase = getSupabasePublicClient();
+  const supabase = getSupabaseAdminClient();
   const { error } = await supabase
     .from("newsletter_subscribers")
     .insert({ email, source: input.source, locale: input.locale });

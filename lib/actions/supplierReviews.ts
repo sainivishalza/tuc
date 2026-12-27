@@ -2,7 +2,6 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
@@ -51,7 +50,7 @@ export async function submitSupplierReview(
     return { success: false, error: "Verification failed — please try again." };
   }
 
-  const supabase = getSupabasePublicClient();
+  const supabase = getSupabaseAdminClient();
   const { data: supplier } = await supabase
     .from("suppliers")
     .select("id")

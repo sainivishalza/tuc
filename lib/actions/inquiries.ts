@@ -1,5 +1,6 @@
 "use server";
 
+import { requireSupplierEmailAction } from "@/lib/supplierAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
 import type { Inquiry } from "@/lib/supabase/types";
@@ -99,7 +100,10 @@ export interface SupplierInquiriesSummary {
  * gives a supplier a reason to keep their listings fresh: seeing real
  * interest, not just posting into a void. */
 export async function getSupplierInquiriesSummary(supplierId: string): Promise<SupplierInquiriesSummary> {
+  const email = await requireSupplierEmailAction();
   const supabase = getSupabaseAdminClient();
+  const { data: own } = await supabase.from("suppliers").select("id").eq("id", supplierId).ilike("email", email).maybeSingle();
+  if (!own) throw new Error("Not authenticated");
   const { data, error } = await supabase
     .from("inquiries")
     .select("*")

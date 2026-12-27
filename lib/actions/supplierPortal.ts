@@ -5,9 +5,9 @@ import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { sendEmail } from "@/lib/email";
 import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
-import { createLoginLinkToken, requireSupplierEmailAction } from "@/lib/supplierAuth";
+import { createLoginLinkToken, getSupplierEmailIfValid, requireSupplierEmailAction } from "@/lib/supplierAuth";
 import { validateAndUploadFile, processGalleryUpload, IMAGE_TYPES, LICENSE_TYPES } from "@/lib/supplierFileUpload";
-import { syncSupplierCategories } from "@/lib/actions/suppliers";
+import { syncSupplierCategories } from "@/lib/supplierCategories";
 import type { Supplier } from "@/lib/supabase/types";
 
 const SITE_URL = "https://theuniquechoice.com";
@@ -105,6 +105,7 @@ export async function requestSupplierLoginLink(
 }
 
 export async function getSupplierBySelf(email: string): Promise<Supplier | null> {
+  if ((await getSupplierEmailIfValid()) !== email) return null;
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase.from("suppliers").select("*").ilike("email", email).maybeSingle();
   if (error) return null;
@@ -154,10 +155,11 @@ export interface SupplierProfileInput {
  * itself is scoped, so letting it change here would be an account-identity
  * change dressed up as a profile edit. */
 export async function updateOwnSupplierProfile(
-  email: string,
   input: SupplierProfileInput,
   formData?: FormData
 ): Promise<UpdateProfileState> {
+  // Whose profile this is comes from the signed session, never from the browser.
+  const email = await requireSupplierEmailAction();
   if (!input.company_name.trim() || !input.contact_name.trim()) {
     return { error: "Company name and contact name are required." };
   }

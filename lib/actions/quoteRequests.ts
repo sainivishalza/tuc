@@ -3,7 +3,6 @@
 import { noteReferral } from "@/lib/referrals";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { notifyNewQuoteRequest, notifyNewBulkQuoteRequest } from "@/lib/notify";
@@ -55,7 +54,7 @@ export async function submitQuoteRequest(
     return { success: false, error: "Verification failed — please try again." };
   }
 
-  const supabase = getSupabasePublicClient();
+  const supabase = getSupabaseAdminClient();
   const { error } = await supabase.from("quote_requests").insert({
     name: input.name.trim(),
     email: input.email.trim(),
@@ -140,7 +139,7 @@ export async function submitBulkQuoteRequest(
     return { success: false, error: "Verification failed — please try again." };
   }
 
-  const supabase = getSupabasePublicClient();
+  const supabase = getSupabaseAdminClient();
   const { error } = await supabase.from("quote_requests").insert({
     name: input.name.trim(),
     email: input.email.trim(),

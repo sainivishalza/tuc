@@ -173,7 +173,6 @@ export default function SupplierProfileForm({
     setSubmitting(true);
     const formData = formRef.current ? new FormData(formRef.current) : undefined;
     const result = await updateOwnSupplierProfile(
-      supplier.email,
       {
         company_name: companyName,
         contact_name: contactName,

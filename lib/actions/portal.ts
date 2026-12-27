@@ -5,7 +5,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { sendEmail } from "@/lib/email";
 import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
-import { createLoginLinkToken } from "@/lib/portalAuth";
+import { createLoginLinkToken, requirePortalEmail } from "@/lib/portalAuth";
 import type { Shipment, QuoteRequest, Client } from "@/lib/supabase/types";
 
 const SITE_URL = "https://theuniquechoice.com";
@@ -181,6 +181,7 @@ export async function registerClient(
 }
 
 export async function getPortalClient(email: string): Promise<Client | null> {
+  if ((await requirePortalEmail()) !== email) return null;
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase.from("clients").select("*").ilike("email", email).maybeSingle();
   if (error) return null;
@@ -188,6 +189,7 @@ export async function getPortalClient(email: string): Promise<Client | null> {
 }
 
 export async function getPortalShipments(email: string): Promise<Shipment[]> {
+  if ((await requirePortalEmail()) !== email) return [];
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase
     .from("shipments")
@@ -200,6 +202,7 @@ export async function getPortalShipments(email: string): Promise<Shipment[]> {
 }
 
 export async function getPortalQuoteRequests(email: string): Promise<QuoteRequest[]> {
+  if ((await requirePortalEmail()) !== email) return [];
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase
     .from("quote_requests")
