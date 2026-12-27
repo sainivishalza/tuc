@@ -335,7 +335,7 @@ export default function ProductsCatalogBoard({
       {alertsOn && (search.trim() || categoryFilter || priceMax) && <AlertBox t={dict.extra} title={dict.extra.alertSearch} request={{ locale, query: search, categoryId: categoryFilter, maxPrice: priceMax }} />}
 
       {compareIds.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur sm:px-6">
+        <div className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-2xl rounded-2xl border border-border bg-surface/95 px-4 py-3 shadow-lg backdrop-blur">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
             <span className="flex items-center gap-2 text-sm font-medium text-foreground">
               <Scale size={15} />

@@ -96,7 +96,7 @@ export default function ProductsTable({ products, initialSearch = "" }: { produc
                       </td>
                       <td className="px-3 py-3 text-gray-600">{p.supplier_company_name}</td>
                       <td className="px-3 py-3 text-gray-500">{p.category_name ?? "—"}</td>
-                      <td className="px-3 py-3 font-medium text-gray-900">{low !== null ? `$${low}${p.price_unit ? ` / ${p.price_unit}` : ""}` : "—"}</td>
+                      <td className="px-3 py-3 font-medium text-gray-900">{low !== null ? `$${+low.toFixed(2)}${p.price_unit ? ` / ${p.price_unit}` : ""}` : "—"}</td>
                       <td className="px-3 py-3">
                         <span className="flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
                           <Badge tone={p.status === "active" ? "success" : "neutral"}>{p.status}</Badge>
