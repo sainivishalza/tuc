@@ -20,6 +20,7 @@ import {
   Package,
   MessageCircle,
   Sparkles,
+  Bot,
   Search,
 } from "lucide-react";
 
@@ -37,6 +38,13 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "AI agent",
+    description: "Drafts replies to new requests and finds companies on its own, then waits for your approval.",
+    href: "/admin/agent",
+    status: "live",
+    icon: Bot,
+  },
   {
     title: "Company finder",
     description: "Find suppliers and possible clients on the web and add the ones you choose to the email prospects.",
