@@ -1,5 +1,6 @@
 "use server";
 
+import { noteReferral } from "@/lib/referrals";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
@@ -68,6 +69,8 @@ export async function submitQuoteRequest(
   if (error) {
     return { success: false, error: "Something went wrong. Please try again." };
   }
+
+  await noteReferral(input.email);
 
   await notifyNewQuoteRequest({
     name: input.name.trim(),
@@ -152,6 +155,8 @@ export async function submitBulkQuoteRequest(
   if (error) {
     return { success: false, error: "Something went wrong. Please try again." };
   }
+
+  await noteReferral(input.email);
 
   await notifyNewBulkQuoteRequest({
     name: input.name.trim(),

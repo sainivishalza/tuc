@@ -1,5 +1,5 @@
 import { requireStaffPage } from "@/lib/staff";
-import { getDeals } from "@/lib/actions/deals";
+import { getDealExtras, getDeals } from "@/lib/actions/deals";
 import AdminShell from "@/components/admin/AdminShell";
 import StaffShell from "@/components/admin/StaffShell";
 import DealsBoard from "@/components/admin/DealsBoard";
@@ -11,11 +11,11 @@ export const metadata = {
 
 export default async function DealsPage() {
   const viewer = await requireStaffPage();
-  const deals = await getDeals();
+  const [deals, extras] = await Promise.all([getDeals(), getDealExtras()]);
   const content = (
     <>
       <PageHeader title="Deals" subtitle="Quote requests by stage, the most ready buyers first. Open a card to reply." />
-      <DealsBoard deals={deals} owner={viewer.role === "owner"} />
+      <DealsBoard deals={deals} owner={viewer.role === "owner"} extras={extras} />
     </>
   );
 

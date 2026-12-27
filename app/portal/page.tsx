@@ -17,6 +17,8 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { requirePortalEmail } from "@/lib/portalAuth";
+import { createClientToken } from "@/lib/clientLinks";
+import { referralCodeFor } from "@/lib/referrals";
 import { getPortalClient, getPortalShipments, getPortalQuoteRequests } from "@/lib/actions/portal";
 import { logout } from "@/app/portal/logout/actions";
 import { STATUS_LABELS, STATUS_COLORS } from "@/lib/shipmentStatus";
@@ -101,6 +103,8 @@ export default async function PortalPage() {
     getPortalShipments(email),
     getPortalQuoteRequests(email),
   ]);
+
+  const referralCode = await referralCodeFor(email);
 
   const inTransitCount = shipments.filter((s) => s.status === "in_transit").length;
   const openQuoteCount = quoteRequests.filter((q) => q.status === "new" || q.status === "contacted").length;
@@ -209,6 +213,9 @@ export default async function PortalPage() {
                     <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-foreground">
                       {QUOTE_STATUS_LABELS[q.status] ?? q.status}
                     </span>
+                    {q.quoted_value !== null && createClientToken("quote", q.id) && (
+                      <a href={`/quote/${createClientToken("quote", q.id)}`} className="text-xs font-semibold underline">View quote</a>
+                    )}
                   </div>
 
                   {q.items && q.items.length > 0 && (
@@ -238,6 +245,14 @@ export default async function PortalPage() {
             </div>
           )}
         </section>
+
+        {referralCode && (
+          <section className="glass-strong mt-14 rounded-2xl p-5">
+            <h2 className="font-display text-base font-semibold">Know someone who sources from China?</h2>
+            <p className="mt-1 text-sm text-muted">Send them your link:</p>
+            <p className="mt-2 break-all text-sm font-semibold">{`https://theuniquechoice.com/en?ref=${referralCode}`}</p>
+          </section>
+        )}
 
         <section className="mt-14">
           <p className="eyebrow eyebrow-ruled accent-text text-sm">More From The Unique Choice</p>

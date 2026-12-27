@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { moveDeal } from "@/lib/actions/deals";
+import { moveDeal, type DealExtra } from "@/lib/actions/deals";
+import ClientLink from "@/components/admin/ClientLink";
 import { leadScore } from "@/lib/leadScore";
 import type { QuoteRequest } from "@/lib/supabase/types";
 import ReplyDraft from "@/components/admin/ReplyDraft";
@@ -17,7 +18,7 @@ const COLUMNS: { status: QuoteRequest["status"]; label: string }[] = [
 ];
 const TONE = { Hot: "danger", Warm: "warning", Cold: "neutral" } as const;
 
-export default function DealsBoard({ deals, owner }: { deals: QuoteRequest[]; owner: boolean }) {
+export default function DealsBoard({ deals, owner, extras }: { deals: QuoteRequest[]; owner: boolean; extras: Record<string, DealExtra> }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -32,16 +33,22 @@ export default function DealsBoard({ deals, owner }: { deals: QuoteRequest[]; ow
             <h2 className="text-sm font-semibold text-gray-900">{column.label} <span className="font-normal text-gray-500">{rows.length}{value > 0 ? ` · $${value.toLocaleString("en-US")}` : ""}</span></h2>
             {rows.map((deal) => {
               const lead = leadScore(deal);
+              const extra = extras[deal.id] ?? {};
               return (
                 <Card key={deal.id} className="flex flex-col gap-2 p-3">
                   <button type="button" aria-expanded={open === deal.id} onClick={() => setOpen(open === deal.id ? null : deal.id)} className="text-left">
                     <span className="flex items-center justify-between gap-2"><span className="truncate text-sm font-semibold text-gray-900">{deal.name}</span><Badge tone={TONE[lead.label]}>{lead.label}</Badge></span>
                     <span className="block truncate text-xs text-gray-500">{[deal.product, deal.quantity].filter(Boolean).join(" · ") || deal.email}</span>
                   </button>
+                  {extra.answer && <span><Badge tone={extra.answer === "accepted" ? "success" : "warning"}>{extra.answer === "accepted" ? "Quote accepted" : "Wants a change"}</Badge></span>}
                   {open === deal.id && (
                     <div className="flex flex-col gap-2 border-t border-gray-100 pt-2 text-xs text-gray-700">
                       <p className="break-all">{deal.email}{deal.whatsapp ? ` · ${deal.whatsapp}` : ""}</p>
                       {deal.message && <p className="whitespace-pre-wrap">{deal.message}</p>}
+                      {extra.note && <p className="whitespace-pre-wrap">Their answer: {extra.note}</p>}
+                      {extra.referredBy && <p className="break-all">Referred by {extra.referredBy}</p>}
+                      {extra.quoteLink && <ClientLink label="Quote link" url={extra.quoteLink} phone={deal.whatsapp} message={`Hello ${deal.name}, here is your quote from The Unique Choice:`} />}
+                      {extra.reviewLink && <ClientLink label="Review link" url={extra.reviewLink} phone={deal.whatsapp} message={`Hello ${deal.name}, thank you for working with us. Would you leave a short review?`} />}
                       {owner && <Link href={`/admin/deals/${deal.id}`} className="font-semibold underline">Compare supplier prices</Link>}
                       <ReplyDraft kind="quote" id={deal.id} />
                     </div>
