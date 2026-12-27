@@ -8,11 +8,13 @@ import { checkOlderPhotos } from "@/lib/photoCheck";
 import { runSocialPosts } from "@/lib/social";
 import { checkBackup, checkLinks } from "@/lib/siteChecks";
 import { sendFormReminders } from "@/lib/crm/reminders";
+import { syncDdu56 } from "@/lib/ddu56/sync";
 
 const HOURS = 3_600_000;
 const JOBS: { name: string; everyHours: number; run: () => Promise<unknown> }[] = [
   { name: "alerts", everyHours: 23, run: runAlerts },
   { name: "form-reminders", everyHours: 6, run: sendFormReminders },
+  { name: "ddu56-tracking", everyHours: 3, run: syncDdu56 },
   { name: "ending-checks", everyHours: 23, run: noteEndingChecks },
   { name: "photo-check", everyHours: 6, run: checkOlderPhotos },
   { name: "social-posts", everyHours: 0.1, run: runSocialPosts },

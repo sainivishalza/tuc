@@ -4,6 +4,8 @@ import { getAllShipments } from "@/lib/actions/shipments";
 import { getAllCarriers } from "@/lib/actions/carriers";
 import AdminShell from "@/components/admin/AdminShell";
 import { PageHeader, LinkButton } from "@/components/admin/ui";
+import TrackingReviewPanel from "@/components/admin/TrackingReviewPanel";
+import { getTrackingReviews } from "@/lib/actions/trackingReviews";
 import ShipmentKanban from "@/components/admin/ShipmentKanban";
 import ShipmentsListView from "@/components/admin/ShipmentsListView";
 import ShipmentsViewSwitcher from "@/components/admin/ShipmentsViewSwitcher";
@@ -15,7 +17,7 @@ export const metadata = {
 
 export default async function ShipmentsAdminPage() {
   await requireAdminPage();
-  const [shipments, carriers] = await Promise.all([getAllShipments(), getAllCarriers()]);
+  const [shipments, carriers, reviews] = await Promise.all([getAllShipments(), getAllCarriers(), getTrackingReviews()]);
   const carrierById = new Map(carriers.map((c) => [c.id, c.name]));
 
   return (
@@ -40,6 +42,7 @@ export default async function ShipmentsAdminPage() {
         }
       />
 
+      <TrackingReviewPanel reviews={reviews} />
       <ShipmentsViewSwitcher
         board={<ShipmentKanban shipments={shipments} />}
         list={<ShipmentsListView shipments={shipments} carrierById={carrierById} />}

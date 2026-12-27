@@ -5,6 +5,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { fetchDhlTracking } from "@/lib/dhl";
 import { notifySyncUpdates } from "@/lib/notify";
+import { syncOneDdu56 } from "@/lib/ddu56/sync";
 
 const STALE_AFTER_MS = 30 * 60 * 1000; // 30 minutes
 
@@ -137,6 +138,12 @@ export async function refreshShipmentFromApi(shipmentId: string): Promise<SyncRe
   if (error || !shipment) return { ok: false, message: "Shipment not found." };
 
   const apiProvider = (shipment.carriers as unknown as { api_provider: string | null } | null)?.api_provider;
+  if (apiProvider === "ddu56") {
+    const result = await syncOneDdu56(shipmentId);
+    revalidatePath("/admin/shipments");
+    revalidatePath(`/admin/shipments/${shipmentId}`);
+    return result;
+  }
   if (apiProvider !== "dhl") {
     return { ok: false, message: "This shipment's carrier isn't linked to a tracking API." };
   }

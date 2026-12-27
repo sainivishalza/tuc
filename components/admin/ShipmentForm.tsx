@@ -162,7 +162,8 @@ export default function ShipmentForm({
   const [syncMessage, setSyncMessage] = useState("");
 
   const selectedCarrier = carriers.find((c) => c.id === carrierId);
-  const isApiLinked = selectedCarrier?.api_provider === "dhl";
+  const isApiLinked = !!selectedCarrier?.api_provider;
+  const source = selectedCarrier?.api_provider === "ddu56" ? "DDU56" : "DHL";
 
   async function handleRefreshFromApi() {
     if (!shipmentId) return;
@@ -179,7 +180,7 @@ export default function ShipmentForm({
       }
       setSyncMessage(result.message);
     } catch (err) {
-      setSyncMessage(err instanceof Error ? err.message : "Failed to sync from DHL.");
+      setSyncMessage(err instanceof Error ? err.message : `Failed to sync from ${source}.`);
     } finally {
       setSyncing(false);
     }
@@ -414,11 +415,11 @@ export default function ShipmentForm({
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-emerald-900">Live tracking via DHL</p>
+              <p className="text-xs font-semibold text-emerald-900">Live tracking via {source}</p>
               <p className="mt-0.5 text-[11px] text-emerald-800">
                 {lastApiSyncAt
-                  ? `Last synced ${formatEventAt(lastApiSyncAt)}. Status, location, milestones, and updates below are pulled from DHL automatically.`
-                  : "Not synced yet. Save the shipment first, then refresh to pull live status from DHL."}
+                  ? `Last synced ${formatEventAt(lastApiSyncAt)}. Status, location, milestones, and updates below are pulled from ${source} automatically.`
+                  : `Not synced yet. Save the shipment first, then refresh to pull live status from ${source}.`}
               </p>
             </div>
             {shipmentId && (
@@ -428,7 +429,7 @@ export default function ShipmentForm({
                 disabled={syncing}
                 className="shrink-0 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
               >
-                {syncing ? "Syncing..." : "Refresh from DHL"}
+                {syncing ? "Syncing..." : `Refresh from ${source}`}
               </button>
             )}
           </div>

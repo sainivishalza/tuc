@@ -46,6 +46,7 @@ export default async function CarriersAdminPage() {
               <select name="api_provider" defaultValue="" className={inputClass}>
                 <option value="">Manual (you enter updates yourself)</option>
                 <option value="dhl">DHL API (live tracking pulled automatically)</option>
+                <option value="ddu56">DDU56 tracking page (checked every 3 hours)</option>
               </select>
             </div>
           </div>
@@ -65,8 +66,8 @@ export default async function CarriersAdminPage() {
                 <p className="truncate font-admin-display text-sm font-semibold text-gray-900">
                   {carrier.name}
                 </p>
-                <Badge tone={carrier.api_provider === "dhl" ? "success" : "neutral"}>
-                  {carrier.api_provider === "dhl" ? "DHL API" : "Manual"}
+                <Badge tone={carrier.api_provider ? "success" : "neutral"}>
+                  {carrier.api_provider === "dhl" ? "DHL API" : carrier.api_provider === "ddu56" ? "DDU56 page" : "Manual"}
                 </Badge>
               </div>
               {carrier.website_url && (
@@ -102,6 +103,7 @@ export default async function CarriersAdminPage() {
               >
                 <option value="">Manual</option>
                 <option value="dhl">DHL API</option>
+                <option value="ddu56">DDU56 page</option>
               </select>
               <Button type="submit" variant="secondary" size="sm">
                 Save

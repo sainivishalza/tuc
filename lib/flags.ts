@@ -4,6 +4,7 @@ export const FLAGS = {
   hotBuyers: { title: "Hot buyer emails to you", text: "An email to your own lead address when a ready buyer writes or opens their quote. A task is made in any case." },
   formReminder: { title: "Quote form reminder", text: "Visitors who start the quote form can tick a box to get one reminder if they do not finish it." },
   whatsappUpdates: { title: "WhatsApp shipment updates", text: "Clients who ask for it in their portal also get status changes on WhatsApp. Needs the WhatsApp token and an approved template in Inbox settings." },
+  trackingEmails: { title: "Emails about automatic tracking", text: "Clients get one email when new updates come in from DDU56 by themselves. Updates you type yourself always send their email, as before." },
   socialPosts: { title: "Planned social posts", text: "Posts you approved in Social posts go out on your Facebook Page and Instagram at their time." },
   watermark: { title: "Mark on product photos", text: "New product photos get a small theuniquechoice.com in the corner. Photos already uploaded stay as they are." },
 } as const;
