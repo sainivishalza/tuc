@@ -2,9 +2,15 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { ADMIN_COOKIE_NAME, verifySessionToken, verifyStaffToken } from "@/lib/adminAuth";
 import { staffMayOpen } from "@/lib/staffAccess";
+import { findRedirect } from "@/lib/redirects";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (!pathname.startsWith("/admin")) {
+    const target = await findRedirect(pathname);
+    return target ? NextResponse.redirect(new URL(target, request.url), 308) : NextResponse.next();
+  }
 
   if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
     const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
@@ -18,5 +24,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // Admin for sign-in; other pages for redirects. Files, the API and Next's own assets are left alone.
+  matcher: ["/admin/:path*", "/((?!api|_next|.*\\..*).*)"],
 };

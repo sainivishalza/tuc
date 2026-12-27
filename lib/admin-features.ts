@@ -20,6 +20,7 @@ import {
   Package,
   MessageCircle,
   Sparkles,
+  Signpost,
   Activity,
   Kanban,
   UserCog,
@@ -42,6 +43,13 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "Redirects",
+    description: "Send old or broken addresses to pages that exist.",
+    href: "/admin/redirects",
+    status: "live",
+    icon: Signpost,
+  },
   {
     title: "System",
     description: "Backup download, scheduled jobs, connections and recent errors.",
