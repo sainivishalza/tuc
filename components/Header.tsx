@@ -45,7 +45,7 @@ export default async function Header({
   // different kind of action than a page link, so it sits beside the
   // language switcher instead of competing for room in an already-long
   // nav list. Still included in the mobile menu's full link list.
-  const accountLink = { href: "/portal/login", label: "Client Login" };
+  const accountLink = { href: "/portal/login", label: dict.extra.clientLogin };
   const links = [...pageLinks, ...moreLinks, accountLink];
 
   // Real figures already quoted in the hero stat panel — reused here as a
@@ -64,7 +64,7 @@ export default async function Header({
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-1.5 text-[11px] font-medium text-white/60 sm:px-6">
           {ticker.map((t, i) => (
             <span key={t.label} className={`flex items-center gap-1.5 ${i > 0 ? "border-s border-white/15 ps-6" : ""}`}>
-              <span className="font-display text-xs font-semibold text-accent">{t.value}</span>
+              <span dir="ltr" className="font-display text-xs font-semibold text-accent">{t.value}</span>
               {t.label}
             </span>
           ))}

@@ -86,7 +86,7 @@ export function AnimatedNumber({
 
   return (
     <span ref={ref} className={className}>
-      {displayCount.toLocaleString()}{suffix}
+      <span dir="ltr">{displayCount.toLocaleString()}{suffix}</span>
     </span>
   );
 }

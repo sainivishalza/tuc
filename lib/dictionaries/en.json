@@ -1296,6 +1296,9 @@
     "shareCompare": "Share this comparison",
     "linkCopied": "Link copied",
     "hsLink": "HS code finder",
-    "scamLink": "Scam alerts"
+    "scamLink": "Scam alerts",
+    "clientLogin": "Client login",
+    "atAGlance": "At a glance",
+    "menu": "Menu"
   }
 }

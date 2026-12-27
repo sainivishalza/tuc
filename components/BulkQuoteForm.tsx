@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { formText } from "@/lib/formText";
 import { CheckCircle, MessageCircle, Send, Trash2, Upload } from "lucide-react";
 import { parseCsv } from "@/lib/csv";
 import { submitBulkQuoteRequest } from "@/lib/actions/quoteRequests";
@@ -41,6 +42,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
   const [fileName, setFileName] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname() ?? "/";
+  const t = formText(pathname.split("/")[1]);
   const captchaConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
   function handleFile(file: File) {
@@ -82,12 +84,12 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
   async function handleSubmit() {
     setError("");
     if (!name.trim() || !email.trim()) {
-      setError("Please enter your name and email.");
+      setError(t("Please enter your name and email."));
       return;
     }
     const validItems = items.filter((item) => item.product.trim() !== "");
     if (validItems.length === 0) {
-      setError("Add at least one line item with a product.");
+      setError(t("Add at least one line item with a product."));
       return;
     }
 
@@ -103,7 +105,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
     });
     setSubmitting(false);
     if (!result.success) {
-      setError(result.error ?? "Something went wrong. Please try again.");
+      setError(result.error ? t(result.error) : t("Something went wrong. Please try again."));
       return;
     }
     trackCtaClick("Bulk Quote Submit", pathname);
@@ -136,9 +138,9 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
     <div className="glass-strong rounded-2xl p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-semibold">Line items</h3>
+          <h3 className="font-display text-lg font-semibold">{t("Line items")}</h3>
           <p className="text-sm text-muted">
-            Upload a CSV, or add rows manually below.
+            {t("Upload a CSV, or add rows manually below.")}
           </p>
         </div>
         <a
@@ -146,7 +148,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           download="bulk-quote-template.csv"
           className="text-sm font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:opacity-80"
         >
-          Download CSV template
+          {t("Download CSV template")}
         </a>
       </div>
 
@@ -157,11 +159,11 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-4 text-sm font-medium text-muted transition hover:border-accent/50 hover:text-foreground"
         >
           <Upload size={16} />
-          {fileName || "Upload a CSV file"}
+          {fileName || t("Upload a CSV file")}
         </button>
         <input
           ref={fileInputRef}
-          aria-label="CSV file"
+          aria-label={t("CSV file")}
           type="file"
           accept=".csv,text/csv"
           className="hidden"
@@ -178,22 +180,22 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
             <input
               value={item.product}
               onChange={(e) => updateItem(i, "product", e.target.value)}
-              aria-label="Product"
-              placeholder="Product"
+              aria-label={t("Product")}
+              placeholder={t("Product")}
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <input
               value={item.quantity}
               onChange={(e) => updateItem(i, "quantity", e.target.value)}
-              aria-label="Quantity"
-              placeholder="Quantity"
+              aria-label={t("Quantity")}
+              placeholder={t("Quantity")}
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <input
               value={item.notes}
               onChange={(e) => updateItem(i, "notes", e.target.value)}
-              aria-label="Notes (certifications, spec, etc.)"
-              placeholder="Notes (certifications, spec, etc.)"
+              aria-label={t("Notes (certifications, spec, etc.)")}
+              placeholder={t("Notes (certifications, spec, etc.)")}
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <button
@@ -201,7 +203,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
               onClick={() => removeItem(i)}
               disabled={items.length === 1}
               className="flex items-center justify-center rounded-lg border border-border px-3 py-2 text-muted transition hover:border-red-300 hover:text-red-500 disabled:opacity-30"
-              aria-label="Remove row"
+              aria-label={t("Remove row")}
             >
               <Trash2 size={14} />
             </button>
@@ -218,7 +220,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="bulk-quote-form-1" className="mb-2 block text-sm font-medium">Your Name *</label>
+          <label htmlFor="bulk-quote-form-1" className="mb-2 block text-sm font-medium">{t("Your Name *")}</label>
           <input id="bulk-quote-form-1"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -228,7 +230,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           />
         </div>
         <div>
-          <label htmlFor="bulk-quote-form-2" className="mb-2 block text-sm font-medium">Email Address *</label>
+          <label htmlFor="bulk-quote-form-2" className="mb-2 block text-sm font-medium">{t("Email Address *")}</label>
           <input id="bulk-quote-form-2"
             type="email"
             value={email}
@@ -239,7 +241,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           />
         </div>
         <div>
-          <label htmlFor="bulk-quote-form-3" className="mb-2 block text-sm font-medium">WhatsApp Number</label>
+          <label htmlFor="bulk-quote-form-3" className="mb-2 block text-sm font-medium">{t("WhatsApp Number")}</label>
           <input id="bulk-quote-form-3"
             type="tel"
             value={whatsapp}
@@ -249,24 +251,24 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           />
         </div>
         <div>
-          <label htmlFor="bulk-quote-form-4" className="mb-2 block text-sm font-medium">Timeline</label>
+          <label htmlFor="bulk-quote-form-4" className="mb-2 block text-sm font-medium">{t("Timeline")}</label>
           <select id="bulk-quote-form-4"
             value={timeline}
             onChange={(e) => setTimeline(e.target.value)}
             className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
           >
-            <option value="">Select a timeline</option>
-            {timelines.map((t) => (
-              <option key={t.id} value={t.id}>{t.label}</option>
+            <option value="">{t("Select a timeline")}</option>
+            {timelines.map((time) => (
+              <option key={time.id} value={time.id}>{t(time.label)}</option>
             ))}
           </select>
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="bulk-quote-form-5" className="mb-2 block text-sm font-medium">Additional Details</label>
+          <label htmlFor="bulk-quote-form-5" className="mb-2 block text-sm font-medium">{t("Additional Details")}</label>
           <textarea id="bulk-quote-form-5"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Any shared requirements across these products..."
+            placeholder={t("Any shared requirements across these products...")}
             rows={3}
             className="w-full resize-none rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
           />
@@ -284,7 +286,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           className="btn-primary"
         >
           <Send size={16} />
-          {submitting ? "Sending..." : "Submit Bulk Request"}
+          {submitting ? t("Sending...") : t("Submit Bulk Request")}
         </button>
       </div>
 

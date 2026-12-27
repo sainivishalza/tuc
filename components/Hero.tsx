@@ -75,7 +75,7 @@ export default function Hero({ dict, locale }: { dict: Dictionary; locale: Local
           </svg>
 
           <div className="relative border border-white/10 bg-brand-blue/60 p-6 sm:p-7">
-            <p className="eyebrow text-xs text-white/50">At a glance</p>
+            <p className="eyebrow text-xs text-white/50">{dict.extra.atAGlance}</p>
             <dl className="mt-4 flex flex-col divide-y divide-white/10">
               <Stat icon={<PackageCheck size={18} />} label={dict.hero.stat1Label}>
                 <AnimatedNumber target={10} className="kpi-value text-white" />
@@ -84,7 +84,7 @@ export default function Hero({ dict, locale }: { dict: Dictionary; locale: Local
                 <AnimatedNumber target={3} className="kpi-value text-white" />
               </Stat>
               <Stat icon={<ShieldCheck size={18} />} label={dict.hero.stat3Label}>
-                <span className="kpi-value text-white">&lt; 24h</span>
+                <span dir="ltr" className="kpi-value text-white">&lt; 24h</span>
               </Stat>
             </dl>
           </div>

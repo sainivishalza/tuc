@@ -779,7 +779,7 @@ body {
 }
 
 /* Arabic: letters join, so no spacing between them; arrows point the other way. */
-[lang="ar"], [lang="ar"] * { letter-spacing: 0 !important; }
+[lang="ar"], [lang="ar"] * { letter-spacing: 0 !important; font-style: normal !important; }
 [lang="ar"] .font-display { font-family: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif; }
 [lang="hi"] .font-display { font-family: var(--font-fraunces), "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", sans-serif; line-height: 1.3; }
 [dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-up-right) { transform: scaleX(-1); }

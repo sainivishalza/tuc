@@ -34,7 +34,7 @@ export default function HeaderMobileMenu({
       <button
         className="flex items-center justify-center rounded p-2 text-foreground transition-colors hover:bg-surface-2 active:bg-border xl:hidden"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Toggle menu"
+        aria-label={dict.extra.menu}
         aria-expanded={open}
       >
         {open ? <X size={22} /> : <Menu size={22} />}

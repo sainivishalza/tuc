@@ -5,6 +5,8 @@ import { CheckCircle, MessageCircle, Send, Upload } from "lucide-react";
 import { submitSupplierRegistration } from "@/lib/actions/suppliers";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { Dictionary } from "@/lib/i18n";
+import { usePathname } from "next/navigation";
+import { formText } from "@/lib/formText";
 import TurnstileWidget from "./TurnstileWidget";
 
 const inputClass =
@@ -21,6 +23,7 @@ function FileField({
   hint: string;
   accept: string;
 }) {
+  const t = formText((usePathname() ?? "/").split("/")[1]);
   const [fileName, setFileName] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -34,7 +37,7 @@ function FileField({
         className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-4 text-sm font-medium text-muted transition hover:border-accent/50 hover:text-foreground"
       >
         <Upload size={16} />
-        {fileName || "Upload a file"}
+        {fileName || t("Upload a file")}
       </button>
       <input
         ref={inputRef}
@@ -50,6 +53,7 @@ function FileField({
 }
 
 export default function SupplierRegistrationForm({ dict }: { dict: Dictionary }) {
+  const t = formText((usePathname() ?? "/").split("/")[1]);
   const formRef = useRef<HTMLFormElement>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -74,7 +78,7 @@ export default function SupplierRegistrationForm({ dict }: { dict: Dictionary })
     const result = await submitSupplierRegistration(formData);
     setSubmitting(false);
     if (!result.success) {
-      setError(result.error ?? "Something went wrong.");
+      setError(result.error ? t(result.error) : t("Something went wrong."));
       return;
     }
     setSubmitted(true);
@@ -86,9 +90,9 @@ export default function SupplierRegistrationForm({ dict }: { dict: Dictionary })
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-500/15 text-green-500">
           <CheckCircle size={28} />
         </div>
-        <h3 className="font-display text-xl font-semibold">Submitted for review</h3>
+        <h3 className="font-display text-xl font-semibold">{t("Submitted for review")}</h3>
         <p className="max-w-sm text-sm text-muted">
-          We&apos;ll review your details and documents, and reach out once your listing is approved.
+          {t("We'll review your details and documents, and reach out once your listing is approved.")}
         </p>
         <a
           href={whatsappLink(dict.contact.whatsappMessage)}
@@ -107,74 +111,74 @@ export default function SupplierRegistrationForm({ dict }: { dict: Dictionary })
     <form ref={formRef} onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="supplier-registration-form-1" className="mb-2 block text-sm font-medium">Company Name *</label>
+          <label htmlFor="supplier-registration-form-1" className="mb-2 block text-sm font-medium">{t("Company Name *")}</label>
           <input id="supplier-registration-form-1" name="company_name" required placeholder="Shenzhen Example Co., Ltd." className={inputClass} />
         </div>
         <div>
-          <label htmlFor="supplier-registration-form-2" className="mb-2 block text-sm font-medium">Contact Name *</label>
+          <label htmlFor="supplier-registration-form-2" className="mb-2 block text-sm font-medium">{t("Contact Name *")}</label>
           <input id="supplier-registration-form-2" name="contact_name" required placeholder="Wei Zhang" className={inputClass} />
         </div>
         <div>
-          <label htmlFor="supplier-registration-form-3" className="mb-2 block text-sm font-medium">Email *</label>
+          <label htmlFor="supplier-registration-form-3" className="mb-2 block text-sm font-medium">{t("Email *")}</label>
           <input id="supplier-registration-form-3" type="email" name="email" required placeholder="sales@example.com" className={inputClass} />
         </div>
         <div>
-          <label htmlFor="supplier-registration-form-4" className="mb-2 block text-sm font-medium">Phone / WhatsApp</label>
+          <label htmlFor="supplier-registration-form-4" className="mb-2 block text-sm font-medium">{t("Phone / WhatsApp")}</label>
           <input id="supplier-registration-form-4" name="phone" placeholder="+86 123 4567 8900" className={inputClass} />
         </div>
         <div>
-          <label htmlFor="supplier-registration-form-5" className="mb-2 block text-sm font-medium">Product Categories</label>
-          <input id="supplier-registration-form-5" name="product_categories" placeholder="Electronics, Home & Kitchen" className={inputClass} />
+          <label htmlFor="supplier-registration-form-5" className="mb-2 block text-sm font-medium">{t("Product Categories")}</label>
+          <input id="supplier-registration-form-5" name="product_categories" placeholder={t("Electronics, Home & Kitchen")} className={inputClass} />
         </div>
         <div>
-          <label htmlFor="supplier-registration-form-6" className="mb-2 block text-sm font-medium">Business Address</label>
-          <input id="supplier-registration-form-6" name="business_address" placeholder="City, Province" className={inputClass} />
+          <label htmlFor="supplier-registration-form-6" className="mb-2 block text-sm font-medium">{t("Business Address")}</label>
+          <input id="supplier-registration-form-6" name="business_address" placeholder={t("City, Province")} className={inputClass} />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="supplier-registration-form-7" className="mb-2 block text-sm font-medium">Company Bio</label>
+          <label htmlFor="supplier-registration-form-7" className="mb-2 block text-sm font-medium">{t("Company Bio")}</label>
           <textarea id="supplier-registration-form-7"
             name="bio"
             rows={3}
-            placeholder="A short pitch buyers will see on your public profile — what you make, your strengths, years in business, typical MOQ…"
+            placeholder={t("A short pitch buyers will see on your public profile — what you make, your strengths, years in business, typical MOQ…")}
             className={`resize-none ${inputClass}`}
           />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="supplier-registration-form-8" className="mb-2 block text-sm font-medium">Additional Notes</label>
-          <textarea id="supplier-registration-form-8" name="notes" rows={3} placeholder="Anything else worth knowing about your business" className={`resize-none ${inputClass}`} />
+          <label htmlFor="supplier-registration-form-8" className="mb-2 block text-sm font-medium">{t("Additional Notes")}</label>
+          <textarea id="supplier-registration-form-8" name="notes" rows={3} placeholder={t("Anything else worth knowing about your business")} className={`resize-none ${inputClass}`} />
         </div>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <FileField
           name="business_license"
-          label="Business License"
-          hint="Image or PDF, up to 5MB"
+          label={t("Business License")}
+          hint={t("Image or PDF, up to 5MB")}
           accept="image/png,image/jpeg,image/webp,application/pdf"
         />
         <FileField
           name="visiting_card"
-          label="Visiting / Business Card"
-          hint="Image, up to 5MB"
+          label={t("Visiting / Business Card")}
+          hint={t("Image, up to 5MB")}
           accept="image/png,image/jpeg,image/webp"
         />
         <FileField
           name="company_photo"
-          label="Company Photo"
-          hint="Storefront, office, or factory — image, up to 5MB"
+          label={t("Company Photo")}
+          hint={t("Storefront, office, or factory — image, up to 5MB")}
           accept="image/png,image/jpeg,image/webp"
         />
       </div>
 
       <div className="mt-6">
-        <p className="mb-2 text-sm font-medium">Photo Gallery (optional — add up to 3 now, more later from your account)</p>
+        <p className="mb-2 text-sm font-medium">{t("Photo Gallery (optional — add up to 3 now, more later from your account)")}</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <FileField
               key={i}
               name={`gallery_${i}`}
               label={`Gallery Photo ${i + 1}`}
-              hint="Image, up to 5MB"
+              hint={t("Image, up to 5MB")}
               accept="image/png,image/jpeg,image/webp"
             />
           ))}
@@ -191,7 +195,7 @@ export default function SupplierRegistrationForm({ dict }: { dict: Dictionary })
         className="btn-primary mt-6 w-full"
       >
         <Send size={16} />
-        {submitting ? "Submitting..." : "Submit for Review"}
+        {submitting ? t("Submitting...") : t("Submit for Review")}
       </button>
 
       {error && <p className="mt-4 text-center text-sm text-red-500">{error}</p>}

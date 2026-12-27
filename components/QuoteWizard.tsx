@@ -16,6 +16,7 @@ import { trackCtaClick } from "@/lib/analytics";
 import { submitQuoteRequest } from "@/lib/actions/quoteRequests";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { formText } from "@/lib/formText";
 import { CategoryBadge } from "./categoryVisuals";
 import TurnstileWidget from "./TurnstileWidget";
 
@@ -55,6 +56,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string }>({});
   const pathname = usePathname() ?? "/";
   const locale = pathname.split("/")[1] || "en";
+  const t = formText(locale);
   const captchaConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
   // Lets the free Smart Sourcing Match, Landed Cost, and Readiness Quiz
@@ -80,7 +82,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
 
   function changeRemind(on: boolean) {
     if (!EMAIL_RE.test(email.trim())) {
-      setFieldErrors((f) => ({ ...f, email: "Enter a valid email address." }));
+      setFieldErrors((f) => ({ ...f, email: t("Enter a valid email address.") }));
       return;
     }
     setRemind(on);
@@ -93,13 +95,13 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
 
   const handleSubmit = async () => {
     const nextFieldErrors: { name?: string; email?: string } = {};
-    if (!name.trim()) nextFieldErrors.name = "Enter your name.";
-    if (!email.trim()) nextFieldErrors.email = "Enter your email address.";
-    else if (!EMAIL_RE.test(email.trim())) nextFieldErrors.email = "Enter a valid email address.";
+    if (!name.trim()) nextFieldErrors.name = t("Enter your name.");
+    if (!email.trim()) nextFieldErrors.email = t("Enter your email address.");
+    else if (!EMAIL_RE.test(email.trim())) nextFieldErrors.email = t("Enter a valid email address.");
 
     setFieldErrors(nextFieldErrors);
     if (Object.keys(nextFieldErrors).length > 0) {
-      setError("Fix the highlighted field before continuing.");
+      setError(t("Fix the highlighted field before continuing."));
       return;
     }
 
@@ -117,7 +119,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
     });
     setSubmitting(false);
     if (!result.success) {
-      setError(result.error ?? "Something went wrong. Please try again.");
+      setError(result.error ? t(result.error) : t("Something went wrong. Please try again."));
       return;
     }
     trackCtaClick("Quote Wizard Submit", pathname);
@@ -183,7 +185,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                           i + 1 <= step ? "text-foreground" : "text-muted"
                         }`}
                       >
-                        {label}
+                        {t(label)}
                       </span>
                       {i < 2 && (
                         <div
@@ -201,10 +203,10 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
               {step === 1 && (
                 <div className="space-y-4">
                   <h3 className="font-display text-lg font-semibold">
-                    What product are you sourcing?
+                    {t("What product are you sourcing?")}
                   </h3>
                   <p className="text-sm text-muted">
-                    Select the category that best fits your product.
+                    {t("Select the category that best fits your product.")}
                   </p>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {productCategories.map((cat) => (
@@ -218,7 +220,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                         }`}
                       >
                         <CategoryBadge id={cat.id} size={36} />
-                        <span className="text-xs font-medium">{cat.label}</span>
+                        <span className="text-xs font-medium">{t(cat.label)}</span>
                       </button>
                     ))}
                   </div>
@@ -235,15 +237,15 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
               {step === 2 && (
                 <div className="space-y-4">
                   <h3 className="font-display text-lg font-semibold">
-                    Tell us about your order
+                    {t("Tell us about your order")}
                   </h3>
                   <p className="text-sm text-muted">
-                    Help us understand your requirements better.
+                    {t("Help us understand your requirements better.")}
                   </p>
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="quote-quantity" className="mb-2 block text-sm font-medium">
-                        Estimated Quantity
+                        {t("Estimated Quantity")}
                       </label>
                       <input
                         id="quote-quantity"
@@ -256,34 +258,34 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                     </div>
                     <div>
                       <label className="mb-2 block text-sm font-medium">
-                        Timeline
+                        {t("Timeline")}
                       </label>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Timeline">
-                        {timelines.map((t) => (
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={t("Timeline")}>
+                        {timelines.map((time) => (
                           <button
-                            key={t.id}
-                            onClick={() => setSelectedTimeline(t.id)}
-                            aria-pressed={selectedTimeline === t.id}
+                            key={time.id}
+                            onClick={() => setSelectedTimeline(time.id)}
+                            aria-pressed={selectedTimeline === time.id}
                             className={`rounded-xl border-2 px-4 py-2.5 text-sm transition-all duration-200 ${
-                              selectedTimeline === t.id
+                              selectedTimeline === time.id
                                 ? "border-accent bg-accent/10 text-accent"
                                 : "border-border text-foreground hover:border-accent/50"
                             }`}
                           >
-                            {t.label}
+                            {t(time.label)}
                           </button>
                         ))}
                       </div>
                     </div>
                     <div>
                       <label htmlFor="quote-message" className="mb-2 block text-sm font-medium">
-                        Additional Details
+                        {t("Additional Details")}
                       </label>
                       <textarea
                         id="quote-message"
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Any specific requirements, certifications, or notes..."
+                        placeholder={t("Any specific requirements, certifications, or notes...")}
                         rows={3}
                         className="w-full resize-none rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                       />
@@ -296,15 +298,15 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
               {step === 3 && (
                 <div className="space-y-4">
                   <h3 className="font-display text-lg font-semibold">
-                    How can we reach you?
+                    {t("How can we reach you?")}
                   </h3>
                   <p className="text-sm text-muted">
-                    We&apos;ll respond within 24 hours with a detailed proposal.
+                    {t("We'll respond within 24 hours with a detailed proposal.")}
                   </p>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label htmlFor="quote-name" className="mb-2 block text-sm font-medium">
-                        Your Name *
+                        {t("Your Name *")}
                       </label>
                       <input
                         id="quote-name"
@@ -328,7 +330,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                     </div>
                     <div>
                       <label htmlFor="quote-email" className="mb-2 block text-sm font-medium">
-                        Email Address *
+                        {t("Email Address *")}
                       </label>
                       <input
                         id="quote-email"
@@ -352,7 +354,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                     </div>
                     <div className="sm:col-span-2">
                       <label htmlFor="quote-whatsapp" className="mb-2 block text-sm font-medium">
-                        WhatsApp Number
+                        {t("WhatsApp Number")}
                       </label>
                       <input
                         id="quote-whatsapp"
@@ -379,7 +381,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                 {step > 1 ? (
                   <button onClick={() => setStep(step - 1)} className="btn-ghost">
                     <ArrowLeft size={16} />
-                    Back
+                    {t("Back")}
                   </button>
                 ) : (
                   <div />
@@ -391,7 +393,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                     disabled={!canProceed()}
                     className="btn-primary"
                   >
-                    Continue
+                    {t("Continue")}
                     <ArrowRight size={16} />
                   </button>
                 ) : (
@@ -401,7 +403,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                     className="btn-primary"
                   >
                     <Send size={16} />
-                    {submitting ? "Sending..." : dict.consultation.form.submit}
+                    {submitting ? t("Sending...") : dict.consultation.form.submit}
                   </button>
                 )}
               </div>

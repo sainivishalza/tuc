@@ -1296,6 +1296,9 @@
     "shareCompare": "分享此对比",
     "linkCopied": "链接已复制",
     "hsLink": "HS 编码查询",
-    "scamLink": "防骗提醒"
+    "scamLink": "防骗提醒",
+    "clientLogin": "客户登录",
+    "atAGlance": "一览",
+    "menu": "菜单"
   }
 }

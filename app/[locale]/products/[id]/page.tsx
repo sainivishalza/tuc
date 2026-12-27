@@ -175,7 +175,7 @@ export default async function ProductDetailPage({
                         <tbody>
                           {product.price_tiers.map((tier, i) => (
                             <tr key={i} className="border-t border-border">
-                              <td className="px-4 py-2">≥ {tier.min_qty}</td>
+                              <td className="px-4 py-2"><span dir="ltr">≥ {tier.min_qty}</span></td>
                               <td className="px-4 py-2 font-medium">
                                 <PriceTag amountUsd={tier.price} suffix={product.price_unit ? `/ ${product.price_unit}` : undefined} />
                               </td>

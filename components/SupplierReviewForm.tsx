@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { Star, CheckCircle, Send } from "lucide-react";
 import { submitSupplierReview } from "@/lib/actions/supplierReviews";
+import { usePathname } from "next/navigation";
+import { formText } from "@/lib/formText";
 import TurnstileWidget from "./TurnstileWidget";
 
 const inputClass =
@@ -15,6 +17,7 @@ export default function SupplierReviewForm({
   supplierId: string;
   writeReviewLabel: string;
 }) {
+  const t = formText((usePathname() ?? "/").split("/")[1]);
   const formRef = useRef<HTMLFormElement>(null);
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -29,7 +32,7 @@ export default function SupplierReviewForm({
     setError("");
     if (!formRef.current) return;
     if (rating === 0) {
-      setError("Pick a star rating.");
+      setError(t("Pick a star rating."));
       return;
     }
 
@@ -45,7 +48,7 @@ export default function SupplierReviewForm({
     });
     setSubmitting(false);
     if (!result.success) {
-      setError(result.error ?? "Something went wrong.");
+      setError(result.error ? t(result.error) : t("Something went wrong."));
       return;
     }
     setSubmitted(true);
@@ -55,7 +58,7 @@ export default function SupplierReviewForm({
     return (
       <div className="flex items-center gap-2 rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-muted">
         <CheckCircle size={16} className="shrink-0 text-accent" />
-        Thanks — your review is in for moderation and will appear here once approved.
+        {t("Thanks — your review is in for moderation and will appear here once approved.")}
       </div>
     );
   }
@@ -80,14 +83,14 @@ export default function SupplierReviewForm({
         ))}
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <input name="reviewer_name" required aria-label="Your name" placeholder="Your name" className={inputClass} />
-        <input type="email" name="reviewer_email" required aria-label="Your email" placeholder="Your email" className={inputClass} />
+        <input name="reviewer_name" required aria-label={t("Your name")} placeholder={t("Your name")} className={inputClass} />
+        <input type="email" name="reviewer_email" required aria-label={t("Your email")} placeholder={t("Your email")} className={inputClass} />
       </div>
       <textarea
         name="comment"
         rows={3}
-        aria-label="What was it like working with them? (optional)"
-        placeholder="What was it like working with them? (optional)"
+        aria-label={t("What was it like working with them? (optional)")}
+        placeholder={t("What was it like working with them? (optional)")}
         className={`resize-none ${inputClass}`}
       />
       <TurnstileWidget onVerify={setTurnstileToken} />
@@ -97,7 +100,7 @@ export default function SupplierReviewForm({
         className="btn-primary w-fit"
       >
         <Send size={14} />
-        {submitting ? "Submitting..." : "Submit review"}
+        {submitting ? t("Submitting...") : t("Submit review")}
       </button>
       {error && <p className="text-sm text-red-500">{error}</p>}
     </form>
