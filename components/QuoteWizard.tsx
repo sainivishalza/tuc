@@ -243,11 +243,12 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                       <label className="mb-2 block text-sm font-medium">
                         Timeline
                       </label>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Timeline">
                         {timelines.map((t) => (
                           <button
                             key={t.id}
                             onClick={() => setSelectedTimeline(t.id)}
+                            aria-pressed={selectedTimeline === t.id}
                             className={`rounded-xl border-2 px-4 py-2.5 text-sm transition-all duration-200 ${
                               selectedTimeline === t.id
                                 ? "border-accent bg-accent/10 text-accent"

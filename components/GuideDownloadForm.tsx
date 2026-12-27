@@ -51,8 +51,8 @@ export default function GuideDownloadForm({ locale }: { locale: Locale }) {
   return (
     <form onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
       <div>
-        <label className="mb-2 block text-sm font-medium">Email Address *</label>
-        <input
+        <label htmlFor="guide-download-form-1" className="mb-2 block text-sm font-medium">Email Address *</label>
+        <input id="guide-download-form-1"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}

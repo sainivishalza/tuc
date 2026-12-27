@@ -53,6 +53,7 @@ export default function NewsletterForm({ dict, locale }: { dict: Dictionary; loc
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            aria-label={dict.newsletter.placeholder}
             placeholder={dict.newsletter.placeholder}
             required
             className="w-full rounded border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-white/30 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"

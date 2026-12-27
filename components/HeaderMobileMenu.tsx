@@ -32,7 +32,7 @@ export default function HeaderMobileMenu({
   return (
     <>
       <button
-        className="flex items-center justify-center rounded p-2 text-foreground transition-colors hover:bg-surface-2 active:bg-border lg:hidden"
+        className="flex items-center justify-center rounded p-2 text-foreground transition-colors hover:bg-surface-2 active:bg-border xl:hidden"
         onClick={() => setOpen((v) => !v)}
         aria-label="Toggle menu"
         aria-expanded={open}
@@ -43,7 +43,7 @@ export default function HeaderMobileMenu({
       {open && (
         <div
           ref={menuRef}
-          className="absolute left-0 top-full flex w-full flex-col gap-1 border-t border-white/10 bg-brand-navy p-4 lg:hidden"
+          className="absolute left-0 top-full flex w-full flex-col gap-1 border-t border-white/10 bg-brand-navy p-4 xl:hidden"
         >
           {links.map((l) => (
             <a

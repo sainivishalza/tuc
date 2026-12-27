@@ -52,8 +52,8 @@ export default function ProductMatcher({ dict }: { dict: Dictionary }) {
   return (
     <Reveal delay={0.05}>
           <div className="glass-strong rounded-2xl p-6 sm:p-8">
-            <label className="mb-2 block text-sm font-medium">{t.label}</label>
-            <textarea
+            <label htmlFor="product-matcher-1" className="mb-2 block text-sm font-medium">{t.label}</label>
+            <textarea id="product-matcher-1"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t.placeholder}

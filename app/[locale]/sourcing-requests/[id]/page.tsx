@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -39,6 +40,7 @@ export default async function SourcingRequestDetailPage({
     getSupplierEmailIfValid(),
   ]);
   const t = dict.sourcingRequests.detail;
+  if (!request) notFound();
 
   const title = locale === "zh" && request?.title_zh ? request.title_zh : locale === "ru" && request?.title_ru ? request.title_ru : request?.title;
   const description =

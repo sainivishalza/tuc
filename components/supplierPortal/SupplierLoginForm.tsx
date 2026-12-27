@@ -43,6 +43,7 @@ export default function SupplierLoginForm() {
                 name="email"
                 required
                 autoFocus
+                aria-label="you@company.com"
                 placeholder="you@company.com"
                 className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
               />

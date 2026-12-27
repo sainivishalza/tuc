@@ -46,6 +46,7 @@ export default function DocumentChecklist({ dict, locale }: { dict: Dictionary; 
             <label className="mb-2 block text-sm font-medium">{t.categoryLabel}</label>
             <div className="flex flex-wrap gap-3 sm:flex-nowrap">
               <select
+                aria-label={t.categoryLabel}
                 value={categoryId}
                 onChange={(e) => {
                   setCategoryId(e.target.value);

@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { breadcrumbs } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -41,6 +42,7 @@ export default async function ProductDetailPage({
   const { locale, id } = await params;
   const [dict, product] = await Promise.all([getDictionary(locale), getPublicProductById(id)]);
   const t = dict.products.detail;
+  if (!product) notFound();
 
   const jsonLd = product
     ? {

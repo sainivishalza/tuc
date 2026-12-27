@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import RootShell from "@/components/RootShell";
 import { locales } from "@/lib/i18n";
 import ChatBox from "@/components/ChatBox";
@@ -12,8 +13,10 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  // Any one-word address lands here; without this it showed the home page with a 200.
+  if (!(locales as readonly string[]).includes(locale)) notFound();
   return (
-    <RootShell lang={(locales as readonly string[]).includes(locale) ? locale : "en"}>
+    <RootShell lang={locale}>
       {/* Marks the public marketing site specifically — scopes the global
           amber focus-visible ring (see globals.css) away from /admin and
           /portal, which keep their own separate focus-ring conventions. */}

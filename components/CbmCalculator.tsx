@@ -89,8 +89,8 @@ export default function CbmCalculator({
       <div className="glass-strong rounded-2xl p-6 sm:p-8">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.lengthLabel}</label>
-                <input
+                <label htmlFor="cbm-calculator-1" className="mb-2 block text-sm font-medium">{t.lengthLabel}</label>
+                <input id="cbm-calculator-1"
                   type="number"
                   min="0"
                   value={length}
@@ -99,8 +99,8 @@ export default function CbmCalculator({
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.widthLabel}</label>
-                <input
+                <label htmlFor="cbm-calculator-2" className="mb-2 block text-sm font-medium">{t.widthLabel}</label>
+                <input id="cbm-calculator-2"
                   type="number"
                   min="0"
                   value={width}
@@ -109,8 +109,8 @@ export default function CbmCalculator({
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.heightLabel}</label>
-                <input
+                <label htmlFor="cbm-calculator-3" className="mb-2 block text-sm font-medium">{t.heightLabel}</label>
+                <input id="cbm-calculator-3"
                   type="number"
                   min="0"
                   value={height}
@@ -119,8 +119,8 @@ export default function CbmCalculator({
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.weightLabel}</label>
-                <input
+                <label htmlFor="cbm-calculator-4" className="mb-2 block text-sm font-medium">{t.weightLabel}</label>
+                <input id="cbm-calculator-4"
                   type="number"
                   min="0"
                   step="0.1"
@@ -130,8 +130,8 @@ export default function CbmCalculator({
                 />
               </div>
               <div className="col-span-2">
-                <label className="mb-2 block text-sm font-medium">{t.cartonsLabel}</label>
-                <input
+                <label htmlFor="cbm-calculator-5" className="mb-2 block text-sm font-medium">{t.cartonsLabel}</label>
+                <input id="cbm-calculator-5"
                   type="number"
                   min="1"
                   value={cartons}

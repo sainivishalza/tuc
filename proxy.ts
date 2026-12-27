@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { ADMIN_COOKIE_NAME, verifySessionToken, verifyStaffToken } from "@/lib/adminAuth";
 import { staffMayOpen } from "@/lib/staffAccess";
 import { findRedirect } from "@/lib/redirects";
+import { isUnknownAddress } from "@/lib/topFolders";
 import { REFERRAL_COOKIE, isReferralCode } from "@/lib/clientLinks.shared";
 
 export async function proxy(request: NextRequest) {
@@ -10,6 +11,8 @@ export async function proxy(request: NextRequest) {
 
   if (!pathname.startsWith("/admin")) {
     const target = await findRedirect(pathname);
+    // An address no page can match: Next then answers with the full 404 page.
+    if (!target && isUnknownAddress(pathname)) return NextResponse.rewrite(new URL("/en/unknown-address", request.url));
     const response = target ? NextResponse.redirect(new URL(target, request.url), 308) : NextResponse.next();
     const ref = request.nextUrl.searchParams.get("ref");
     if (isReferralCode(ref)) response.cookies.set(REFERRAL_COOKIE, ref, { maxAge: 30 * 86_400, sameSite: "lax", secure: true, httpOnly: true, path: "/" });

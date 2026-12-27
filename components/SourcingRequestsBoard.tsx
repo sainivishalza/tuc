@@ -42,6 +42,7 @@ export default function SourcingRequestsBoard({
     <div>
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <select
+          aria-label={t.filterAll}
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
@@ -54,6 +55,7 @@ export default function SourcingRequestsBoard({
           ))}
         </select>
         <select
+          aria-label={`${t.typeProduct} / ${t.typeService} / ${t.typeOther}`}
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as SourcingRequestType | "")}
           className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"

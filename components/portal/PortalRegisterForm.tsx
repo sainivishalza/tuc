@@ -39,8 +39,8 @@ export default function PortalRegisterForm() {
           ) : (
             <form action={formAction} className="mt-6 space-y-4 text-left">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-muted">Full name</label>
-                <input
+                <label htmlFor="portal-register-form-1" className="mb-1.5 block text-xs font-medium text-muted">Full name</label>
+                <input id="portal-register-form-1"
                   type="text"
                   name="name"
                   required
@@ -50,8 +50,8 @@ export default function PortalRegisterForm() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-muted">Email</label>
-                <input
+                <label htmlFor="portal-register-form-2" className="mb-1.5 block text-xs font-medium text-muted">Email</label>
+                <input id="portal-register-form-2"
                   type="email"
                   name="email"
                   required
@@ -60,8 +60,8 @@ export default function PortalRegisterForm() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-muted">Company (optional)</label>
-                <input
+                <label htmlFor="portal-register-form-3" className="mb-1.5 block text-xs font-medium text-muted">Company (optional)</label>
+                <input id="portal-register-form-3"
                   type="text"
                   name="company"
                   placeholder="Acme Inc."
@@ -69,8 +69,8 @@ export default function PortalRegisterForm() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-muted">Phone (optional)</label>
-                <input
+                <label htmlFor="portal-register-form-4" className="mb-1.5 block text-xs font-medium text-muted">Phone (optional)</label>
+                <input id="portal-register-form-4"
                   type="tel"
                   name="phone"
                   placeholder="+1 555 123 4567"

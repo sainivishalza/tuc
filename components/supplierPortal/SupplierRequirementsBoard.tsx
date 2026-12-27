@@ -31,6 +31,7 @@ export default function SupplierRequirementsBoard({
     <div>
       <div className="mb-5">
         <select
+          aria-label="Category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"

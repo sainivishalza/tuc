@@ -71,8 +71,8 @@ export default function BulkProductImportForm() {
             <p className="font-mono text-muted">{TEMPLATE_HEADER}</p>
             <p className="mt-1 font-mono text-foreground">{TEMPLATE_EXAMPLE}</p>
           </div>
-          <label className={labelClass}>Paste your CSV, or upload a file</label>
-          <textarea
+          <label htmlFor="bulk-product-import-form-1" className={labelClass}>Paste your CSV, or upload a file</label>
+          <textarea id="bulk-product-import-form-1"
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={6}

@@ -29,8 +29,8 @@ function GalleryManager({ images }: { images: string[] }) {
 
   return (
     <div>
-      <label className={labelClass}>Photos (at least 1, up to {MAX_GALLERY_IMAGES})</label>
-      <input type="hidden" name="existing_gallery_urls" value={JSON.stringify(kept)} />
+      <label htmlFor="supplier-products-manager-1" className={labelClass}>Photos (at least 1, up to {MAX_GALLERY_IMAGES})</label>
+      <input id="supplier-products-manager-1" type="hidden" name="existing_gallery_urls" value={JSON.stringify(kept)} />
       {kept.length > 0 && (
         <div className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {kept.map((url) => (
@@ -68,8 +68,8 @@ function PriceTiersEditor({ initial }: { initial: PriceTier[] }) {
 
   return (
     <div>
-      <label className={labelClass}>Quantity-break pricing</label>
-      <input type="hidden" name="price_tiers" value={JSON.stringify(tiers)} />
+      <label htmlFor="supplier-products-manager-2" className={labelClass}>Quantity-break pricing</label>
+      <input id="supplier-products-manager-2" type="hidden" name="price_tiers" value={JSON.stringify(tiers)} />
       <div className="flex flex-col gap-2">
         {tiers.map((t, i) => (
           <div key={i} className="flex items-center gap-2">
@@ -78,6 +78,7 @@ function PriceTiersEditor({ initial }: { initial: PriceTier[] }) {
               min={0}
               value={t.min_qty}
               onChange={(e) => update(i, "min_qty", Number(e.target.value))}
+              aria-label="Min qty"
               placeholder="Min qty"
               className={`${inputClass} py-2`}
             />
@@ -88,6 +89,7 @@ function PriceTiersEditor({ initial }: { initial: PriceTier[] }) {
               step="0.01"
               value={t.price}
               onChange={(e) => update(i, "price", Number(e.target.value))}
+              aria-label="Price"
               placeholder="Price"
               className={`${inputClass} py-2`}
             />
@@ -181,12 +183,12 @@ function ProductForm({
     <form ref={formRef} onSubmit={handleSubmit} className="glass-strong card flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className={labelClass}>Product title *</label>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="e.g. Custom Silicone Phone Case" className={inputClass} />
+          <label htmlFor="supplier-products-manager-3" className={labelClass}>Product title *</label>
+          <input id="supplier-products-manager-3" value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="e.g. Custom Silicone Phone Case" className={inputClass} />
         </div>
         <div className="sm:col-span-2">
-          <label className={labelClass}>Description</label>
-          <textarea
+          <label htmlFor="supplier-products-manager-4" className={labelClass}>Description</label>
+          <textarea id="supplier-products-manager-4"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
@@ -195,8 +197,8 @@ function ProductForm({
           />
         </div>
         <div>
-          <label className={labelClass}>Category</label>
-          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputClass}>
+          <label htmlFor="supplier-products-manager-5" className={labelClass}>Category</label>
+          <select id="supplier-products-manager-5" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputClass}>
             <option value="">No category</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -206,24 +208,24 @@ function ProductForm({
           </select>
         </div>
         <div>
-          <label className={labelClass}>Unit</label>
-          <input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="piece, set, carton, kg…" className={inputClass} />
+          <label htmlFor="supplier-products-manager-6" className={labelClass}>Unit</label>
+          <input id="supplier-products-manager-6" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="piece, set, carton, kg…" className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>MOQ (minimum order quantity)</label>
-          <input value={moq} onChange={(e) => setMoq(e.target.value)} placeholder="e.g. 500 pieces" className={inputClass} />
+          <label htmlFor="supplier-products-manager-7" className={labelClass}>MOQ (minimum order quantity)</label>
+          <input id="supplier-products-manager-7" value={moq} onChange={(e) => setMoq(e.target.value)} placeholder="e.g. 500 pieces" className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Lead time</label>
-          <input value={leadTime} onChange={(e) => setLeadTime(e.target.value)} placeholder="e.g. 20–30 days" className={inputClass} />
+          <label htmlFor="supplier-products-manager-8" className={labelClass}>Lead time</label>
+          <input id="supplier-products-manager-8" value={leadTime} onChange={(e) => setLeadTime(e.target.value)} placeholder="e.g. 20–30 days" className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Price unit</label>
-          <input value={priceUnit} onChange={(e) => setPriceUnit(e.target.value)} placeholder="USD / piece" className={inputClass} />
+          <label htmlFor="supplier-products-manager-9" className={labelClass}>Price unit</label>
+          <input id="supplier-products-manager-9" value={priceUnit} onChange={(e) => setPriceUnit(e.target.value)} placeholder="USD / piece" className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Port of shipment</label>
-          <input value={portOfShipment} onChange={(e) => setPortOfShipment(e.target.value)} placeholder="e.g. Shenzhen, China" className={inputClass} />
+          <label htmlFor="supplier-products-manager-10" className={labelClass}>Port of shipment</label>
+          <input id="supplier-products-manager-10" value={portOfShipment} onChange={(e) => setPortOfShipment(e.target.value)} placeholder="e.g. Shenzhen, China" className={inputClass} />
         </div>
       </div>
 
@@ -239,6 +241,7 @@ function ProductForm({
             <input
               value={customizationNotes}
               onChange={(e) => setCustomizationNotes(e.target.value)}
+              aria-label="e.g. logo printing, color options, packaging"
               placeholder="e.g. logo printing, color options, packaging"
               className={inputClass}
             />
@@ -256,6 +259,7 @@ function ProductForm({
               step="0.01"
               value={samplePrice}
               onChange={(e) => setSamplePrice(e.target.value)}
+              aria-label="Sample price (USD), leave blank if free"
               placeholder="Sample price (USD), leave blank if free"
               className={inputClass}
             />
@@ -267,15 +271,15 @@ function ProductForm({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className={labelClass}>Visibility</label>
-          <select value={status} onChange={(e) => setStatus(e.target.value as SupplierProduct["status"])} className={inputClass}>
+          <label htmlFor="supplier-products-manager-11" className={labelClass}>Visibility</label>
+          <select id="supplier-products-manager-11" value={status} onChange={(e) => setStatus(e.target.value as SupplierProduct["status"])} className={inputClass}>
             <option value="active">Active — visible in the public catalog</option>
             <option value="inactive">Inactive — hidden, kept for later</option>
           </select>
         </div>
         <div>
-          <label className={labelClass}>Stock status</label>
-          <select
+          <label htmlFor="supplier-products-manager-12" className={labelClass}>Stock status</label>
+          <select id="supplier-products-manager-12"
             value={stockStatus}
             onChange={(e) => setStockStatus(e.target.value as SupplierProduct["stock_status"])}
             className={inputClass}

@@ -66,8 +66,8 @@ export default function SellingPriceCalculator({ dict }: { dict: Dictionary }) {
       <div className="glass-strong rounded-2xl p-6 sm:p-8">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.landedCostLabel}</label>
-                <input
+                <label htmlFor="selling-price-calculator-1" className="mb-2 block text-sm font-medium">{t.landedCostLabel}</label>
+                <input id="selling-price-calculator-1"
                   type="number"
                   min="0"
                   step="0.01"
@@ -77,8 +77,8 @@ export default function SellingPriceCalculator({ dict }: { dict: Dictionary }) {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.fulfillmentLabel}</label>
-                <input
+                <label htmlFor="selling-price-calculator-2" className="mb-2 block text-sm font-medium">{t.fulfillmentLabel}</label>
+                <input id="selling-price-calculator-2"
                   type="number"
                   min="0"
                   step="0.01"
@@ -89,8 +89,8 @@ export default function SellingPriceCalculator({ dict }: { dict: Dictionary }) {
                 <p className="mt-1.5 text-xs text-muted">{t.fulfillmentHint}</p>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.marginLabel}</label>
-                <input
+                <label htmlFor="selling-price-calculator-3" className="mb-2 block text-sm font-medium">{t.marginLabel}</label>
+                <input id="selling-price-calculator-3"
                   type="number"
                   min="1"
                   max="99"
@@ -101,8 +101,8 @@ export default function SellingPriceCalculator({ dict }: { dict: Dictionary }) {
                 <p className="mt-1.5 text-xs text-muted">{t.marginHint}</p>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.feeLabel}</label>
-                <input
+                <label htmlFor="selling-price-calculator-4" className="mb-2 block text-sm font-medium">{t.feeLabel}</label>
+                <input id="selling-price-calculator-4"
                   type="number"
                   min="0"
                   max="50"
@@ -113,8 +113,8 @@ export default function SellingPriceCalculator({ dict }: { dict: Dictionary }) {
                 <p className="mt-1.5 text-xs text-muted">{t.feeHint}</p>
               </div>
               <div className="col-span-full sm:max-w-[calc(50%-0.5rem)]">
-                <label className="mb-2 block text-sm font-medium">{t.quantityLabel}</label>
-                <input
+                <label htmlFor="selling-price-calculator-5" className="mb-2 block text-sm font-medium">{t.quantityLabel}</label>
+                <input id="selling-price-calculator-5"
                   type="number"
                   min="1"
                   value={quantity}

@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { breadcrumbs } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -48,6 +49,7 @@ export default async function SupplierDetailPage({
     getCompletedDealCount(id),
   ]);
   const t = dict.suppliers.detail;
+  if (!supplier) notFound();
 
   const jsonLd = supplier
     ? {

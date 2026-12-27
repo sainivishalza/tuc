@@ -72,6 +72,7 @@ export default function SupplierMessageThread({ messages }: { messages: Supplier
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={2}
+          aria-label="Write a message to our team…"
           placeholder="Write a message to our team…"
           className={`resize-none ${inputClass}`}
         />

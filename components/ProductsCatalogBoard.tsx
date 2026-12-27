@@ -181,11 +181,13 @@ export default function ProductsCatalogBoard({
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label={t.searchPlaceholder}
             placeholder={t.searchPlaceholder}
             className="w-full rounded-xl border border-border bg-surface px-4 py-2.5 pl-9 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none"
           />
         </div>
         <select
+          aria-label={t.filterAllCategories}
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
@@ -202,6 +204,7 @@ export default function ProductsCatalogBoard({
           min="0"
           value={priceMax}
           onChange={(e) => setPriceMax(e.target.value)}
+          aria-label={t.maxPricePlaceholder}
           placeholder={t.maxPricePlaceholder}
           className="w-36 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none"
         />

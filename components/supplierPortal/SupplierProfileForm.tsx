@@ -62,8 +62,8 @@ function GalleryManager({ images }: { images: string[] }) {
 
   return (
     <div>
-      <label className={labelClass}>Photo Gallery (up to {MAX_GALLERY_IMAGES} photos)</label>
-      <input type="hidden" name="existing_gallery_urls" value={JSON.stringify(kept)} />
+      <label htmlFor="supplier-profile-form-1" className={labelClass}>Photo Gallery (up to {MAX_GALLERY_IMAGES} photos)</label>
+      <input id="supplier-profile-form-1" type="hidden" name="existing_gallery_urls" value={JSON.stringify(kept)} />
       {kept.length > 0 && (
         <div className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {kept.map((url) => (
@@ -123,6 +123,7 @@ function FileField({
       )}
       <button
         type="button"
+        aria-label={fileName ? `${label}: ${fileName}` : label}
         onClick={() => inputRef.current?.click()}
         className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-4 text-sm font-medium text-muted transition hover:border-accent/50 hover:text-foreground"
       >
@@ -199,24 +200,24 @@ export default function SupplierProfileForm({
     <form ref={formRef} onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelClass}>Company Name *</label>
-          <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required className={inputClass} />
+          <label htmlFor="supplier-profile-form-2" className={labelClass}>Company Name *</label>
+          <input id="supplier-profile-form-2" value={companyName} onChange={(e) => setCompanyName(e.target.value)} required className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Contact Name *</label>
-          <input value={contactName} onChange={(e) => setContactName(e.target.value)} required className={inputClass} />
+          <label htmlFor="supplier-profile-form-3" className={labelClass}>Contact Name *</label>
+          <input id="supplier-profile-form-3" value={contactName} onChange={(e) => setContactName(e.target.value)} required className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Email</label>
-          <input value={supplier.email} disabled className={`${inputClass} cursor-not-allowed opacity-60`} />
+          <label htmlFor="supplier-profile-form-4" className={labelClass}>Email</label>
+          <input id="supplier-profile-form-4" value={supplier.email} disabled className={`${inputClass} cursor-not-allowed opacity-60`} />
         </div>
         <div>
-          <label className={labelClass}>Phone / WhatsApp</label>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
+          <label htmlFor="supplier-profile-form-5" className={labelClass}>Phone / WhatsApp</label>
+          <input id="supplier-profile-form-5" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Product Categories</label>
-          <input
+          <label htmlFor="supplier-profile-form-6" className={labelClass}>Product Categories</label>
+          <input id="supplier-profile-form-6"
             value={productCategories}
             onChange={(e) => setProductCategories(e.target.value)}
             placeholder="Electronics, Home & Kitchen"
@@ -224,16 +225,16 @@ export default function SupplierProfileForm({
           />
         </div>
         <div>
-          <label className={labelClass}>Business Address</label>
-          <input value={businessAddress} onChange={(e) => setBusinessAddress(e.target.value)} className={inputClass} />
+          <label htmlFor="supplier-profile-form-7" className={labelClass}>Business Address</label>
+          <input id="supplier-profile-form-7" value={businessAddress} onChange={(e) => setBusinessAddress(e.target.value)} className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Country</label>
-          <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="China" className={inputClass} />
+          <label htmlFor="supplier-profile-form-8" className={labelClass}>Country</label>
+          <input id="supplier-profile-form-8" value={country} onChange={(e) => setCountry(e.target.value)} placeholder="China" className={inputClass} />
         </div>
         <div className="sm:col-span-2">
-          <label className={labelClass}>Company Bio (shown publicly on your directory profile)</label>
-          <textarea
+          <label htmlFor="supplier-profile-form-9" className={labelClass}>Company Bio (shown publicly on your directory profile)</label>
+          <textarea id="supplier-profile-form-9"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             rows={3}
@@ -242,8 +243,8 @@ export default function SupplierProfileForm({
           />
         </div>
         <div className="sm:col-span-2">
-          <label className={labelClass}>Additional Notes</label>
-          <textarea
+          <label htmlFor="supplier-profile-form-10" className={labelClass}>Additional Notes</label>
+          <textarea id="supplier-profile-form-10"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}

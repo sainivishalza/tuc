@@ -161,6 +161,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
         </button>
         <input
           ref={fileInputRef}
+          aria-label="CSV file"
           type="file"
           accept=".csv,text/csv"
           className="hidden"
@@ -177,18 +178,21 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
             <input
               value={item.product}
               onChange={(e) => updateItem(i, "product", e.target.value)}
+              aria-label="Product"
               placeholder="Product"
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <input
               value={item.quantity}
               onChange={(e) => updateItem(i, "quantity", e.target.value)}
+              aria-label="Quantity"
               placeholder="Quantity"
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <input
               value={item.notes}
               onChange={(e) => updateItem(i, "notes", e.target.value)}
+              aria-label="Notes (certifications, spec, etc.)"
               placeholder="Notes (certifications, spec, etc.)"
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
@@ -214,8 +218,8 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-2 block text-sm font-medium">Your Name *</label>
-          <input
+          <label htmlFor="bulk-quote-form-1" className="mb-2 block text-sm font-medium">Your Name *</label>
+          <input id="bulk-quote-form-1"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="John Smith"
@@ -224,8 +228,8 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">Email Address *</label>
-          <input
+          <label htmlFor="bulk-quote-form-2" className="mb-2 block text-sm font-medium">Email Address *</label>
+          <input id="bulk-quote-form-2"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -235,8 +239,8 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">WhatsApp Number</label>
-          <input
+          <label htmlFor="bulk-quote-form-3" className="mb-2 block text-sm font-medium">WhatsApp Number</label>
+          <input id="bulk-quote-form-3"
             type="tel"
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
@@ -245,8 +249,8 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">Timeline</label>
-          <select
+          <label htmlFor="bulk-quote-form-4" className="mb-2 block text-sm font-medium">Timeline</label>
+          <select id="bulk-quote-form-4"
             value={timeline}
             onChange={(e) => setTimeline(e.target.value)}
             className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
@@ -258,8 +262,8 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           </select>
         </div>
         <div className="sm:col-span-2">
-          <label className="mb-2 block text-sm font-medium">Additional Details</label>
-          <textarea
+          <label htmlFor="bulk-quote-form-5" className="mb-2 block text-sm font-medium">Additional Details</label>
+          <textarea id="bulk-quote-form-5"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Any shared requirements across these products..."

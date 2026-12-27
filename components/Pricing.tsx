@@ -36,10 +36,10 @@ export default function Pricing({ dict }: { dict: Dictionary }) {
                   {plan.name}
                 </h3>
                 <div className="mt-3">
-                  <span className="font-display text-4xl font-bold text-accent">
+                  <span className="font-display min-w-0 text-4xl font-bold text-accent [overflow-wrap:anywhere] md:max-lg:text-lg">
                     {plan.commission}
                   </span>
-                  {plan.commission !== "Custom" && (
+                  {/\d/.test(plan.commission) && (
                     <span className="text-sm text-muted"> commission</span>
                   )}
                 </div>

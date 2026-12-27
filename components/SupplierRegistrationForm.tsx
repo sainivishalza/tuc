@@ -29,6 +29,7 @@ function FileField({
       <label className="mb-2 block text-sm font-medium">{label}</label>
       <button
         type="button"
+        aria-label={fileName ? `${label}: ${fileName}` : label}
         onClick={() => inputRef.current?.click()}
         className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4 py-4 text-sm font-medium text-muted transition hover:border-accent/50 hover:text-foreground"
       >
@@ -106,32 +107,32 @@ export default function SupplierRegistrationForm({ dict }: { dict: Dictionary })
     <form ref={formRef} onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-2 block text-sm font-medium">Company Name *</label>
-          <input name="company_name" required placeholder="Shenzhen Example Co., Ltd." className={inputClass} />
+          <label htmlFor="supplier-registration-form-1" className="mb-2 block text-sm font-medium">Company Name *</label>
+          <input id="supplier-registration-form-1" name="company_name" required placeholder="Shenzhen Example Co., Ltd." className={inputClass} />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">Contact Name *</label>
-          <input name="contact_name" required placeholder="Wei Zhang" className={inputClass} />
+          <label htmlFor="supplier-registration-form-2" className="mb-2 block text-sm font-medium">Contact Name *</label>
+          <input id="supplier-registration-form-2" name="contact_name" required placeholder="Wei Zhang" className={inputClass} />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">Email *</label>
-          <input type="email" name="email" required placeholder="sales@example.com" className={inputClass} />
+          <label htmlFor="supplier-registration-form-3" className="mb-2 block text-sm font-medium">Email *</label>
+          <input id="supplier-registration-form-3" type="email" name="email" required placeholder="sales@example.com" className={inputClass} />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">Phone / WhatsApp</label>
-          <input name="phone" placeholder="+86 123 4567 8900" className={inputClass} />
+          <label htmlFor="supplier-registration-form-4" className="mb-2 block text-sm font-medium">Phone / WhatsApp</label>
+          <input id="supplier-registration-form-4" name="phone" placeholder="+86 123 4567 8900" className={inputClass} />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">Product Categories</label>
-          <input name="product_categories" placeholder="Electronics, Home & Kitchen" className={inputClass} />
+          <label htmlFor="supplier-registration-form-5" className="mb-2 block text-sm font-medium">Product Categories</label>
+          <input id="supplier-registration-form-5" name="product_categories" placeholder="Electronics, Home & Kitchen" className={inputClass} />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">Business Address</label>
-          <input name="business_address" placeholder="City, Province" className={inputClass} />
+          <label htmlFor="supplier-registration-form-6" className="mb-2 block text-sm font-medium">Business Address</label>
+          <input id="supplier-registration-form-6" name="business_address" placeholder="City, Province" className={inputClass} />
         </div>
         <div className="sm:col-span-2">
-          <label className="mb-2 block text-sm font-medium">Company Bio</label>
-          <textarea
+          <label htmlFor="supplier-registration-form-7" className="mb-2 block text-sm font-medium">Company Bio</label>
+          <textarea id="supplier-registration-form-7"
             name="bio"
             rows={3}
             placeholder="A short pitch buyers will see on your public profile — what you make, your strengths, years in business, typical MOQ…"
@@ -139,8 +140,8 @@ export default function SupplierRegistrationForm({ dict }: { dict: Dictionary })
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="mb-2 block text-sm font-medium">Additional Notes</label>
-          <textarea name="notes" rows={3} placeholder="Anything else worth knowing about your business" className={`resize-none ${inputClass}`} />
+          <label htmlFor="supplier-registration-form-8" className="mb-2 block text-sm font-medium">Additional Notes</label>
+          <textarea id="supplier-registration-form-8" name="notes" rows={3} placeholder="Anything else worth knowing about your business" className={`resize-none ${inputClass}`} />
         </div>
       </div>
 

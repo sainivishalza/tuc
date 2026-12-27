@@ -57,8 +57,8 @@ export default function PaymentSchedulePlanner({ dict, locale }: { dict: Diction
           <div className="glass-strong rounded-2xl p-6 sm:p-8">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.totalValueLabel}</label>
-                <input
+                <label htmlFor="payment-schedule-planner-1" className="mb-2 block text-sm font-medium">{t.totalValueLabel}</label>
+                <input id="payment-schedule-planner-1"
                   type="number"
                   min="0"
                   value={totalValue}
@@ -67,8 +67,8 @@ export default function PaymentSchedulePlanner({ dict, locale }: { dict: Diction
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.depositLabel}</label>
-                <input
+                <label htmlFor="payment-schedule-planner-2" className="mb-2 block text-sm font-medium">{t.depositLabel}</label>
+                <input id="payment-schedule-planner-2"
                   type="number"
                   min="1"
                   max="100"
@@ -79,8 +79,8 @@ export default function PaymentSchedulePlanner({ dict, locale }: { dict: Diction
                 <p className="mt-1.5 text-xs text-muted">{t.depositHint}</p>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.leadTimeLabel}</label>
-                <input
+                <label htmlFor="payment-schedule-planner-3" className="mb-2 block text-sm font-medium">{t.leadTimeLabel}</label>
+                <input id="payment-schedule-planner-3"
                   type="number"
                   min="1"
                   value={leadTime}
@@ -89,8 +89,8 @@ export default function PaymentSchedulePlanner({ dict, locale }: { dict: Diction
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.orderDateLabel}</label>
-                <input
+                <label htmlFor="payment-schedule-planner-4" className="mb-2 block text-sm font-medium">{t.orderDateLabel}</label>
+                <input id="payment-schedule-planner-4"
                   type="date"
                   value={orderDate}
                   onChange={(e) => setOrderDate(e.target.value)}

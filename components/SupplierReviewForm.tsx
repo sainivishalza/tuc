@@ -80,12 +80,13 @@ export default function SupplierReviewForm({
         ))}
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <input name="reviewer_name" required placeholder="Your name" className={inputClass} />
-        <input type="email" name="reviewer_email" required placeholder="Your email" className={inputClass} />
+        <input name="reviewer_name" required aria-label="Your name" placeholder="Your name" className={inputClass} />
+        <input type="email" name="reviewer_email" required aria-label="Your email" placeholder="Your email" className={inputClass} />
       </div>
       <textarea
         name="comment"
         rows={3}
+        aria-label="What was it like working with them? (optional)"
         placeholder="What was it like working with them? (optional)"
         className={`resize-none ${inputClass}`}
       />

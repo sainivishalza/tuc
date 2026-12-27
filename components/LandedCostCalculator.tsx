@@ -98,8 +98,8 @@ export default function LandedCostCalculator({
       <div className="glass-strong rounded-2xl p-6 sm:p-8">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.categoryLabel}</label>
-                <select
+                <label htmlFor="landed-cost-calculator-1" className="mb-2 block text-sm font-medium">{t.categoryLabel}</label>
+                <select id="landed-cost-calculator-1"
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
                   className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
@@ -112,8 +112,8 @@ export default function LandedCostCalculator({
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.destinationLabel}</label>
-                <select
+                <label htmlFor="landed-cost-calculator-2" className="mb-2 block text-sm font-medium">{t.destinationLabel}</label>
+                <select id="landed-cost-calculator-2"
                   value={destinationId}
                   onChange={(e) => setDestinationId(e.target.value)}
                   className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
@@ -126,8 +126,8 @@ export default function LandedCostCalculator({
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.quantityLabel}</label>
-                <input
+                <label htmlFor="landed-cost-calculator-3" className="mb-2 block text-sm font-medium">{t.quantityLabel}</label>
+                <input id="landed-cost-calculator-3"
                   type="number"
                   min="1"
                   value={quantity}
@@ -136,8 +136,8 @@ export default function LandedCostCalculator({
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.unitPriceLabel}</label>
-                <input
+                <label htmlFor="landed-cost-calculator-4" className="mb-2 block text-sm font-medium">{t.unitPriceLabel}</label>
+                <input id="landed-cost-calculator-4"
                   type="number"
                   min="0"
                   step="0.01"
@@ -147,8 +147,8 @@ export default function LandedCostCalculator({
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.shippingMethodLabel}</label>
-                <select
+                <label htmlFor="landed-cost-calculator-5" className="mb-2 block text-sm font-medium">{t.shippingMethodLabel}</label>
+                <select id="landed-cost-calculator-5"
                   value={methodId}
                   onChange={(e) => setMethodId(e.target.value)}
                   className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
@@ -161,8 +161,8 @@ export default function LandedCostCalculator({
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.weightLabel}</label>
-                <input
+                <label htmlFor="landed-cost-calculator-6" className="mb-2 block text-sm font-medium">{t.weightLabel}</label>
+                <input id="landed-cost-calculator-6"
                   type="number"
                   min="0"
                   value={weightKg}

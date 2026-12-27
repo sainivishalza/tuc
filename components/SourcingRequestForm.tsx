@@ -114,23 +114,24 @@ export default function SourcingRequestForm({
     <form ref={formRef} onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 sm:p-8">
       <div className="grid grid-cols-1 gap-4">
         <div>
-          <label className="mb-2 block text-sm font-medium">{t.titleLabel} *</label>
-          <input name="title" required placeholder={t.titlePlaceholder} className={inputClass} />
+          <label htmlFor="sourcing-request-form-1" className="mb-2 block text-sm font-medium">{t.titleLabel} *</label>
+          <input id="sourcing-request-form-1" name="title" required placeholder={t.titlePlaceholder} className={inputClass} />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium">{t.descriptionLabel} *</label>
-          <textarea name="description" required rows={4} placeholder={t.descriptionPlaceholder} className={`resize-none ${inputClass}`} />
+          <label htmlFor="sourcing-request-form-2" className="mb-2 block text-sm font-medium">{t.descriptionLabel} *</label>
+          <textarea id="sourcing-request-form-2" name="description" required rows={4} placeholder={t.descriptionPlaceholder} className={`resize-none ${inputClass}`} />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-2 block text-sm font-medium">{t.typeLabel}</label>
-            <div className="flex gap-2">
+            <div className="flex gap-2" role="group" aria-label={t.typeLabel}>
               {(["product", "service", "other"] as SourcingRequestType[]).map((opt) => (
                 <button
                   key={opt}
                   type="button"
                   onClick={() => setType(opt)}
+                  aria-pressed={type === opt}
                   className={`rounded-xl border px-4 py-2.5 text-sm font-medium transition ${
                     type === opt ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:text-foreground"
                   }`}
@@ -141,8 +142,8 @@ export default function SourcingRequestForm({
             </div>
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.categoryLabel}</label>
-            <select name="category_id" className={inputClass} defaultValue="">
+            <label htmlFor="sourcing-request-form-3" className="mb-2 block text-sm font-medium">{t.categoryLabel}</label>
+            <select id="sourcing-request-form-3" name="category_id" className={inputClass} defaultValue="">
               <option value="">—</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -155,36 +156,36 @@ export default function SourcingRequestForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.quantityLabel}</label>
-            <input name="quantity" placeholder="e.g. 5,000 units" className={inputClass} />
+            <label htmlFor="sourcing-request-form-4" className="mb-2 block text-sm font-medium">{t.quantityLabel}</label>
+            <input id="sourcing-request-form-4" name="quantity" placeholder="e.g. 5,000 units" className={inputClass} />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.budgetLabel}</label>
-            <input name="budget_range" placeholder="e.g. $2-3/unit" className={inputClass} />
+            <label htmlFor="sourcing-request-form-5" className="mb-2 block text-sm font-medium">{t.budgetLabel}</label>
+            <input id="sourcing-request-form-5" name="budget_range" placeholder="e.g. $2-3/unit" className={inputClass} />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.timelineLabel}</label>
-            <input name="timeline" placeholder="e.g. Within 6 weeks" className={inputClass} />
+            <label htmlFor="sourcing-request-form-6" className="mb-2 block text-sm font-medium">{t.timelineLabel}</label>
+            <input id="sourcing-request-form-6" name="timeline" placeholder="e.g. Within 6 weeks" className={inputClass} />
           </div>
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">{t.destinationLabel}</label>
-          <input name="destination_country" placeholder="e.g. United States" className={inputClass} />
+          <label htmlFor="sourcing-request-form-7" className="mb-2 block text-sm font-medium">{t.destinationLabel}</label>
+          <input id="sourcing-request-form-7" name="destination_country" placeholder="e.g. United States" className={inputClass} />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.nameLabel} *</label>
-            <input name="customer_name" required className={inputClass} />
+            <label htmlFor="sourcing-request-form-8" className="mb-2 block text-sm font-medium">{t.nameLabel} *</label>
+            <input id="sourcing-request-form-8" name="customer_name" required className={inputClass} />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.emailLabel} *</label>
-            <input type="email" name="customer_email" required className={inputClass} />
+            <label htmlFor="sourcing-request-form-9" className="mb-2 block text-sm font-medium">{t.emailLabel} *</label>
+            <input id="sourcing-request-form-9" type="email" name="customer_email" required className={inputClass} />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.whatsappLabel}</label>
-            <input name="customer_whatsapp" className={inputClass} />
+            <label htmlFor="sourcing-request-form-10" className="mb-2 block text-sm font-medium">{t.whatsappLabel}</label>
+            <input id="sourcing-request-form-10" name="customer_whatsapp" className={inputClass} />
           </div>
         </div>
 
@@ -199,12 +200,12 @@ export default function SourcingRequestForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.videoLabel}</label>
-            <input type="url" name="video_url" placeholder="https://..." className={inputClass} />
+            <label htmlFor="sourcing-request-form-11" className="mb-2 block text-sm font-medium">{t.videoLabel}</label>
+            <input id="sourcing-request-form-11" type="url" name="video_url" placeholder="https://..." className={inputClass} />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium">{t.socialLabel}</label>
-            <input type="url" name="social_link" placeholder="https://..." className={inputClass} />
+            <label htmlFor="sourcing-request-form-12" className="mb-2 block text-sm font-medium">{t.socialLabel}</label>
+            <input id="sourcing-request-form-12" type="url" name="social_link" placeholder="https://..." className={inputClass} />
           </div>
         </div>
       </div>

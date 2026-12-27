@@ -140,6 +140,7 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
         <textarea
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          aria-label={dict.tracking.inputPlaceholder}
           placeholder={dict.tracking.inputPlaceholder}
           required
           rows={1}

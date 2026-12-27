@@ -55,8 +55,8 @@ export default function OrderTimingPlanner({ dict, locale }: { dict: Dictionary;
           <div className="glass-strong rounded-2xl p-6 sm:p-8">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.targetDateLabel}</label>
-                <input
+                <label htmlFor="order-timing-planner-1" className="mb-2 block text-sm font-medium">{t.targetDateLabel}</label>
+                <input id="order-timing-planner-1"
                   type="date"
                   value={targetDate}
                   onChange={(e) => setTargetDate(e.target.value)}
@@ -64,8 +64,8 @@ export default function OrderTimingPlanner({ dict, locale }: { dict: Dictionary;
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium">{t.leadTimeLabel}</label>
-                <input
+                <label htmlFor="order-timing-planner-2" className="mb-2 block text-sm font-medium">{t.leadTimeLabel}</label>
+                <input id="order-timing-planner-2"
                   type="number"
                   min="1"
                   value={leadTime}

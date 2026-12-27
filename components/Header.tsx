@@ -18,11 +18,12 @@ export default async function Header({
 }) {
   const theme = await getSiteTheme();
 
+  const whyUs = { href: `/${locale}#why-us`, label: dict.nav.whyUs };
   const pageLinks = [
     { href: `/${locale}#services`, label: dict.nav.services },
     { href: `/${locale}#pricing`, label: dict.nav.pricing },
     { href: `/${locale}#how-it-works`, label: dict.nav.howItWorks },
-    { href: `/${locale}#why-us`, label: dict.nav.whyUs },
+    ...(locale === "ru" ? [] : [whyUs]),
     { href: `/${locale}#faq`, label: dict.nav.faq },
     { href: `/${locale}/blog`, label: dict.nav.blog },
   ];
@@ -31,6 +32,8 @@ export default async function Header({
   // already nine-item-long nav row (still every one of these is also
   // linked from the footer's own site map).
   const moreLinks = [
+    // The Russian words are longer and push the row past the page edge.
+    ...(locale === "ru" ? [whyUs] : []),
     { href: `/${locale}/sourcing`, label: dict.categories.title },
     { href: `/${locale}/products`, label: dict.products.navLabel },
     { href: `/${locale}/sourcing-requests`, label: dict.sourcingRequests.navLabel },
@@ -87,7 +90,7 @@ export default async function Header({
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-6 lg:flex">
+          <nav className="hidden items-center gap-6 xl:flex">
             {pageLinks.map((l) => (
               <a
                 key={l.href}
@@ -101,7 +104,7 @@ export default async function Header({
             <HeaderMoreMenu label={dict.nav.more} links={moreLinks} />
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-4 lg:flex">
+          <div className="hidden shrink-0 items-center gap-4 xl:flex">
             <a
               href={accountLink.href}
               className="group relative whitespace-nowrap text-[13px] font-medium text-foreground/70 transition hover:text-foreground"
