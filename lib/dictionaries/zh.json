@@ -281,10 +281,22 @@
       "heading": "下载我们的公司简介",
       "subtitle": "每个注册实体的完整公司简介——包含公司信息、注册文件和联系方式——可随时下载并分享。",
       "items": [
-        { "label": "印度", "file": "/profiles/india-company-profile.pdf" },
-        { "label": "香港", "file": "/profiles/hong-kong-company-profile.pdf" },
-        { "label": "中国", "file": "/profiles/china-company-profile.pdf" },
-        { "label": "南非", "file": "/profiles/south-africa-company-profile.pdf" }
+        {
+          "label": "印度",
+          "file": "/profiles/india-company-profile.pdf"
+        },
+        {
+          "label": "香港",
+          "file": "/profiles/hong-kong-company-profile.pdf"
+        },
+        {
+          "label": "中国",
+          "file": "/profiles/china-company-profile.pdf"
+        },
+        {
+          "label": "南非",
+          "file": "/profiles/south-africa-company-profile.pdf"
+        }
       ]
     }
   },
@@ -315,10 +327,22 @@
     "regionalPhones": {
       "heading": "直接致电我们",
       "numbers": [
-        { "country": "印度", "value": "+91 98967 39100" },
-        { "country": "南非", "value": "+27 64 391 5941" },
-        { "country": "中国", "value": "+86 178 7676 3143" },
-        { "country": "香港", "value": "+852 5344 0344" }
+        {
+          "country": "印度",
+          "value": "+91 98967 39100"
+        },
+        {
+          "country": "南非",
+          "value": "+27 64 391 5941"
+        },
+        {
+          "country": "中国",
+          "value": "+86 178 7676 3143"
+        },
+        {
+          "country": "香港",
+          "value": "+852 5344 0344"
+        }
       ]
     }
   },
@@ -549,10 +573,22 @@
     "resourcesLabel": "资源",
     "officesLabel": "注册办事处",
     "offices": [
-      { "label": "印度", "value": "Kaithal, Haryana" },
-      { "label": "香港", "value": "九龙" },
-      { "label": "中国", "value": "广州" },
-      { "label": "南非", "value": "德班" }
+      {
+        "label": "印度",
+        "value": "Kaithal, Haryana"
+      },
+      {
+        "label": "香港",
+        "value": "九龙"
+      },
+      {
+        "label": "中国",
+        "value": "广州"
+      },
+      {
+        "label": "南非",
+        "value": "德班"
+      }
     ]
   },
   "newsletter": {
@@ -1199,5 +1235,17 @@
       "saveLabel": "收藏",
       "savedLabel": "已收藏"
     }
+  },
+  "extra": {
+    "checkedTitle": "我们团队核查的内容",
+    "checkedNote": "已记录 {n}/{total} 项核查。未完成的核查不会显示。",
+    "checkedOn": "核查日期：{date}",
+    "yourEmail": "您的邮箱",
+    "alertSearch": "有新产品符合此搜索时发邮件通知我",
+    "alertPrice": "此价格下降时发邮件通知我",
+    "alertCta": "通知我",
+    "alertNote": "我们会先发送邮件请您确认。您可以随时停止。",
+    "alertSent": "请查收邮件并确认您的邮箱，以开启提醒。",
+    "failed": "操作未成功。请检查邮箱地址，稍后再试。"
   }
 }

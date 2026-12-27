@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { checkMail, draftInboxReply, markRead, sendInboxReply, type Thread } from "@/lib/actions/inbox";
+import TemplatePicker from "@/components/admin/TemplatePicker";
 import { Badge, Button, Card, EmptyState, inputClass } from "@/components/admin/ui";
 
 const CHANNEL = { email: "Email", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp" } as const;
@@ -54,6 +55,7 @@ export default function InboxPanel({ threads }: { threads: Thread[] }) {
                 </div>
               ))}
             </div>
+            <TemplatePicker name={open.name} onPick={setReply} />
             <textarea aria-label="Your reply" rows={5} value={reply} onChange={(e) => setReply(e.target.value)} className={inputClass} placeholder="Your reply" />
             <div className="flex gap-2">
               <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(async () => { const r = await draftInboxReply(open.channel, open.thread); if (r.body) setReply(r.body); return r.error ?? null; })}>Draft with AI</Button>

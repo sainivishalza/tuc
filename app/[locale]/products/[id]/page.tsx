@@ -14,6 +14,8 @@ import SaveProductButton from "@/components/SaveProductButton";
 import PriceTag from "@/components/PriceTag";
 import CurrencySelector from "@/components/CurrencySelector";
 import { getPublicProductById } from "@/lib/actions/supplierProducts";
+import { flagOn } from "@/lib/flagStore";
+import AlertBox from "@/components/AlertBox";
 import { localeAlternates } from "@/lib/hreflang";
 import { jsonLdHtml } from "@/lib/jsonLd";
 
@@ -40,7 +42,7 @@ export default async function ProductDetailPage({
   params: Promise<{ locale: Locale; id: string }>;
 }) {
   const { locale, id } = await params;
-  const [dict, product] = await Promise.all([getDictionary(locale), getPublicProductById(id)]);
+  const [alertsOn, dict, product] = await Promise.all([flagOn("alerts"), getDictionary(locale), getPublicProductById(id)]);
   const t = dict.products.detail;
   if (!product) notFound();
 
@@ -174,6 +176,8 @@ export default async function ProductDetailPage({
                     </div>
                   </div>
                 )}
+
+                {alertsOn && product.price_tiers.length > 0 && <AlertBox t={dict.extra} title={dict.extra.alertPrice} request={{ locale, productId: product.id }} />}
 
                 <div className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-6 sm:grid-cols-3">
                   {product.moq && <Info label={t.moqLabel} value={product.moq} />}

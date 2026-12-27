@@ -281,10 +281,22 @@
       "heading": "Скачать профили наших компаний",
       "subtitle": "Полный профиль каждой зарегистрированной компании группы — сведения о компании, регистрационные документы и контактная информация — готов к скачиванию и передаче.",
       "items": [
-        { "label": "Индия", "file": "/profiles/india-company-profile.pdf" },
-        { "label": "Гонконг", "file": "/profiles/hong-kong-company-profile.pdf" },
-        { "label": "Китай", "file": "/profiles/china-company-profile.pdf" },
-        { "label": "Южная Африка", "file": "/profiles/south-africa-company-profile.pdf" }
+        {
+          "label": "Индия",
+          "file": "/profiles/india-company-profile.pdf"
+        },
+        {
+          "label": "Гонконг",
+          "file": "/profiles/hong-kong-company-profile.pdf"
+        },
+        {
+          "label": "Китай",
+          "file": "/profiles/china-company-profile.pdf"
+        },
+        {
+          "label": "Южная Африка",
+          "file": "/profiles/south-africa-company-profile.pdf"
+        }
       ]
     }
   },
@@ -315,10 +327,22 @@
     "regionalPhones": {
       "heading": "Позвоните нам напрямую",
       "numbers": [
-        { "country": "Индия", "value": "+91 98967 39100" },
-        { "country": "Южная Африка", "value": "+27 64 391 5941" },
-        { "country": "Китай", "value": "+86 178 7676 3143" },
-        { "country": "Гонконг", "value": "+852 5344 0344" }
+        {
+          "country": "Индия",
+          "value": "+91 98967 39100"
+        },
+        {
+          "country": "Южная Африка",
+          "value": "+27 64 391 5941"
+        },
+        {
+          "country": "Китай",
+          "value": "+86 178 7676 3143"
+        },
+        {
+          "country": "Гонконг",
+          "value": "+852 5344 0344"
+        }
       ]
     }
   },
@@ -549,10 +573,22 @@
     "resourcesLabel": "Ресурсы",
     "officesLabel": "Зарегистрированные офисы",
     "offices": [
-      { "label": "Индия", "value": "Кайтал, Харьяна" },
-      { "label": "Гонконг", "value": "Коулун" },
-      { "label": "Китай", "value": "Гуанчжоу" },
-      { "label": "Южная Африка", "value": "Дурбан" }
+      {
+        "label": "Индия",
+        "value": "Кайтал, Харьяна"
+      },
+      {
+        "label": "Гонконг",
+        "value": "Коулун"
+      },
+      {
+        "label": "Китай",
+        "value": "Гуанчжоу"
+      },
+      {
+        "label": "Южная Африка",
+        "value": "Дурбан"
+      }
     ]
   },
   "newsletter": {
@@ -1199,5 +1235,17 @@
       "saveLabel": "Сохранить",
       "savedLabel": "Сохранено"
     }
+  },
+  "extra": {
+    "checkedTitle": "Что проверила наша команда",
+    "checkedNote": "Записано проверок: {n} из {total}. Невыполненные проверки не показываются.",
+    "checkedOn": "проверено {date}",
+    "yourEmail": "Ваш email",
+    "alertSearch": "Сообщить о новых товарах по этому запросу",
+    "alertPrice": "Сообщить, если цена снизится",
+    "alertCta": "Сообщить",
+    "alertNote": "Сначала мы попросим подтвердить адрес по почте. Отписаться можно в любой момент.",
+    "alertSent": "Проверьте почту и подтвердите адрес, чтобы включить уведомление.",
+    "failed": "Не получилось. Проверьте адрес и попробуйте позже."
   }
 }

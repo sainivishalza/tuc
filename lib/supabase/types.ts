@@ -469,11 +469,12 @@ export interface SupplierProduct {
   sample_available: boolean;
   sample_price: number | null;
   port_of_shipment: string | null;
-  /** A visibility toggle the supplier/admin controls directly — not an
-   * approval queue. Products go live immediately on save; there is no
-   * moderation gate on this table (deliberately decided against, unlike
-   * suppliers/sourcing_requests). */
+  /** A visibility toggle the supplier/admin controls directly. The
+   * approval of a new product is separate: see review_status. */
   status: SupplierProductStatus;
+  /** A new product waits here for the owner's yes before buyers can see it. */
+  review_status: "pending" | "approved" | "rejected";
+  approved_at: string | null;
   /** Separate from `status` (which is a visibility toggle) — this is a
    * fulfillment signal buyers actually care about when comparing
    * products: can they ship from stock, or does this need a production

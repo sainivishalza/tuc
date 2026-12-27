@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { draftReply, sendReply, type ReplyKind } from "@/lib/actions/replyDrafts";
+import TemplatePicker from "@/components/admin/TemplatePicker";
 import { Button, inputClass, labelClass } from "@/components/admin/ui";
 
 /** Writes a draft, lets the person change it, and sends only when they press Send and confirm. */
 export default function ReplyDraft({ kind, id }: { kind: ReplyKind; id: string }) {
-  const [draft, setDraft] = useState<{ to: string; subject: string; body: string; writtenBy: string } | null>(null);
+  const [draft, setDraft] = useState<{ to: string; name: string; subject: string; body: string; writtenBy: string } | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const run = (work: () => Promise<void>) =>
@@ -29,6 +30,7 @@ export default function ReplyDraft({ kind, id }: { kind: ReplyKind; id: string }
       {draft && (
         <>
           <p className="text-xs text-gray-500">To {draft.to} · {draft.writtenBy}</p>
+          <TemplatePicker name={draft.name} onPick={(body) => setDraft({ ...draft, body })} />
           <div>
             <label className={labelClass} htmlFor={`reply-subject-${id}`}>Subject</label>
             <input id={`reply-subject-${id}`} value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} className={inputClass} />

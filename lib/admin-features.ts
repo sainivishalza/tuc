@@ -29,6 +29,9 @@ import {
   KeyRound,
   Bot,
   Search,
+  ListTodo,
+  MessageSquareQuote,
+  ToggleRight,
 } from "lucide-react";
 
 export interface AdminFeature {
@@ -45,6 +48,27 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "Tasks",
+    description: "Who to contact today, and what each person has to do.",
+    href: "/admin/tasks",
+    status: "live",
+    icon: ListTodo,
+  },
+  {
+    title: "Saved replies",
+    description: "Texts you use often, ready to pick when you answer a customer.",
+    href: "/admin/templates",
+    status: "live",
+    icon: MessageSquareQuote,
+  },
+  {
+    title: "Switches",
+    description: "Turn on the features that write to customers or post outside. All start off.",
+    href: "/admin/switches",
+    status: "live",
+    icon: ToggleRight,
+  },
   {
     title: "Searches",
     description: "What visitors search for, and what they did not find.",
@@ -190,7 +214,7 @@ export const adminFeatures: AdminFeature[] = [
   {
     title: "Products",
     description:
-      "Individual product listings from every approved supplier — title, photos, quantity-break pricing, MOQ, and more. Goes live immediately when a supplier adds one; edit or deactivate any listing here.",
+      "Individual product listings from every approved supplier — title, photos, quantity-break pricing, MOQ, and more. A new one waits for your approval; edit or deactivate any listing here.",
     href: "/admin/products",
     status: "live",
     icon: Package,

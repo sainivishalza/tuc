@@ -1,11 +1,27 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { DEFAULT_CURRENCY } from "@/lib/currency";
+import type { Rates } from "@/lib/rates";
 
 const STORAGE_KEY = "uc_display_currency";
 const listeners = new Set<() => void>();
 let cached: string | null = null;
+let rates: Rates | null = null;
+let asked = false;
+
+/** Asked once, and only when the visitor looks at another currency. */
+function loadRates() {
+  if (asked) return;
+  asked = true;
+  fetch("/api/rates")
+    .then((r) => r.json())
+    .then((d) => {
+      rates = d.rates ?? null;
+      for (const listener of listeners) listener();
+    })
+    .catch(() => {});
+}
 
 function readCurrency(): string {
   try {
@@ -44,6 +60,10 @@ function writeCurrency(code: string) {
  * across every PriceTag on the page via useSyncExternalStore. */
 export function useCurrency() {
   const currency = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const today = useSyncExternalStore(subscribe, () => rates, () => null);
   const setCurrency = useCallback((code: string) => writeCurrency(code), []);
-  return { currency, setCurrency };
+  useEffect(() => {
+    if (currency !== DEFAULT_CURRENCY) loadRates();
+  }, [currency]);
+  return { currency, setCurrency, rate: today?.[currency] };
 }

@@ -2,7 +2,8 @@ export interface CurrencyOption {
   code: string;
   symbol: string;
   name: string;
-  /** Units of this currency per 1 USD. Static and approximate — this
+  /** Units of this currency per 1 USD. The fallback when the daily
+   * rate (lib/rates.ts) is not available — this
    * site quotes and invoices in USD; the conversion is a reference
    * estimate for browsing only, not a live rate for payment. Update
    * periodically if it drifts noticeably from real rates. */
@@ -25,16 +26,16 @@ export function getCurrency(code: string): CurrencyOption {
   return CURRENCIES.find((c) => c.code === code) ?? CURRENCIES[0];
 }
 
-export function convertFromUsd(amountUsd: number, code: string): number {
-  return amountUsd * getCurrency(code).rate;
+export function convertFromUsd(amountUsd: number, code: string, rate = getCurrency(code).rate): number {
+  return amountUsd * rate;
 }
 
 /** Whole-dollar-style rounding for the converted figure — this is a
  * browsing estimate, not an invoice, so cents of precision on a
  * converted currency would be false confidence. */
-export function formatCurrency(amountUsd: number, code: string): string {
+export function formatCurrency(amountUsd: number, code: string, rate?: number): string {
   const currency = getCurrency(code);
-  const converted = convertFromUsd(amountUsd, code);
+  const converted = convertFromUsd(amountUsd, code, rate);
   const decimals = converted >= 100 ? 0 : 2;
   return `${currency.symbol}${converted.toFixed(decimals)}`;
 }

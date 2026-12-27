@@ -20,6 +20,9 @@ import { requirePortalEmail } from "@/lib/portalAuth";
 import { createClientToken } from "@/lib/clientLinks";
 import { referralCodeFor } from "@/lib/referrals";
 import { getPortalClient, getPortalShipments, getPortalQuoteRequests } from "@/lib/actions/portal";
+import { getMySamples } from "@/lib/actions/samples";
+import { SAMPLE_LABELS } from "@/lib/crm/samples";
+import OrderSteps from "@/components/portal/OrderSteps";
 import { logout } from "@/app/portal/logout/actions";
 import { STATUS_LABELS, STATUS_COLORS } from "@/lib/shipmentStatus";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -98,7 +101,8 @@ const FEATURES = [
 
 export default async function PortalPage() {
   const email = await requirePortalEmail();
-  const [client, shipments, quoteRequests] = await Promise.all([
+  const [samples, client, shipments, quoteRequests] = await Promise.all([
+    getMySamples(),
     getPortalClient(email),
     getPortalShipments(email),
     getPortalQuoteRequests(email),
@@ -186,6 +190,7 @@ export default async function PortalPage() {
                   >
                     {STATUS_LABELS[s.status]}
                   </span>
+                  <OrderSteps shipment={s} />
                 </Link>
               ))}
             </div>
@@ -217,6 +222,12 @@ export default async function PortalPage() {
                       <a href={`/quote/${createClientToken("quote", q.id)}`} className="text-xs font-semibold underline">View quote</a>
                     )}
                   </div>
+
+                  {samples[q.id]?.map((s) => (
+                    <p key={s.id} className="mt-3 border-t border-border pt-3 text-xs">
+                      <span className="font-semibold">Sample: {s.product}</span> · {SAMPLE_LABELS[s.status]}{s.tracking_number ? ` · tracking ${s.tracking_number}` : ""}
+                    </p>
+                  ))}
 
                   {q.items && q.items.length > 0 && (
                     <div className="mt-4 overflow-x-auto rounded-xl border border-border">

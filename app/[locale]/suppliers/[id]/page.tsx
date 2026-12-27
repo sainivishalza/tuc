@@ -15,6 +15,8 @@ import { getApprovedSupplierById } from "@/lib/actions/suppliers";
 import { getProductsBySupplier } from "@/lib/actions/supplierProducts";
 import { getApprovedReviewsForSupplier } from "@/lib/actions/supplierReviews";
 import { getCompletedDealCount } from "@/lib/actions/sourcingRequests";
+import { getSupplierPassport } from "@/lib/actions/supplierChecks";
+import { CHECKS } from "@/lib/supplierChecks";
 import { localeAlternates } from "@/lib/hreflang";
 import { jsonLdHtml } from "@/lib/jsonLd";
 
@@ -41,7 +43,8 @@ export default async function SupplierDetailPage({
   params: Promise<{ locale: Locale; id: string }>;
 }) {
   const { locale, id } = await params;
-  const [dict, supplier, products, reviewSummary, completedDeals] = await Promise.all([
+  const [passport, dict, supplier, products, reviewSummary, completedDeals] = await Promise.all([
+    getSupplierPassport(id),
     getDictionary(locale),
     getApprovedSupplierById(id),
     getProductsBySupplier(id),
@@ -160,6 +163,21 @@ export default async function SupplierDetailPage({
 
                 {supplier.bio && (
                   <p className="mt-5 whitespace-pre-wrap text-sm leading-relaxed text-muted">{supplier.bio}</p>
+                )}
+
+                {passport.length > 0 && (
+                  <section className="mt-6 rounded-xl border border-border p-4">
+                    <h2 className="text-sm font-semibold">{dict.extra.checkedTitle}</h2>
+                    <ul className="mt-3 flex flex-col gap-2 text-sm">
+                      {passport.map((c) => (
+                        <li key={c.key} className="flex items-start gap-2">
+                          <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-accent" />
+                          <span>{CHECKS[c.key][locale]} <span className="text-xs text-muted">{dict.extra.checkedOn.replace("{date}", new Date(c.on).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }))}</span></span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-xs text-muted">{dict.extra.checkedNote.replace("{n}", String(passport.length)).replace("{total}", String(Object.keys(CHECKS).length))}</p>
+                  </section>
                 )}
 
                 {supplier.gallery_urls.length > 0 && (

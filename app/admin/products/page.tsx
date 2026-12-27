@@ -20,7 +20,7 @@ export default async function ProductsAdminPage({
     <AdminShell current="/admin/products">
       <PageHeader
         title="Products"
-        subtitle={`${products.length} product${products.length === 1 ? "" : "s"} across all suppliers. Products go live immediately when a supplier adds them — edit or deactivate any listing here.`}
+        subtitle={`${products.length} product${products.length === 1 ? "" : "s"} across all suppliers. A new product waits for your approval before buyers see it.`}
       />
       <ProductsTable products={products} initialSearch={q ?? ""} />
     </AdminShell>

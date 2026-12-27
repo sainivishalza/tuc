@@ -10,6 +10,7 @@ import SaveProductButton from "@/components/SaveProductButton";
 import PriceTag from "@/components/PriceTag";
 import CurrencySelector from "@/components/CurrencySelector";
 import { useSavedProducts } from "@/lib/savedProducts";
+import AlertBox from "@/components/AlertBox";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 
@@ -114,11 +115,13 @@ export default function ProductsCatalogBoard({
   locale,
   products,
   categories,
+  alertsOn,
 }: {
   dict: Dictionary;
   locale: Locale;
   products: PublicSupplierProduct[];
   categories: SourcingCategory[];
+  alertsOn: boolean;
 }) {
   const t = dict.products.catalog;
   const [search, setSearch] = useState("");
@@ -301,6 +304,8 @@ export default function ProductsCatalogBoard({
           ))}
         </div>
       )}
+
+      {alertsOn && (search.trim() || categoryFilter || priceMax) && <AlertBox t={dict.extra} title={dict.extra.alertSearch} request={{ locale, query: search, categoryId: categoryFilter, maxPrice: priceMax }} />}
 
       {compareIds.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur sm:px-6">

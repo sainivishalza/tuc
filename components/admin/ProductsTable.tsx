@@ -6,17 +6,20 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Search, PackageX } from "lucide-react";
 import type { AdminSupplierProduct } from "@/lib/actions/supplierProducts";
-import { Badge, EmptyState, inputClass } from "@/components/admin/ui";
+import { reviewProduct } from "@/lib/actions/supplierProducts";
+import { useRun } from "@/components/admin/useRun";
+import { Badge, Button, EmptyState, inputClass } from "@/components/admin/ui";
 
 export default function ProductsTable({ products, initialSearch = "" }: { products: AdminSupplierProduct[]; initialSearch?: string }) {
   const router = useRouter();
+  const { message, isPending, run } = useRun();
   const [search, setSearch] = useState(initialSearch);
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive" | "pending" | "rejected">(products.some((p) => p.review_status === "pending") && !initialSearch ? "pending" : "all");
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
-      if (statusFilter !== "all" && p.status !== statusFilter) return false;
+      if (statusFilter === "pending" || statusFilter === "rejected" ? p.review_status !== statusFilter : statusFilter !== "all" && p.status !== statusFilter) return false;
       if (!q) return true;
       return (
         p.title.toLowerCase().includes(q) ||
@@ -38,13 +41,16 @@ export default function ProductsTable({ products, initialSearch = "" }: { produc
             className={`${inputClass} py-2 pl-9`}
           />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className={`${inputClass} w-auto py-2`}>
+        <select aria-label="Status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className={`${inputClass} w-auto py-2`}>
           <option value="all">All statuses</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
+          <option value="pending">Waiting for approval</option>
+          <option value="rejected">Refused</option>
         </select>
       </div>
 
+      {message && <p role="status" className="text-sm text-red-700">{message}</p>}
       {filtered.length === 0 ? (
         <EmptyState icon={PackageX}>No products match your filters.</EmptyState>
       ) : (
@@ -89,7 +95,12 @@ export default function ProductsTable({ products, initialSearch = "" }: { produc
                       <td className="px-3 py-3 text-gray-500">{p.category_name ?? "—"}</td>
                       <td className="px-3 py-3 font-medium text-gray-900">{low !== null ? `$${low}${p.price_unit ? ` / ${p.price_unit}` : ""}` : "—"}</td>
                       <td className="px-3 py-3">
-                        <Badge tone={p.status === "active" ? "success" : "neutral"}>{p.status}</Badge>
+                        <span className="flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                          <Badge tone={p.status === "active" ? "success" : "neutral"}>{p.status}</Badge>
+                          {p.review_status === "rejected" && <Badge tone="danger">Refused</Badge>}
+                          {p.review_status !== "approved" && <Button size="sm" disabled={isPending} onClick={() => run(() => reviewProduct(p.id, "approved"))}>Approve</Button>}
+                          {p.review_status === "pending" && <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(() => reviewProduct(p.id, "rejected"))}>Refuse</Button>}
+                        </span>
                       </td>
                     </tr>
                   );

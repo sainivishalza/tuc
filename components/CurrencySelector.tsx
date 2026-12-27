@@ -52,6 +52,7 @@ export default function CurrencySelector() {
               {c.symbol} {c.code} — {c.name}
             </button>
           ))}
+          <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="block px-3 py-2 text-[11px] text-muted underline">Rates By Exchange Rate API</a>
         </div>
       )}
     </div>

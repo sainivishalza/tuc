@@ -2,6 +2,7 @@
 import "server-only";
 import { runAgent } from "@/lib/agent/run";
 import { recordCronRun } from "@/lib/cronHealth";
+import { runDueJobs } from "@/lib/dailyJobs";
 
 let busy = false;
 
@@ -14,6 +15,7 @@ export async function agentTick(): Promise<void> {
   } catch (err) {
     await recordCronRun("agent", false, err instanceof Error ? err.message : "failed").catch(() => undefined);
   } finally {
+    await runDueJobs().catch((err) => console.error("[daily]", err));
     busy = false;
   }
 }

@@ -6,6 +6,7 @@ import { requireAdminAction } from "@/lib/adminAuth";
 import { requireSupplierEmailAction } from "@/lib/supplierAuth";
 import { processGalleryUpload } from "@/lib/supplierFileUpload";
 import { parseCsv } from "@/lib/csv";
+import { isApproved, reviewAfterEdit } from "@/lib/productReview";
 import type { SupplierProduct, PublicSupplierProduct, PriceTier } from "@/lib/supabase/types";
 
 function revalidateProductPaths(supplierId?: string, productId?: string) {
@@ -125,7 +126,7 @@ export async function createProduct(
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase
     .from("supplier_products")
-    .insert({ supplier_id: supplierId, ...buildProductFields(input, galleryResult.urls, parsePriceTiers(formData.get("price_tiers"))) })
+    .insert({ supplier_id: supplierId, review_status: "pending", ...buildProductFields(input, galleryResult.urls, parsePriceTiers(formData.get("price_tiers"))) })
     .select("id")
     .single();
   if (error) return { success: false, error: "Something went wrong. Please try again." };
@@ -215,6 +216,7 @@ export async function bulkImportProducts(csvText: string): Promise<BulkProductIm
       sample_price: toNumber(get(row, "sample_price")),
       port_of_shipment: get(row, "port_of_shipment") || null,
       status: "active",
+      review_status: "pending",
       stock_status: toStockStatus(get(row, "stock_status")),
     });
   }
@@ -242,7 +244,7 @@ export async function updateProduct(
   if (!input.title.trim()) return { success: false, error: "Title is required." };
 
   const supabase = getSupabaseAdminClient();
-  const { data: existing } = await supabase.from("supplier_products").select("supplier_id").eq("id", id).maybeSingle();
+  const { data: existing } = await supabase.from("supplier_products").select("supplier_id, title, description, image_urls, review_status").eq("id", id).maybeSingle();
   if (!existing || existing.supplier_id !== supplierId) {
     return { success: false, error: "You can only edit your own products." };
   }
@@ -256,6 +258,7 @@ export async function updateProduct(
     .from("supplier_products")
     .update({
       ...buildProductFields(input, galleryResult.urls, parsePriceTiers(formData.get("price_tiers"))),
+      review_status: reviewAfterEdit(existing, { title: input.title.trim(), description: input.description.trim() || null, image_urls: galleryResult.urls }),
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
@@ -290,7 +293,7 @@ async function fetchActiveApprovedProducts(): Promise<{ product: SupplierProduct
   if (error || !products) return [];
   const approvedMap = new Map((suppliers ?? []).map((s) => [s.id as string, s.company_name as string]));
   return (products as SupplierProduct[])
-    .filter((p) => approvedMap.has(p.supplier_id))
+    .filter((p) => approvedMap.has(p.supplier_id) && isApproved(p))
     .map((p) => ({ product: p, supplierName: approvedMap.get(p.supplier_id)! }));
 }
 
@@ -346,7 +349,7 @@ export async function getProductsBySupplier(supplierId: string): Promise<PublicS
     categoryMap(),
   ]);
 
-  return ((products ?? []) as SupplierProduct[]).map((p) => ({
+  return ((products ?? []) as SupplierProduct[]).filter(isApproved).map((p) => ({
     ...p,
     category_name: p.category_id ? cats.get(p.category_id) ?? null : null,
     supplier_company_name: supplier.company_name as string,
@@ -419,6 +422,14 @@ export async function adminUpdateProduct(id: string, input: ProductFormInput, fo
   if (error) throw new Error(error.message);
 
   revalidateProductPaths(existing.supplier_id as string, id);
+}
+
+export async function reviewProduct(id: string, review: "approved" | "rejected"): Promise<void> {
+  await requireAdminAction();
+  if (review !== "approved" && review !== "rejected") throw new Error("Unknown answer.");
+  const { data, error } = await getSupabaseAdminClient().from("supplier_products").update({ review_status: review, ...(review === "approved" ? { approved_at: new Date().toISOString() } : {}) }).eq("id", id).select("supplier_id").maybeSingle();
+  if (error) throw new Error(error.message);
+  revalidateProductPaths(data?.supplier_id as string | undefined, id);
 }
 
 export async function adminDeleteProduct(id: string): Promise<void> {

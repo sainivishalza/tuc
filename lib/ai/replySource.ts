@@ -38,7 +38,7 @@ export async function source(kind: ReplyKind, id: string): Promise<Source | null
   };
 }
 
-export async function writeDraft(request: Source): Promise<{ to: string; subject: string; body: string; writtenBy: string }> {
+export async function writeDraft(request: Source): Promise<{ to: string; name: string; subject: string; body: string; writtenBy: string }> {
   const answer = await askAi(replyMessages({ customer: request.name, asked: request.asked }));
-  return { to: request.email, subject: request.subject, body: frameReply(request.name, answer?.text ?? PLAIN_REPLY), writtenBy: answer?.provider ?? "No AI service answered: this is the standard text." };
+  return { to: request.email, name: request.name, subject: request.subject, body: frameReply(request.name, answer?.text ?? PLAIN_REPLY), writtenBy: answer?.provider ?? "No AI service answered: this is the standard text." };
 }

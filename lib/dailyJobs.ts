@@ -1,0 +1,27 @@
+/** Work done once a day inside the site's own process. Each job's last run is kept, so a restart does not repeat it. */
+import "server-only";
+import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { recordCronRun } from "@/lib/cronHealth";
+import { runAlerts } from "@/lib/alerts/run";
+
+const HOURS = 3_600_000;
+const JOBS: { name: string; everyHours: number; run: () => Promise<unknown> }[] = [{ name: "alerts", everyHours: 23, run: runAlerts }];
+
+export async function runDueJobs(now = Date.now()): Promise<string[]> {
+  const { data, error } = await getSupabaseAdminClient().from("cron_runs").select("name, last_run_at").in("name", JOBS.map((j) => j.name));
+  // Without knowing what already ran, running again could write to people twice.
+  if (error) return [];
+  const last = new Map((data ?? []).map((r) => [String(r.name), new Date(r.last_run_at).getTime()]));
+  const ran: string[] = [];
+  for (const job of JOBS) {
+    if (now - (last.get(job.name) ?? 0) < job.everyHours * HOURS) continue;
+    try {
+      await job.run();
+      await recordCronRun(job.name, true);
+    } catch (err) {
+      await recordCronRun(job.name, false, err instanceof Error ? err.message : "failed");
+    }
+    ran.push(job.name);
+  }
+  return ran;
+}

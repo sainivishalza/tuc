@@ -6,6 +6,7 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import ProductsCatalogBoard from "@/components/ProductsCatalogBoard";
 import { getPublicProducts } from "@/lib/actions/supplierProducts";
 import { getAllCategories } from "@/lib/actions/sourcingRequests";
+import { flagOn } from "@/lib/flagStore";
 import { localeAlternates } from "@/lib/hreflang";
 
 export function generateStaticParams() {
@@ -37,7 +38,8 @@ export default async function ProductsCatalogPage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  const [dict, products, categories] = await Promise.all([
+  const [alertsOn, dict, products, categories] = await Promise.all([
+    flagOn("alerts"),
     getDictionary(locale),
     getPublicProducts(),
     getAllCategories(),
@@ -60,7 +62,7 @@ export default async function ProductsCatalogPage({
 
         <section className="px-4 pb-20 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <ProductsCatalogBoard dict={dict} locale={locale} products={products} categories={categories} />
+            <ProductsCatalogBoard dict={dict} locale={locale} products={products} categories={categories} alertsOn={alertsOn} />
           </div>
         </section>
       </main>

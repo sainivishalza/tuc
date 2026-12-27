@@ -7,6 +7,8 @@ import { getAllCategories } from "@/lib/actions/sourcingRequests";
 import { getMessagesForSupplier } from "@/lib/actions/supplierMessages";
 import SupplierEditForm from "@/components/admin/SupplierEditForm";
 import SupplierMessageThread from "@/components/admin/SupplierMessageThread";
+import SupplierChecksPanel from "@/components/admin/SupplierChecksPanel";
+import { getSupplierChecks } from "@/lib/actions/supplierChecks";
 import AdminShell from "@/components/admin/AdminShell";
 import { BackLink, PageHeader, Card } from "@/components/admin/ui";
 
@@ -25,7 +27,8 @@ export default async function EditSupplierPage({
 
   if (!supplier) notFound();
 
-  const [categories, selectedCategoryIds, messages, referrer] = await Promise.all([
+  const [checks, categories, selectedCategoryIds, messages, referrer] = await Promise.all([
+    getSupplierChecks(id),
     getAllCategories(),
     getSupplierCategoryIds(id),
     getMessagesForSupplier(id),
@@ -61,6 +64,10 @@ export default async function EditSupplierPage({
 
       <Card className="max-w-3xl">
         <SupplierEditForm supplier={supplier} categories={categories} selectedCategoryIds={selectedCategoryIds} />
+      </Card>
+
+      <Card className="max-w-3xl">
+        <SupplierChecksPanel supplierId={id} checks={checks} />
       </Card>
 
       <Card className="max-w-3xl">

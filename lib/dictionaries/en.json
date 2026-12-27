@@ -281,10 +281,22 @@
       "heading": "Download Our Company Profiles",
       "subtitle": "A full profile for each registered entity in the group — business details, registration documents and contact information — ready to download and share.",
       "items": [
-        { "label": "India", "file": "/profiles/india-company-profile.pdf" },
-        { "label": "Hong Kong", "file": "/profiles/hong-kong-company-profile.pdf" },
-        { "label": "China", "file": "/profiles/china-company-profile.pdf" },
-        { "label": "South Africa", "file": "/profiles/south-africa-company-profile.pdf" }
+        {
+          "label": "India",
+          "file": "/profiles/india-company-profile.pdf"
+        },
+        {
+          "label": "Hong Kong",
+          "file": "/profiles/hong-kong-company-profile.pdf"
+        },
+        {
+          "label": "China",
+          "file": "/profiles/china-company-profile.pdf"
+        },
+        {
+          "label": "South Africa",
+          "file": "/profiles/south-africa-company-profile.pdf"
+        }
       ]
     }
   },
@@ -315,10 +327,22 @@
     "regionalPhones": {
       "heading": "Call Us Directly",
       "numbers": [
-        { "country": "India", "value": "+91 98967 39100" },
-        { "country": "South Africa", "value": "+27 64 391 5941" },
-        { "country": "China", "value": "+86 178 7676 3143" },
-        { "country": "Hong Kong", "value": "+852 5344 0344" }
+        {
+          "country": "India",
+          "value": "+91 98967 39100"
+        },
+        {
+          "country": "South Africa",
+          "value": "+27 64 391 5941"
+        },
+        {
+          "country": "China",
+          "value": "+86 178 7676 3143"
+        },
+        {
+          "country": "Hong Kong",
+          "value": "+852 5344 0344"
+        }
       ]
     }
   },
@@ -549,10 +573,22 @@
     "resourcesLabel": "Resources",
     "officesLabel": "Registered Offices",
     "offices": [
-      { "label": "India", "value": "Kaithal, Haryana" },
-      { "label": "Hong Kong", "value": "Kowloon" },
-      { "label": "China", "value": "Guangzhou" },
-      { "label": "South Africa", "value": "Durban" }
+      {
+        "label": "India",
+        "value": "Kaithal, Haryana"
+      },
+      {
+        "label": "Hong Kong",
+        "value": "Kowloon"
+      },
+      {
+        "label": "China",
+        "value": "Guangzhou"
+      },
+      {
+        "label": "South Africa",
+        "value": "Durban"
+      }
     ]
   },
   "newsletter": {
@@ -1199,5 +1235,17 @@
       "saveLabel": "Save",
       "savedLabel": "Saved"
     }
+  },
+  "extra": {
+    "checkedTitle": "What our team checked",
+    "checkedNote": "{n} of {total} checks recorded. A check we have not done is not shown.",
+    "checkedOn": "checked on {date}",
+    "yourEmail": "Your email",
+    "alertSearch": "Email me when a new product matches this search",
+    "alertPrice": "Email me if this price drops",
+    "alertCta": "Notify me",
+    "alertNote": "We first ask you to confirm by email. You can stop at any time.",
+    "alertSent": "Check your inbox and confirm your address to turn this on.",
+    "failed": "That did not work. Check your email address and try again later."
   }
 }

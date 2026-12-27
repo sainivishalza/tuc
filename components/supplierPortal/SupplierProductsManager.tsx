@@ -354,7 +354,7 @@ export default function SupplierProductsManager({
       {products.length === 0 ? (
         <div className="glass-strong flex flex-col items-center gap-3 rounded-2xl p-10 text-center text-sm text-muted">
           <PackageX size={28} className="text-muted" />
-          No products yet — add your first one to appear in the public catalog.
+          No products yet — add your first one. We check it before it appears in the public catalog.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -373,10 +373,10 @@ export default function SupplierProductsManager({
                 <p className="truncate text-sm font-semibold">{p.title}</p>
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                    p.status === "active" ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"
+                    p.status === "active" && p.review_status === "approved" ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"
                   }`}
                 >
-                  {p.status}
+                  {p.review_status === "pending" ? "Waiting for approval" : p.review_status === "rejected" ? "Not approved" : p.status}
                 </span>
               </div>
               <p className="text-xs text-muted">{formatPriceRange(p.price_tiers, p.price_unit)}</p>

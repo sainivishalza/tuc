@@ -2,7 +2,7 @@
 import { createHmac } from "node:crypto";
 import { safeCompare } from "@/lib/adminAuth";
 
-export type LinkKind = "quote" | "review";
+export type LinkKind = "quote" | "review" | "alert";
 const DAYS = 90;
 
 function sign(payload: string): string | null {
@@ -10,8 +10,8 @@ function sign(payload: string): string | null {
   return secret ? createHmac("sha256", `client-link:${secret}`).update(payload).digest("base64url") : null;
 }
 
-export function createClientToken(kind: LinkKind, id: string, now = Date.now()): string | null {
-  const payload = `${kind}.${id}.${now + DAYS * 86_400_000}`;
+export function createClientToken(kind: LinkKind, id: string, now = Date.now(), days = DAYS): string | null {
+  const payload = `${kind}.${id}.${now + days * 86_400_000}`;
   const signature = sign(payload);
   return signature ? `${payload}.${signature}` : null;
 }

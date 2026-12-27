@@ -49,7 +49,7 @@ export default function DealsBoard({ deals, owner, extras }: { deals: QuoteReque
                       {extra.referredBy && <p className="break-all">Referred by {extra.referredBy}</p>}
                       {extra.quoteLink && <ClientLink label="Quote link" url={extra.quoteLink} phone={deal.whatsapp} message={`Hello ${deal.name}, here is your quote from The Unique Choice:`} />}
                       {extra.reviewLink && <ClientLink label="Review link" url={extra.reviewLink} phone={deal.whatsapp} message={`Hello ${deal.name}, thank you for working with us. Would you leave a short review?`} />}
-                      {owner && <Link href={`/admin/deals/${deal.id}`} className="font-semibold underline">Compare supplier prices</Link>}
+                      {owner && <Link href={`/admin/deals/${deal.id}`} className="font-semibold underline">Prices and samples</Link>}
                       <ReplyDraft kind="quote" id={deal.id} />
                     </div>
                   )}
