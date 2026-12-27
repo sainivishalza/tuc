@@ -54,7 +54,7 @@ export default function AgentPanel({ enabled, searches, items }: { enabled: bool
             {item.kind === "reply" ? (
               <>
                 <p className="text-xs text-gray-500">Reply to {item.data.to} · {item.data.writtenBy}</p>
-                <input aria-label="Subject" value={draft.subject} onChange={(e) => change({ subject: e.target.value })} className={inputClass} />
+                {item.data.requestKind !== "inbox" && <input aria-label="Subject" value={draft.subject} onChange={(e) => change({ subject: e.target.value })} className={inputClass} />}
                 <textarea aria-label="Message" rows={8} value={draft.body} onChange={(e) => change({ body: e.target.value })} className={inputClass} />
               </>
             ) : (
@@ -63,7 +63,7 @@ export default function AgentPanel({ enabled, searches, items }: { enabled: bool
               </p>
             )}
             <div className="flex gap-2">
-              <Button size="sm" disabled={isPending} onClick={() => { if (item.kind === "company" || confirm(`Send this email to ${item.data.to}?`)) run(async () => (await approveAgentItem(item.id, draft.subject, draft.body)).message); }}>
+              <Button size="sm" disabled={isPending} onClick={() => { if (item.kind === "company" || confirm(`Send this message to ${item.data.to}?`)) run(async () => (await approveAgentItem(item.id, draft.subject, draft.body)).message); }}>
                 {item.kind === "reply" ? "Send" : "Add to prospects"}
               </Button>
               <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(async () => { await dismissAgentItem(item.id); return "Dismissed."; })}>Dismiss</Button>

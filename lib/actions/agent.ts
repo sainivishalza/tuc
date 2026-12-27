@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { sendReply } from "@/lib/actions/replyDrafts";
+import { sendInboxReply } from "@/lib/actions/inbox";
+import type { Channel } from "@/lib/inbox/types";
 import { addEmailProspect } from "@/lib/actions/emailCampaigns";
 import { runAgent, type AgentRun } from "@/lib/agent/run";
 
@@ -11,7 +13,7 @@ export interface AgentItem {
   id: string;
   kind: "reply" | "company";
   title: string;
-  data: { requestKind?: "quote" | "sourcing"; requestId?: string; to?: string; subject?: string; body?: string; writtenBy?: string; email?: string; page?: string; query?: string };
+  data: { requestKind?: "quote" | "sourcing" | "inbox"; channel?: Channel; thread?: string; requestId?: string; to?: string; subject?: string; body?: string; writtenBy?: string; email?: string; page?: string; query?: string };
 }
 
 export async function getAgentAdmin(): Promise<{ enabled: boolean; searches: string; items: AgentItem[] }> {
@@ -60,7 +62,8 @@ export async function approveAgentItem(id: string, subject: string, body: string
     await close(id, "done");
     return { ok: true, message: "Added to email prospects." };
   }
-  const result = await sendReply(item.data.requestKind!, item.data.requestId!, subject, body);
+  const { requestKind, requestId, channel, thread } = item.data;
+  const result = requestKind === "inbox" ? await sendInboxReply(channel!, thread!, body) : await sendReply(requestKind!, requestId!, subject, body);
   if (result.ok) await close(id, "done");
   return result;
 }

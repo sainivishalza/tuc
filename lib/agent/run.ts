@@ -4,7 +4,9 @@ import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { source, writeDraft, type ReplyKind } from "@/lib/ai/replySource";
 import { searchCompanies } from "@/lib/finder/search";
 import { fetchMail } from "@/lib/inbox/store";
-import { nextSearch, searchLines } from "@/lib/agent/plan";
+import { askAi } from "@/lib/ai/store";
+import { frameReply, replyMessages } from "@/lib/ai/replyDraft";
+import { awaitingReply, nextSearch, searchLines } from "@/lib/agent/plan";
 
 const DRAFTS_PER_RUN = 5;
 const REQUESTS: { kind: ReplyKind; table: string; status: string }[] = [
@@ -42,6 +44,30 @@ async function draftNewRequests(): Promise<number> {
   return made;
 }
 
+/** Drafts for inbox conversations still waiting. Mail from machines is left alone. */
+async function draftInbox(limit: number): Promise<number> {
+  const supabase = getSupabaseAdminClient();
+  const since = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const { data } = await supabase.from("inbox_messages").select("channel, thread, sender_name, direction, body, external_id, created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(300);
+  const rows = (data ?? []) as { channel: string; thread: string; sender_name: string; direction: string; body: string; external_id: string; created_at: string }[];
+  const waiting = awaitingReply(rows).filter((m) => !/no-?reply|mailer-daemon|notification|newsletter|postmaster/i.test(m.thread));
+  if (!waiting.length) return 0;
+  const { data: seen } = await supabase.from("agent_items").select("ref").eq("kind", "reply").in("ref", waiting.map((m) => `inbox:${m.external_id}`));
+  const known = new Set((seen ?? []).map((r) => String(r.ref)));
+  let made = 0;
+  for (const m of waiting) {
+    if (made >= limit) break;
+    if (known.has(`inbox:${m.external_id}`)) continue;
+    const asked = rows.filter((r) => r.channel === m.channel && r.thread === m.thread).slice(0, 8).reverse().map((r) => `${r.direction === "in" ? "Customer" : "Us"}: ${r.body}`);
+    const answer = await askAi(replyMessages({ customer: m.sender_name, asked }));
+    if (!answer) break;
+    const email = m.channel === "email";
+    const { error } = await supabase.from("agent_items").insert({ kind: "reply", ref: `inbox:${m.external_id}`, title: `${m.sender_name || m.thread}: ${m.body}`.slice(0, 200), data: { requestKind: "inbox", channel: m.channel, thread: m.thread, to: m.sender_name || m.thread, body: email ? frameReply(m.sender_name, answer.text) : answer.text, writtenBy: answer.provider } });
+    if (!error) made++;
+  }
+  return made;
+}
+
 async function findFromSearches(searches: string, cursor: number): Promise<{ companies: number; problem?: string }> {
   const next = nextSearch(searchLines(searches), cursor);
   if (!next) return { companies: 0 };
@@ -61,7 +87,8 @@ export async function runAgent(): Promise<AgentRun> {
   if (settings?.agent_enabled !== true) return { off: true, drafts: 0, companies: 0 };
   // New mail lands in the inbox on the same round. A mailbox not yet connected is not a fault.
   await fetchMail().catch(() => undefined);
-  const drafts = await draftNewRequests();
+  const requests = await draftNewRequests();
+  const drafts = requests + (await draftInbox(Math.max(0, DRAFTS_PER_RUN - requests)));
   const search = await findFromSearches(String(settings.agent_searches ?? ""), Number(settings.agent_search_cursor ?? 0));
   return { drafts, ...search };
 }
