@@ -21,7 +21,7 @@ export async function sendFormReminders(): Promise<number> {
   const { data } = await supabase.from("quote_drafts").select("*").is("reminded_at", null).lt("created_at", new Date(Date.now() - DAY).toISOString()).limit(200);
   let sent = 0;
   for (const draft of data ?? []) {
-    const { data: done } = await supabase.from("quote_requests").select("id").ilike("email", String(draft.email).replace(/[\\%_]/g, "\\$&")).gte("created_at", draft.created_at).limit(1);
+    const { data: done } = await supabase.from("quote_requests").select("id").eq("email", String(draft.email).toLowerCase()).gte("created_at", draft.created_at).limit(1);
     if (done?.length) {
       await supabase.from("quote_drafts").delete().eq("email", draft.email);
       continue;

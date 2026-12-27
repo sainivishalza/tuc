@@ -61,12 +61,6 @@ export default function SupplierLoginForm() {
             </form>
           )}
 
-          {state?.notRegistered && (
-            <Link href="/en/suppliers/register" className="btn-primary mt-4 w-full">
-              Apply as a Supplier
-              <ArrowRight size={16} />
-            </Link>
-          )}
         </div>
 
         <p className="mt-6 text-center text-sm text-muted">

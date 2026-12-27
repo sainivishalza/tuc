@@ -1,5 +1,7 @@
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { flagOn } from "@/lib/flagStore";
+import { plainName } from "@/lib/formFields";
 import { notifyQuoteRequestFollowUp, notifySourcingRequestFollowUp } from "@/lib/notify";
 
 // How long a request sits untouched before the customer gets one
@@ -16,6 +18,7 @@ const FOLLOW_UP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
  * get one reminder email each; followup_sent_at is then set so it never
  * fires twice for the same request. */
 export async function sendQuoteRequestFollowUps(): Promise<number> {
+  if (!(await flagOn("followUpEmails"))) return 0;
   const supabase = getSupabaseAdminClient();
   const cutoff = new Date(Date.now() - FOLLOW_UP_AFTER_MS).toISOString();
 
@@ -30,7 +33,7 @@ export async function sendQuoteRequestFollowUps(): Promise<number> {
 
   let sent = 0;
   for (const row of data) {
-    await notifyQuoteRequestFollowUp({ name: row.name, email: row.email, product: row.product });
+    await notifyQuoteRequestFollowUp({ name: plainName(row.name), email: row.email, product: row.product });
     const { error: updateError } = await supabase
       .from("quote_requests")
       .update({ followup_sent_at: new Date().toISOString() })
@@ -45,6 +48,7 @@ export async function sendQuoteRequestFollowUps(): Promise<number> {
  * customer posted a real requirement and heard nothing back, which is
  * exactly the silent-failure case this feature exists to catch. */
 export async function sendSourcingRequestFollowUps(): Promise<number> {
+  if (!(await flagOn("followUpEmails"))) return 0;
   const supabase = getSupabaseAdminClient();
   const cutoff = new Date(Date.now() - FOLLOW_UP_AFTER_MS).toISOString();
 
@@ -67,7 +71,7 @@ export async function sendSourcingRequestFollowUps(): Promise<number> {
   let sent = 0;
   for (const row of uninterested) {
     await notifySourcingRequestFollowUp({
-      customerName: row.customer_name,
+      customerName: plainName(row.customer_name),
       customerEmail: row.customer_email,
       title: row.title,
     });

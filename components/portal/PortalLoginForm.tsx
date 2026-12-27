@@ -65,12 +65,6 @@ export default function PortalLoginForm({ google, googleFailed }: { google: bool
           {google && !state?.message && <a href="/api/google-sign-in/start" className="btn-secondary mt-3 w-full">Sign in with Google</a>}
           {googleFailed && <p role="alert" className="mt-3 text-sm text-red-600">Google sign-in did not work. Please try again or use your email.</p>}
 
-          {state?.notRegistered && (
-            <Link href="/portal/register" className="btn-primary mt-4 w-full">
-              Create an account
-              <ArrowRight size={16} />
-            </Link>
-          )}
         </div>
 
         <p className="mt-6 text-center text-sm text-muted">

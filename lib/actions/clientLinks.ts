@@ -3,20 +3,19 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
-import { verifyClientToken } from "@/lib/clientLinks";
+import { takeAttempt } from "@/lib/rateLimit";
+import { openClientLink } from "@/lib/openClientLink";
 import { sendEmail } from "@/lib/email";
 import { replyHtml } from "@/lib/ai/replyDraft";
 
 async function slowDown(key: string): Promise<boolean> {
   const ip = (await headers()).get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
-  if (!(await checkRateLimit(`${key}:${ip}`)).allowed) return true;
-  await recordFailedAttempt(`${key}:${ip}`, { maxAttempts: 10, windowMs: 15 * 60_000 });
+  if (!(await takeAttempt(`${key}:${ip}`, { maxAttempts: 10, windowMs: 15 * 60_000 })).allowed) return true;
   return false;
 }
 
 export async function answerQuote(token: string, answer: "accepted" | "changes", note: string): Promise<{ ok: boolean; message: string }> {
-  const id = verifyClientToken("quote", token);
+  const id = await openClientLink("quote", token);
   if (!id || (answer !== "accepted" && answer !== "changes")) return { ok: false, message: "This link is no longer valid." };
   if (answer === "changes" && !note.trim()) return { ok: false, message: "Tell us what to change." };
   if (await slowDown("quote-answer")) return { ok: false, message: "Too many tries. Please wait a few minutes." };
@@ -37,7 +36,7 @@ export async function answerQuote(token: string, answer: "accepted" | "changes",
 }
 
 export async function submitReview(token: string, input: { quote: string; rating: number; company: string }): Promise<{ ok: boolean; message: string }> {
-  const id = verifyClientToken("review", token);
+  const id = await openClientLink("review", token);
   if (!id) return { ok: false, message: "This link is no longer valid." };
   const text = input.quote.trim().slice(0, 600);
   const rating = Math.trunc(Number(input.rating));

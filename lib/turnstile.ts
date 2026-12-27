@@ -1,4 +1,5 @@
 import "server-only";
+import { takeAttempt } from "@/lib/rateLimit";
 
 /**
  * Returns true (allow) when TURNSTILE_SECRET_KEY isn't configured yet —
@@ -19,13 +20,15 @@ export async function verifyTurnstileToken(token: string, ip: string): Promise<b
       // A hung Cloudflare call must never hold up form submission indefinitely.
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return true; // fail open — see note below
+    if (!res.ok) return outage();
     const data = (await res.json()) as { success?: boolean };
     return data.success === true;
   } catch {
-    // Fail open rather than closed: a Cloudflare outage or network hiccup
-    // shouldn't be able to take the whole form down. Rate limiting is the
-    // primary defense; Turnstile is an added layer, not the only one.
-    return true;
+    return outage();
   }
+}
+
+/** While Cloudflare cannot be asked, forms still work, but only a few times an hour for everyone together. */
+async function outage(): Promise<boolean> {
+  return (await takeAttempt("turnstile-down", { maxAttempts: 30, windowMs: 60 * 60_000 })).allowed;
 }

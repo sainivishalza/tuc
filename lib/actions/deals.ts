@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getViewer, requireStaffAction } from "@/lib/staff";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import type { QuoteRequest } from "@/lib/supabase/types";
+import { endAllSessions } from "@/lib/authMarks";
 import { createClientToken } from "@/lib/clientLinks";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { logChange } from "@/lib/adminLog";
@@ -45,6 +46,17 @@ export async function getDealExtras(): Promise<Record<string, DealExtra>> {
   return extras;
 }
 
+/** Switches off the quote and review links already sent for this deal. New ones made from now on work. */
+export async function stopClientLinks(id: string): Promise<{ message: string }> {
+  await requireAdminAction();
+  const results = await Promise.all([endAllSessions(`quote:${id}`), endAllSessions(`review:${id}`)]);
+  const error = results.find((r) => r.error)?.error;
+  if (error) return { message: error };
+  await logChange("Stopped a deal's old links", id);
+  revalidatePath("/admin/deals");
+  return { message: "The old links no longer work. Send a new one if needed." };
+}
+
 export async function getDeals(): Promise<QuoteRequest[]> {
   await requireStaffAction();
   const { data, error } = await getSupabaseAdminClient().from("quote_requests").select("*").order("created_at", { ascending: false }).limit(300);
@@ -76,8 +88,7 @@ export async function mergeClients(from: string, to: string): Promise<{ message:
   const [a, b] = [from.trim(), to.trim()];
   if (!validEmail(a.toLowerCase()) || !validEmail(b.toLowerCase()) || a.toLowerCase() === b.toLowerCase()) return { message: "Choose two different clients." };
   const supabase = getSupabaseAdminClient();
-  const exact = a.replace(/[\\%_]/g, "\\$&");
-  const { data, error } = await supabase.from("quote_requests").update({ email: b.toLowerCase() }).ilike("email", exact).select("id");
+  const { data, error } = await supabase.from("quote_requests").update({ email: b.toLowerCase() }).eq("email", a.toLowerCase()).select("id");
   if (error) return { message: error.message };
   const { data: notes } = await supabase.from("client_notes").select("email, notes").in("email", [a.toLowerCase(), b.toLowerCase()]);
   const moved = notes?.find((n) => n.email === a.toLowerCase())?.notes;

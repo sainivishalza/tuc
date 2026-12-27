@@ -1,13 +1,13 @@
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
+import { readJson } from "@/lib/readLimited";
 import { cleanTerm } from "@/lib/searchTerms";
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
-  if (!(await checkRateLimit(`search:${ip}`)).allowed) return new Response(null, { status: 429 });
-  await recordFailedAttempt(`search:${ip}`, { maxAttempts: 30, windowMs: 10 * 60_000 });
+  if (!(await takeAttempt(`search:${ip}`, { maxAttempts: 30, windowMs: 10 * 60_000 })).allowed) return new Response(null, { status: 429 });
 
-  const input = (await request.json().catch(() => null)) as { term?: unknown; results?: unknown } | null;
+  const input = await readJson(request, 2000);
   const term = cleanTerm(input?.term);
   if (term) {
     const supabase = getSupabaseAdminClient();

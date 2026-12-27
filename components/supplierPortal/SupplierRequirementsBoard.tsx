@@ -58,6 +58,7 @@ function RequirementCard({ request }: { request: SupplierVisibleSourcingRequest 
   const [interested, setInterested] = useState(request.already_interested);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
+  const [contact, setContact] = useState({ name: request.customer_name, email: request.customer_email, whatsapp: request.customer_whatsapp });
 
   function handleInterest() {
     setError("");
@@ -67,6 +68,7 @@ function RequirementCard({ request }: { request: SupplierVisibleSourcingRequest 
         setError(result.error ?? "Something went wrong.");
         return;
       }
+      if (result.contact) setContact(result.contact);
       setInterested(true);
     });
   }
@@ -108,12 +110,12 @@ function RequirementCard({ request }: { request: SupplierVisibleSourcingRequest 
           </p>
           <p className="flex items-center gap-1.5 text-emerald-800">
             <Mail size={12} />
-            {request.customer_name} — {request.customer_email}
+            {contact.name} — {contact.email}
           </p>
-          {request.customer_whatsapp && (
+          {contact.whatsapp && (
             <p className="mt-1 flex items-center gap-1.5 text-emerald-800">
               <Phone size={12} />
-              {request.customer_whatsapp}
+              {contact.whatsapp}
             </p>
           )}
         </div>

@@ -13,7 +13,6 @@ import { supplierScore } from "@/lib/supplierScore";
 import type { Supplier, SupplierProduct } from "@/lib/supabase/types";
 
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
-const plain = (email: string) => email.replace(/[\\%_]/g, "\\$&");
 
 async function agreementText(): Promise<string> {
   const { data } = await getSupabaseAdminClient().from("platform_settings").select("*").eq("id", "default").maybeSingle();
@@ -75,7 +74,7 @@ export async function getMyAgreement(): Promise<{ text: string; signedAt: string
   const email = await requireSupplierEmailAction();
   const text = await agreementText();
   const supabase = getSupabaseAdminClient();
-  const { data: supplier } = await supabase.from("suppliers").select("id").ilike("email", plain(email)).maybeSingle();
+  const { data: supplier } = await supabase.from("suppliers").select("id").eq("email", email.toLowerCase()).maybeSingle();
   if (!supplier || !text) return { text, signedAt: null, signedName: "" };
   const { data } = await supabase.from("supplier_agreements").select("signed_at, signed_name").eq("supplier_id", supplier.id).eq("agreement_hash", hash(text)).maybeSingle();
   return { text, signedAt: data?.signed_at ?? null, signedName: data?.signed_name ?? "" };
@@ -89,7 +88,7 @@ export async function signAgreement(signedName: string, shownText: string): Prom
   const text = await agreementText();
   if (!text || text !== shownText.trim()) return { ok: false, message: "The agreement has changed. Load the page again and read it." };
   const supabase = getSupabaseAdminClient();
-  const { data: supplier } = await supabase.from("suppliers").select("id").ilike("email", plain(email)).maybeSingle();
+  const { data: supplier } = await supabase.from("suppliers").select("id").eq("email", email.toLowerCase()).maybeSingle();
   if (!supplier) return { ok: false, message: "We couldn't find your supplier account." };
   const ip = (await headers()).get("x-forwarded-for")?.split(",").pop()?.trim() ?? "";
   const { error } = await supabase.from("supplier_agreements").upsert({ supplier_id: supplier.id, signed_name: name, agreement: text, agreement_hash: hash(text), ip }, { onConflict: "supplier_id,agreement_hash", ignoreDuplicates: true });

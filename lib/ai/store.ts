@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { unseal } from "@/lib/secretBox";
 import { askInOrder, type AiMessage, type AiPictureMessage, type AiProviderRow, type AiRecord } from "@/lib/ai/brain";
 
 export async function listAiProviders(): Promise<AiProviderRow[]> {
@@ -8,7 +9,7 @@ export async function listAiProviders(): Promise<AiProviderRow[]> {
     console.warn(`[ai] providers could not be read: ${error.message}`);
     return [];
   }
-  return (data ?? []) as AiProviderRow[];
+  return ((data ?? []) as AiProviderRow[]).map((p) => ({ ...p, api_key: unseal(p.api_key) }));
 }
 
 export const recordAiProvider: AiRecord = async (id, patch) => {

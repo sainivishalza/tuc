@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   response.cookies.set(GOOGLE_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
   if (!who || !secret) return response;
   const supabase = getSupabaseAdminClient();
-  const { data } = await supabase.from("clients").select("id").ilike("email", who.email.replace(/[\\%_]/g, "\\$&")).maybeSingle();
+  const { data } = await supabase.from("clients").select("id").eq("email", who.email.toLowerCase()).maybeSingle();
   if (!data) await supabase.from("clients").insert({ email: who.email, name: who.name || who.email });
   response.cookies.set(PORTAL_COOKIE_NAME, createPortalSessionToken(who.email, secret), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
   return response;

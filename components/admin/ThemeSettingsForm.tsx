@@ -202,7 +202,7 @@ export default function ThemeSettingsForm({ initial }: { initial: SiteTheme }) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              accept="image/png,image/jpeg,image/webp"
               onChange={handleLogoChange}
               className="hidden"
             />

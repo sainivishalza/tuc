@@ -3,12 +3,13 @@ import "server-only";
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { unseal } from "@/lib/secretBox";
 import type { InboxSettings, NewMessage } from "@/lib/inbox/types";
 
 export async function inboxSettings(): Promise<InboxSettings> {
   const { data } = await getSupabaseAdminClient().from("inbox_settings").select("*").eq("id", "default").maybeSingle();
   const row = (data ?? {}) as Partial<InboxSettings>;
-  return { imap_user: row.imap_user ?? "", imap_password: row.imap_password ?? "", meta_verify_token: row.meta_verify_token ?? "", meta_app_secret: row.meta_app_secret ?? "", meta_page_token: row.meta_page_token ?? "", whatsapp_token: row.whatsapp_token ?? "", whatsapp_phone_id: row.whatsapp_phone_id ?? "", whatsapp_template: row.whatsapp_template ?? "", instagram_id: row.instagram_id ?? "", google_client_id: row.google_client_id ?? "", google_client_secret: row.google_client_secret ?? "" };
+  return { imap_user: row.imap_user ?? "", imap_password: unseal(row.imap_password), meta_verify_token: unseal(row.meta_verify_token), meta_app_secret: unseal(row.meta_app_secret), meta_page_token: unseal(row.meta_page_token), whatsapp_token: unseal(row.whatsapp_token), whatsapp_phone_id: row.whatsapp_phone_id ?? "", whatsapp_template: row.whatsapp_template ?? "", instagram_id: row.instagram_id ?? "", google_client_id: row.google_client_id ?? "", google_client_secret: unseal(row.google_client_secret) };
 }
 
 /** Saves what is new. A message already stored is left as it is, read mark and all. */
@@ -17,6 +18,11 @@ export async function saveMessages(messages: NewMessage[]): Promise<number> {
   const { data, error } = await getSupabaseAdminClient().from("inbox_messages").upsert(messages, { onConflict: "external_id", ignoreDuplicates: true }).select("id");
   if (error) throw new Error(error.message);
   return data?.length ?? 0;
+}
+
+function failedSenderCheck(header: unknown): boolean {
+  const results = JSON.stringify(header ?? "").toLowerCase();
+  return !results.includes("dmarc=pass") && /(dmarc|spf|dkim)=(fail|softfail)/.test(results);
 }
 
 /** The last two weeks of the mailbox. Reading this way does not mark anything as read there. */
@@ -40,7 +46,8 @@ export async function fetchMail(): Promise<{ added: number; problem?: string }> 
           messages.push({
             channel: "email",
             thread: from.address.toLowerCase(),
-            sender_name: from.name || from.address,
+            // Anyone can write any sender on an email. Say so when the mail server's own check failed.
+            sender_name: `${failedSenderCheck(mail.headers.get("authentication-results")) ? "Sender not verified: " : ""}${from.name || from.address}`,
             direction: "in",
             subject: (mail.subject ?? "").slice(0, 200),
             // Plain text only: an email's HTML is never shown in the admin.

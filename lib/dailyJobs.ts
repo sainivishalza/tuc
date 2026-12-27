@@ -8,9 +8,21 @@ import { checkOlderPhotos } from "@/lib/photoCheck";
 import { runSocialPosts } from "@/lib/social";
 import { checkBackup, checkLinks } from "@/lib/siteChecks";
 import { sendFormReminders } from "@/lib/crm/reminders";
+import { storeBackup } from "@/lib/autoBackup";
+import { lockSavedKeys } from "@/lib/lockSavedKeys";
+import { forgetOldMarks } from "@/lib/authMarks";
+import { getDailyDigestData } from "@/lib/digest";
+import { notifyDailyDigest } from "@/lib/notify";
+import { sendQuoteRequestFollowUps, sendSourcingRequestFollowUps } from "@/lib/followUp";
 import { syncDdu56 } from "@/lib/ddu56/sync";
 
 const HOURS = 3_600_000;
+
+async function sendDigest(): Promise<void> {
+  await notifyDailyDigest(await getDailyDigestData());
+  await sendQuoteRequestFollowUps();
+  await sendSourcingRequestFollowUps();
+}
 const JOBS: { name: string; everyHours: number; retryHours?: number; run: () => Promise<unknown> }[] = [
   { name: "alerts", everyHours: 23, run: runAlerts },
   { name: "form-reminders", everyHours: 6, run: sendFormReminders },
@@ -20,6 +32,11 @@ const JOBS: { name: string; everyHours: number; retryHours?: number; run: () => 
   { name: "social-posts", everyHours: 0.1, run: runSocialPosts },
   { name: "link-check", everyHours: 7 * 24, run: checkLinks },
   { name: "backup-check", everyHours: 30 * 24, run: checkBackup },
+  { name: "auto-backup", everyHours: 23, retryHours: 6, run: storeBackup },
+  { name: "lock-keys", everyHours: 23, retryHours: 1, run: lockSavedKeys },
+  { name: "tidy-marks", everyHours: 23, run: forgetOldMarks },
+  // The summary goes to the owner's own address. Follow-ups to customers send only when switched on.
+  { name: "digest", everyHours: 23, run: sendDigest },
 ];
 
 export async function runDueJobs(now = Date.now()): Promise<string[]> {

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { moveDeal, type DealExtra } from "@/lib/actions/deals";
+import { moveDeal, stopClientLinks, type DealExtra } from "@/lib/actions/deals";
 import ClientLink from "@/components/admin/ClientLink";
 import { LOST_REASONS } from "@/lib/crm/forecast";
 import { leadScore } from "@/lib/leadScore";
@@ -54,6 +54,11 @@ export default function DealsBoard({ deals, owner, extras }: { deals: QuoteReque
                       {extra.referredBy && <p className="break-all">Referred by {extra.referredBy}</p>}
                       {extra.quoteLink && <ClientLink label="Quote link" url={extra.quoteLink} phone={deal.whatsapp} message={`Hello ${deal.name}, here is your quote from The Unique Choice:`} />}
                       {extra.reviewLink && <ClientLink label="Review link" url={extra.reviewLink} phone={deal.whatsapp} message={`Hello ${deal.name}, thank you for working with us. Would you leave a short review?`} />}
+                      {owner && (extra.quoteLink || extra.reviewLink) && (
+                        <button type="button" className="self-start font-semibold text-red-700 underline" onClick={() => { if (window.confirm("Stop the quote and review links already sent for this deal?")) startTransition(async () => { const r = await stopClientLinks(deal.id); window.alert(r.message); router.refresh(); }); }}>
+                          Stop old links
+                        </button>
+                      )}
                       {owner && <Link href={`/admin/deals/${deal.id}`} className="font-semibold underline">Prices and samples</Link>}
                       <ReplyDraft kind="quote" id={deal.id} />
                     </div>

@@ -468,6 +468,9 @@
     "subtitle": "Plain-language definitions for the terms you'll hear from suppliers, freight forwarders, and customs brokers."
   },
   "tracking": {
+    "documentEmail": "To download, enter the email we have for this shipment.",
+    "documentRefused": "That email does not match this shipment. Check it, or write to us.",
+    "documentButton": "Download",
     "badge": "Shipment Tracking",
     "title": "Track Your Shipment",
     "subtitle": "Enter the tracking number we gave you to see live status and download your packing list.",

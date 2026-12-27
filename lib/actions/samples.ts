@@ -42,7 +42,7 @@ export async function deleteSample(quoteId: string, id: string): Promise<void> {
 export async function getMySamples(): Promise<Record<string, PublicSample[]>> {
   const email = await requirePortalEmail();
   const supabase = getSupabaseAdminClient();
-  const { data: quotes } = await supabase.from("quote_requests").select("id").ilike("email", email.replace(/[\\%_]/g, "\\$&"));
+  const { data: quotes } = await supabase.from("quote_requests").select("id").eq("email", email.toLowerCase());
   const ids = (quotes ?? []).map((q) => String(q.id));
   if (!ids.length) return {};
   const { data } = await supabase.from("sample_orders").select("*").in("quote_request_id", ids).order("created_at");

@@ -1,14 +1,16 @@
 "use server";
 
+import { seal, unseal } from "@/lib/secretBox";
 import { locales } from "@/lib/i18n";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { requireSupplierEmailAction } from "@/lib/supplierAuth";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { validateAndUploadFile, IMAGE_TYPES } from "@/lib/supplierFileUpload";
+import { clip, knownLink, readContact } from "@/lib/formFields";
 import { translateSourcingRequest } from "@/lib/translateText";
 import {
   notifyNewSourcingRequest,
@@ -77,23 +79,40 @@ export async function submitSourcingRequest(
   input: SourcingRequestFormInput,
   formData: FormData
 ): Promise<{ success: boolean; error?: string; id?: string }> {
-  if (!input.title.trim() || !input.description.trim() || !input.customer_name.trim() || !input.customer_email.trim()) {
+  const contact = readContact({ name: input.customer_name, email: input.customer_email, whatsapp: input.customer_whatsapp });
+  if (!clip(input.title, 1) || !clip(input.description, 1) || !contact) {
     return { success: false, error: "Title, description, name, and email are required." };
   }
+  if ((clip(input.video_url, 500) && !knownLink(input.video_url)) || (clip(input.social_link, 500) && !knownLink(input.social_link))) {
+    return { success: false, error: "Links must be https links to YouTube, Vimeo, a social network or a well-known shop." };
+  }
+  input = {
+    ...input,
+    title: clip(input.title, 150),
+    description: clip(input.description, 4000),
+    quantity: clip(input.quantity, 100),
+    budget_range: clip(input.budget_range, 100),
+    timeline: clip(input.timeline, 100),
+    destination_country: clip(input.destination_country, 80),
+    customer_name: contact.name,
+    customer_email: contact.email,
+    customer_whatsapp: contact.whatsapp,
+    video_url: knownLink(input.video_url),
+    social_link: knownLink(input.social_link),
+  };
 
   const headersList = await headers();
   const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const rateLimitKey = `sourcing-request:${ip}`;
 
-  const limit = await checkRateLimit(rateLimitKey);
+  const limit = await takeAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
   if (!limit.allowed) {
-    const minutes = Math.ceil((limit.retryAfterMs ?? 0) / 60000);
+    const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return {
       success: false,
       error: `Too many requests. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     };
   }
-  await recordFailedAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
 
   const turnstileToken = String(formData.get("turnstileToken") ?? "");
   const captchaOk = await verifyTurnstileToken(turnstileToken, ip);
@@ -201,7 +220,7 @@ export async function getSupplierVisibleSourcingRequests(): Promise<SupplierVisi
   const email = await requireSupplierEmailAction();
   const supabase = getSupabaseAdminClient();
 
-  const { data: supplier } = await supabase.from("suppliers").select("id, status").ilike("email", email).maybeSingle();
+  const { data: supplier } = await supabase.from("suppliers").select("id, status").eq("email", email.toLowerCase()).maybeSingle();
   if (!supplier || supplier.status !== "approved") return [];
 
   const [{ data: requests, error }, cats, { data: interests }, { data: myCategories }] = await Promise.all([
@@ -217,6 +236,8 @@ export async function getSupplierVisibleSourcingRequests(): Promise<SupplierVisi
 
   const mapped = (requests as SourcingRequest[]).map((r) => ({
     ...r,
+    // The customer's details are sent only for requirements this supplier has answered.
+    ...(interestedIds.has(r.id) ? {} : { customer_name: "", customer_email: "", customer_whatsapp: null }),
     category_name: r.category_id ? cats.get(r.category_id) ?? null : null,
     already_interested: interestedIds.has(r.id),
     matches_your_categories: r.category_id ? myCategoryIds.has(r.category_id) : false,
@@ -229,22 +250,27 @@ export async function getSupplierVisibleSourcingRequests(): Promise<SupplierVisi
 /** Records the click, idempotently (unique constraint — a second click is
  * a no-op, not an error), and emails the customer. Verifies the caller is
  * an approved supplier itself rather than trusting any client-passed id. */
-export async function expressInterest(requestId: string): Promise<{ success: boolean; error?: string }> {
+export async function expressInterest(requestId: string): Promise<{ success: boolean; error?: string; contact?: { name: string; email: string; whatsapp: string | null } }> {
   const email = await requireSupplierEmailAction();
   const supabase = getSupabaseAdminClient();
 
-  const { data: supplier } = await supabase.from("suppliers").select("id, status").ilike("email", email).maybeSingle();
+  const { data: supplier } = await supabase.from("suppliers").select("id, status").eq("email", email.toLowerCase()).maybeSingle();
   if (!supplier || supplier.status !== "approved") {
     return { success: false, error: "Only approved suppliers can respond to requirements." };
   }
 
   const { data: request } = await supabase
     .from("sourcing_requests")
-    .select("title, customer_email, status")
+    .select("title, customer_name, customer_email, customer_whatsapp, status")
     .eq("id", requestId)
     .maybeSingle();
   if (!request || request.status !== "approved") {
     return { success: false, error: "This requirement is no longer available." };
+  }
+
+  // Each answer reveals a customer's details, so one account cannot collect them all in a day.
+  if (!(await takeAttempt(`interest:${supplier.id}`, { maxAttempts: 15, windowMs: 24 * 60 * 60_000 })).allowed) {
+    return { success: false, error: "You have answered many requirements today. Please try again tomorrow." };
   }
 
   const { error } = await supabase
@@ -264,7 +290,7 @@ export async function expressInterest(requestId: string): Promise<{ success: boo
   });
 
   revalidateSourcingPaths(requestId);
-  return { success: true };
+  return { success: true, contact: { name: String(request.customer_name), email: String(request.customer_email), whatsapp: (request.customer_whatsapp as string | null) ?? null } };
 }
 
 // ---------------------------------------------------------------------------
@@ -635,7 +661,7 @@ export async function getPlatformSettings(): Promise<PlatformSettingsView> {
     connect_mode: row.connect_mode,
     monetization_mode: row.monetization_mode,
     ai_provider: row.ai_provider,
-    ai_key_preview: maskKey(row.ai_api_key),
+    ai_key_preview: maskKey(unseal(row.ai_api_key) || null),
     ai_model: row.ai_model,
     ai_base_url: row.ai_base_url,
     updated_at: row.updated_at,
@@ -663,7 +689,7 @@ export async function updatePlatformSettings(input: {
     updated_at: new Date().toISOString(),
   };
   if (input.ai_api_key?.trim()) {
-    update.ai_api_key = input.ai_api_key.trim();
+    update.ai_api_key = seal(input.ai_api_key.trim());
   }
   const { error } = await supabase.from("platform_settings").update(update).eq("id", "default");
   if (error) throw new Error(error.message);

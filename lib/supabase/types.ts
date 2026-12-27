@@ -719,3 +719,6 @@ export interface AnalyticsEvent {
   utm_campaign: string | null;
   created_at: string;
 }
+
+/** What anyone may see of an approved supplier. */
+export type PublicSupplier = Pick<Supplier, "id" | "company_name" | "product_categories" | "company_photo_url" | "bio" | "gallery_urls" | "tier" | "business_address" | "country"> & { has_license: boolean };

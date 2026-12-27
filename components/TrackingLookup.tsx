@@ -76,6 +76,8 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
   const [results, setResults] = useState<TrackedShipmentResult[]>([]);
   const [searched, setSearched] = useState(false);
   const [downloading, setDownloading] = useState<DownloadState>(null);
+  const [email, setEmail] = useState("");
+  const [asking, setAsking] = useState<{ trackingNumber: string; kind: "excel" | "pdf" | "pod"; refused: boolean } | null>(null);
 
   const runSearch = useCallback(async (input: string) => {
     if (!input.trim()) return;
@@ -104,11 +106,13 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
   async function handleDownload(trackingNumber: string, kind: "excel" | "pdf" | "pod") {
     setDownloading({ trackingNumber, kind });
     try {
-      const url =
+      const { url, problem } =
         kind === "pod"
-          ? await getProofOfDeliveryUrl(trackingNumber)
-          : await getPackingListUrl(trackingNumber, kind);
+          ? await getProofOfDeliveryUrl(trackingNumber, email)
+          : await getPackingListUrl(trackingNumber, kind, email);
+      if (problem === "email" || problem === "refused") setAsking({ trackingNumber, kind, refused: problem === "refused" });
       if (!url) return;
+      setAsking(null);
 
       // Fetch and save via a same-origin blob URL rather than
       // navigating to the signed URL directly — a cross-origin link's
@@ -164,6 +168,15 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
         <div className="glass-strong mx-auto mt-8 max-w-xl rounded-2xl p-6 text-center text-sm text-muted">
           {dict.tracking.notFound}
         </div>
+      )}
+
+      {asking && (
+        <form onSubmit={(e) => { e.preventDefault(); handleDownload(asking.trackingNumber, asking.kind); }} className="glass-strong mx-auto mt-8 flex max-w-xl flex-col gap-3 rounded-2xl p-6">
+          <label htmlFor="document-email" className="text-sm font-medium">{dict.tracking.documentEmail} <span className="text-muted">({asking.trackingNumber})</span></label>
+          <input id="document-email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl border border-border bg-surface px-4 py-3 text-base text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent" />
+          {asking.refused && <p role="alert" className="text-sm text-[var(--color-error)]">{dict.tracking.documentRefused}</p>}
+          <button type="submit" disabled={downloading !== null} className="btn-primary w-fit">{dict.tracking.documentButton}</button>
+        </form>
       )}
 
       <div className="mx-auto mt-8 flex max-w-xl flex-col gap-6">

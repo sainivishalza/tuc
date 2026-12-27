@@ -41,8 +41,8 @@ export default function AdminLoginForm() {
           inputMode="numeric"
           autoComplete="one-time-code"
           maxLength={7}
-          aria-label="6-digit code, only if 2-step login is on"
-          placeholder="6-digit code (if 2-step is on)"
+          aria-label="6-digit code, for staff and for 2-step login"
+          placeholder="6-digit code (staff, or if 2-step is on)"
           className="mt-3 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
         />
 

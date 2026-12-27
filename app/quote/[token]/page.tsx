@@ -1,5 +1,5 @@
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { verifyClientToken } from "@/lib/clientLinks";
+import { openClientLink } from "@/lib/openClientLink";
 import { getViewer } from "@/lib/staff";
 import { quoteOpened } from "@/lib/crm/hot";
 import QuoteAnswer from "@/components/QuoteAnswer";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function QuotePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const id = verifyClientToken("quote", token);
+  const id = await openClientLink("quote", token);
   const supabase = getSupabaseAdminClient();
   const { data } = id ? await supabase.from("quote_requests").select("*").eq("id", id).maybeSingle() : { data: null };
   const quote = data as QuoteRequest | null;

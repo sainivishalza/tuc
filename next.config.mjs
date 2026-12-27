@@ -1,3 +1,6 @@
+// Only this project's storage and database, not every Supabase site. The wildcard is only for a build without settings.
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : "*.supabase.co";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -9,7 +12,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "*.supabase.co",
+        hostname: supabaseHost,
         pathname: "/storage/v1/object/public/**",
       },
       {
@@ -62,13 +65,13 @@ const nextConfig = {
       // NEXT_PUBLIC_TURNSTILE_SITE_KEY isn't set.
       "script-src 'self' 'unsafe-inline' https://plausible.io https://challenges.cloudflare.com",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: https://*.supabase.co",
+      `img-src 'self' data: https://${supabaseHost}`,
       "font-src 'self' data:",
       // The site-analytics tracker (lib/analytics.ts) writes pageview/CTA
       // events directly from the browser via the Supabase JS client using
       // the public anon key (RLS-scoped, insert-only) — that request goes
       // straight to Supabase's REST API, not through this app's server.
-      "connect-src 'self' https://plausible.io https://*.supabase.co https://challenges.cloudflare.com",
+      `connect-src 'self' https://plausible.io https://${supabaseHost} https://challenges.cloudflare.com`,
       // Turnstile's actual challenge renders inside an iframe.
       "frame-src https://challenges.cloudflare.com",
       "frame-ancestors 'none'",

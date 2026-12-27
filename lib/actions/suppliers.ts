@@ -7,12 +7,13 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { notifyNewSupplierRegistration, notifyReferralApproved } from "@/lib/notify";
-import { BUCKET, validateAndUploadFile, processGalleryUpload, IMAGE_TYPES, LICENSE_TYPES } from "@/lib/supplierFileUpload";
+import { validEmail } from "@/lib/ai/lead";
+import { BUCKET, DOCS_BUCKET, PRIVATE_MARK, validateAndUploadFile, processGalleryUpload, IMAGE_TYPES, LICENSE_TYPES } from "@/lib/supplierFileUpload";
 import { parseCsv } from "@/lib/csv";
-import type { Supplier } from "@/lib/supabase/types";
+import type { PublicSupplier, Supplier } from "@/lib/supabase/types";
 
 export async function getSupplierCategoryIds(supplierId: string): Promise<string[]> {
   const supabase = getSupabaseAdminClient();
@@ -25,9 +26,10 @@ export async function submitSupplierRegistration(
 ): Promise<{ success: boolean; error?: string }> {
   const companyName = String(formData.get("company_name") ?? "").trim();
   const contactName = String(formData.get("contact_name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const field = (name: string, max: number) => String(formData.get(name) ?? "").trim().slice(0, max) || null;
 
-  if (!companyName || !contactName || !email || !email.includes("@")) {
+  if (!companyName || !contactName || companyName.length > 150 || contactName.length > 100 || !validEmail(email)) {
     return { success: false, error: "Company name, contact name, and a valid email are required." };
   }
 
@@ -35,21 +37,25 @@ export async function submitSupplierRegistration(
   const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const rateLimitKey = `supplier-register:${ip}`;
 
-  const limit = await checkRateLimit(rateLimitKey);
+  const limit = await takeAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
   if (!limit.allowed) {
-    const minutes = Math.ceil((limit.retryAfterMs ?? 0) / 60000);
+    const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return {
       success: false,
       error: `Too many attempts. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     };
   }
-  await recordFailedAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
 
   const turnstileToken = String(formData.get("turnstileToken") ?? "");
   const captchaOk = await verifyTurnstileToken(turnstileToken, ip);
   if (!captchaOk) {
     return { success: false, error: "Verification failed — please try again." };
   }
+
+  // An address that already has an account gets the same answer as a new one, and nothing changes. Telling them apart
+  // here would tell a stranger who our suppliers are.
+  const { data: taken } = await getSupabaseAdminClient().from("suppliers").select("id").eq("email", email).maybeSingle();
+  if (taken) return { success: true };
 
   const pathPrefix = `suppliers/${crypto.randomUUID()}`;
 
@@ -82,11 +88,11 @@ export async function submitSupplierRegistration(
     company_name: companyName,
     contact_name: contactName,
     email,
-    phone: String(formData.get("phone") ?? "").trim() || null,
-    product_categories: String(formData.get("product_categories") ?? "").trim() || null,
-    business_address: String(formData.get("business_address") ?? "").trim() || null,
-    bio: String(formData.get("bio") ?? "").trim() || null,
-    notes: String(formData.get("notes") ?? "").trim() || null,
+    phone: field("phone", 40),
+    product_categories: field("product_categories", 300),
+    business_address: field("business_address", 300),
+    bio: field("bio", 2000),
+    notes: field("notes", 2000),
     business_license_url: licenseResult?.ok ? licenseResult.url : null,
     visiting_card_url: cardResult?.ok ? cardResult.url : null,
     company_photo_url: photoResult?.ok ? photoResult.url : null,
@@ -200,29 +206,24 @@ export async function bulkImportSuppliers(csvText: string): Promise<BulkSupplier
   return { imported: records.length, skipped, errors: [] };
 }
 
-export async function getApprovedSuppliers(): Promise<
-  Pick<
-    Supplier,
-    | "id"
-    | "company_name"
-    | "product_categories"
-    | "company_photo_url"
-    | "business_license_url"
-    | "visiting_card_url"
-    | "bio"
-    | "gallery_urls"
-    | "tier"
-  >[]
-> {
+const PUBLIC_COLUMNS = "id, company_name, product_categories, company_photo_url, bio, gallery_urls, tier, business_address, country";
+
+/** The licence itself is private; visitors only learn that there is one. */
+function toPublic(row: Record<string, unknown>): PublicSupplier {
+  const { business_license_url: licence, ...shown } = row;
+  return { ...(shown as Omit<PublicSupplier, "has_license">), has_license: !!licence };
+}
+
+export async function getApprovedSuppliers(): Promise<PublicSupplier[]> {
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase
     .from("suppliers")
-    .select("id, company_name, product_categories, company_photo_url, business_license_url, visiting_card_url, bio, gallery_urls, tier")
+    .select(`${PUBLIC_COLUMNS}, business_license_url`)
     .eq("status", "approved")
     .order("company_name", { ascending: true });
 
   if (error) return [];
-  return data as Supplier[];
+  return (data as unknown as Record<string, unknown>[]).map(toPublic);
 }
 
 /** Just the ids, for the sitemap. */
@@ -233,11 +234,12 @@ export async function getAllApprovedSupplierIds(): Promise<string[]> {
   return data.map((s) => s.id as string);
 }
 
-export async function getApprovedSupplierById(id: string): Promise<Supplier | null> {
+/** Only what the public page shows: this is reachable by anyone, so no email, phone, notes or papers. */
+export async function getApprovedSupplierById(id: string): Promise<PublicSupplier | null> {
   const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase.from("suppliers").select("*").eq("id", id).eq("status", "approved").maybeSingle();
-  if (error) return null;
-  return data as Supplier | null;
+  const { data, error } = await supabase.from("suppliers").select(`${PUBLIC_COLUMNS}, business_license_url`).eq("id", id).eq("status", "approved").maybeSingle();
+  if (error || !data) return null;
+  return toPublic(data as unknown as Record<string, unknown>);
 }
 
 /** Lightweight count for the top bar's notification badge. */
@@ -393,7 +395,8 @@ export async function updateSupplier(id: string, input: SupplierEditInput, formD
       if (!photoResult.ok) throw new Error(photoResult.message);
       update.company_photo_url = photoResult.url;
     }
-    const galleryResult = await processGalleryUpload(formData, pathPrefix);
+    const { data: now } = await getSupabaseAdminClient().from("suppliers").select("gallery_urls").eq("id", id).maybeSingle();
+    const galleryResult = await processGalleryUpload(formData, pathPrefix, (now?.gallery_urls as string[] | null) ?? []);
     if (!galleryResult.ok) throw new Error(galleryResult.message);
     update.gallery_urls = galleryResult.urls;
   }
@@ -418,18 +421,17 @@ export async function deleteSupplier(id: string): Promise<void> {
     .maybeSingle();
 
   if (supplier) {
-    const paths = [
+    const all = [
       supplier.business_license_url,
       supplier.visiting_card_url,
       supplier.company_photo_url,
       ...((supplier.gallery_urls as string[] | null) ?? []),
-    ]
-      .filter((url): url is string => !!url)
-      .map((url) => url.split(`${BUCKET}/`)[1])
-      .filter((p): p is string => !!p);
-    if (paths.length > 0) {
-      await supabase.storage.from(BUCKET).remove(paths);
-    }
+    ].filter((url): url is string => !!url);
+    const papers = all.filter((url) => url.startsWith(PRIVATE_MARK)).map((url) => url.slice(PRIVATE_MARK.length));
+    // Only this supplier's kind of folder: never the logo, a blog picture or the guide.
+    const photos = all.map((url) => url.split(`/${BUCKET}/`)[1]).filter((p): p is string => !!p && p.startsWith("suppliers/") && !p.includes(".."));
+    if (papers.length > 0) await supabase.storage.from(DOCS_BUCKET).remove(papers);
+    if (photos.length > 0) await supabase.storage.from(BUCKET).remove(photos);
   }
 
   const { error } = await supabase.from("suppliers").delete().eq("id", id);

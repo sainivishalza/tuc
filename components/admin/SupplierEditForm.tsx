@@ -238,7 +238,7 @@ export default function SupplierEditForm({
         <div>
           <label className={labelClass}>Replace business license</label>
           {supplier.business_license_url && (
-            <a href={supplier.business_license_url} target="_blank" rel="noopener noreferrer" className="mb-1 block text-[11px] text-accent underline underline-offset-2">
+            <a href={`/api/supplier-doc/${supplier.id}/license`} target="_blank" rel="noopener noreferrer" className="mb-1 block text-[11px] text-accent underline underline-offset-2">
               View current file
             </a>
           )}
@@ -247,7 +247,7 @@ export default function SupplierEditForm({
         <div>
           <label className={labelClass}>Replace visiting card</label>
           {supplier.visiting_card_url && (
-            <a href={supplier.visiting_card_url} target="_blank" rel="noopener noreferrer" className="mb-1 block text-[11px] text-accent underline underline-offset-2">
+            <a href={`/api/supplier-doc/${supplier.id}/card`} target="_blank" rel="noopener noreferrer" className="mb-1 block text-[11px] text-accent underline underline-offset-2">
               View current file
             </a>
           )}

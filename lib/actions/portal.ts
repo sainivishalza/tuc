@@ -1,9 +1,12 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { validEmail } from "@/lib/ai/lead";
+import { clip } from "@/lib/formFields";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { sendEmail } from "@/lib/email";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { createLoginLinkToken, requirePortalEmail } from "@/lib/portalAuth";
 import type { Shipment, QuoteRequest, Client } from "@/lib/supabase/types";
@@ -13,9 +16,6 @@ const SITE_URL = "https://theuniquechoice.com";
 export interface RequestLinkState {
   message?: string;
   error?: string;
-  /** Set when the email doesn't match a registered account, so the form
-   * can point the visitor at /portal/register instead of just failing. */
-  notRegistered?: boolean;
 }
 
 export interface RegisterState {
@@ -47,8 +47,8 @@ export async function requestPortalLink(
   _prevState: RequestLinkState,
   formData: FormData
 ): Promise<RequestLinkState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!email || !email.includes("@")) {
+  const email = clip(formData.get("email"), 201).toLowerCase();
+  if (!validEmail(email)) {
     return { error: "Enter a valid email address." };
   }
 
@@ -59,12 +59,11 @@ export async function requestPortalLink(
   const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const rateLimitKey = `portal:${ip}`;
 
-  const limit = await checkRateLimit(rateLimitKey);
+  const limit = await takeAttempt(rateLimitKey);
   if (!limit.allowed) {
-    const minutes = Math.ceil((limit.retryAfterMs ?? 0) / 60000);
+    const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return { error: `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.` };
   }
-  await recordFailedAttempt(rateLimitKey);
 
   const turnstileToken = String(formData.get("turnstileToken") ?? "");
   const captchaOk = await verifyTurnstileToken(turnstileToken, ip);
@@ -80,45 +79,32 @@ export async function requestPortalLink(
     };
   }
 
-  const supabase = getSupabaseAdminClient();
-  const { data: client } = await supabase
-    .from("clients")
-    .select("id")
-    .ilike("email", email)
-    .maybeSingle();
-
-  if (!client) {
-    return {
-      error: "We couldn't find an account for that email. Register below to get portal access.",
-      notRegistered: true,
-    };
-  }
-
-  const token = createLoginLinkToken(email, secret);
-  const link = `${SITE_URL}/portal/verify?token=${encodeURIComponent(token)}`;
-  const result = await sendEmail({
-    to: email,
-    subject: "Sign in to your Unique Choice client portal",
-    html: portalLoginEmailHtml(link),
+  // The same answer whether or not there is an account, sent before we look, so nobody can find out who our clients are.
+  after(async () => {
+    const { data: client } = await getSupabaseAdminClient().from("clients").select("id").eq("email", email).maybeSingle();
+    if (client) await sendLoginLink(email, secret, "Sign in to your Unique Choice client portal");
   });
-  if (!result.ok) {
-    console.error(`[portal] failed to email login link to ${email}: ${result.message}`);
-    return { error: "We couldn't send the sign-in email right now. Please try again shortly." };
-  }
+  return { message: "If there is an account for that email, we have sent it a sign-in link. It works once and for 15 minutes. New here? Create an account." };
+}
 
-  return { message: "We've sent a sign-in link to your email. It expires in 15 minutes." };
+/** At most four an hour to one address, however many people ask. */
+async function sendLoginLink(email: string, secret: string, subject: string): Promise<void> {
+  if (!(await takeAttempt(`login-mail:${email}`, { maxAttempts: 4, windowMs: 60 * 60_000 })).allowed) return;
+  const link = `${SITE_URL}/portal/verify?token=${encodeURIComponent(createLoginLinkToken(email, secret))}`;
+  const result = await sendEmail({ to: email, subject, html: portalLoginEmailHtml(link) });
+  if (!result.ok) console.error(`[portal] a login link could not be sent: ${result.message}`);
 }
 
 export async function registerClient(
   _prevState: RegisterState,
   formData: FormData
 ): Promise<RegisterState> {
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const company = String(formData.get("company") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
+  const name = clip(formData.get("name"), 100);
+  const email = clip(formData.get("email"), 201).toLowerCase();
+  const company = clip(formData.get("company"), 150);
+  const phone = clip(formData.get("phone"), 40);
 
-  if (!name || !email || !email.includes("@")) {
+  if (!name || !validEmail(email)) {
     return { error: "Enter your name and a valid email address." };
   }
 
@@ -126,12 +112,11 @@ export async function registerClient(
   const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const rateLimitKey = `portal-register:${ip}`;
 
-  const limit = await checkRateLimit(rateLimitKey);
+  const limit = await takeAttempt(rateLimitKey);
   if (!limit.allowed) {
-    const minutes = Math.ceil((limit.retryAfterMs ?? 0) / 60000);
+    const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return { error: `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.` };
   }
-  await recordFailedAttempt(rateLimitKey);
 
   const turnstileToken = String(formData.get("turnstileToken") ?? "");
   const captchaOk = await verifyTurnstileToken(turnstileToken, ip);
@@ -147,43 +132,23 @@ export async function registerClient(
     };
   }
 
-  const supabase = getSupabaseAdminClient();
-  const { data: existing } = await supabase.from("clients").select("id").ilike("email", email).maybeSingle();
-  if (existing) {
-    return { error: "An account with that email already exists — sign in instead." };
-  }
-
-  const { error: insertError } = await supabase.from("clients").insert({
-    name,
-    email,
-    company: company || null,
-    phone: phone || null,
+  after(async () => {
+    const supabase = getSupabaseAdminClient();
+    const { data: existing } = await supabase.from("clients").select("id").eq("email", email).maybeSingle();
+    if (!existing) {
+      const { error } = await supabase.from("clients").insert({ name, email, company: company || null, phone: phone || null });
+      if (error) return console.error("[portal] account not created:", error.message);
+    }
+    await sendLoginLink(email, secret, existing ? "Sign in to your Unique Choice client portal" : "Welcome — sign in to your Unique Choice client portal");
   });
-  if (insertError) {
-    return { error: "Something went wrong creating your account. Please try again." };
-  }
 
-  const token = createLoginLinkToken(email, secret);
-  const link = `${SITE_URL}/portal/verify?token=${encodeURIComponent(token)}`;
-  const result = await sendEmail({
-    to: email,
-    subject: "Welcome — sign in to your Unique Choice client portal",
-    html: portalLoginEmailHtml(link),
-  });
-  if (!result.ok) {
-    console.error(`[portal] failed to email login link to new client ${email}: ${result.message}`);
-    return {
-      message: "Your account was created, but we couldn't send the sign-in email right now. Try signing in again shortly.",
-    };
-  }
-
-  return { message: "Account created! We've sent a sign-in link to your email. It expires in 15 minutes." };
+  return { message: "Check your email: we have sent a sign-in link. It works once and for 15 minutes." };
 }
 
 export async function getPortalClient(email: string): Promise<Client | null> {
   if ((await requirePortalEmail()) !== email) return null;
   const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase.from("clients").select("*").ilike("email", email).maybeSingle();
+  const { data, error } = await supabase.from("clients").select("*").eq("email", email.toLowerCase()).maybeSingle();
   if (error) return null;
   return data as Client | null;
 }
@@ -194,7 +159,7 @@ export async function getPortalShipments(email: string): Promise<Shipment[]> {
   const { data, error } = await supabase
     .from("shipments")
     .select("*")
-    .ilike("customer_email", email)
+    .eq("customer_email", email.toLowerCase())
     .order("updated_at", { ascending: false });
 
   if (error) return [];
@@ -207,7 +172,7 @@ export async function getPortalQuoteRequests(email: string): Promise<QuoteReques
   const { data, error } = await supabase
     .from("quote_requests")
     .select("*")
-    .ilike("email", email)
+    .eq("email", email.toLowerCase())
     .order("created_at", { ascending: false });
 
   if (error) return [];

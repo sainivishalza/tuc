@@ -1,16 +1,16 @@
 "use server";
 
 import { logChange } from "@/lib/adminLog";
-import { headers } from "next/headers";
+
 import { revalidatePath } from "next/cache";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
-import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
-import { autoSyncIfStale } from "@/lib/actions/dhlSync";
+import { autoSyncIfStale } from "@/lib/dhlRefresh";
+import { getPortalEmailIfValid } from "@/lib/portalAuth";
 import { notifyStatusChange, notifyNewUpdate } from "@/lib/notify";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt, visitorIp } from "@/lib/rateLimit";
 import type { Shipment, PublicShipment, ShipmentStatus, ShipmentEvent } from "@/lib/supabase/types";
 import { expectedArrival, expectedDelivery } from "@/lib/shipmentWatch";
 
@@ -18,31 +18,21 @@ const BUCKET = "packing-lists";
 
 // ---------- Public tracking ----------
 
-/** Shared by both public lookup entry points below (single and batch) so
- * an attacker can't dodge the limit by alternating between them. Tracking
- * numbers are looked up by exact match only (no enumeration via wildcards),
- * but without a throttle a script could still brute-force the sequential
- * numeric suffix these tracking numbers use — this bounds that to a few
- * hundred guesses per 5 minutes per IP instead of unlimited. */
-async function checkTrackingRateLimit(): Promise<{ allowed: boolean; retryAfterMs?: number }> {
-  const headersList = await headers();
-  const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
-  const key = `track:${ip}`;
-  const limit = await checkRateLimit(key);
-  if (limit.allowed) {
-    await recordFailedAttempt(key, { maxAttempts: 15, windowMs: 5 * 60 * 1000 });
-  }
-  return limit;
+/** Shared by every public lookup. Each number asked about counts, so asking for twenty at once is no shortcut. The public
+ * key cannot reach shipments at all: these limits are the only way in. */
+async function withinTrackingLimit(numbers: number): Promise<boolean> {
+  const ip = await visitorIp();
+  const short = await takeAttempt(`track:${ip}`, { maxAttempts: 40, windowMs: 5 * 60_000, cost: numbers });
+  return short.allowed && (await takeAttempt(`track-day:${ip}`, { maxAttempts: 200, windowMs: 24 * 60 * 60_000, cost: numbers })).allowed;
 }
 
 export async function trackShipment(trackingNumber: string): Promise<PublicShipment | null> {
   const cleaned = trackingNumber.trim();
   if (!cleaned) return null;
 
-  const { allowed } = await checkTrackingRateLimit();
-  if (!allowed) return null;
+  if (!(await withinTrackingLimit(1))) return null;
 
-  const supabase = getSupabasePublicClient();
+  const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase.rpc("get_public_shipment", { p_tracking_number: cleaned });
 
   if (error || !data || data.length === 0) return null;
@@ -72,6 +62,7 @@ const MAX_BATCH_TRACKING_NUMBERS = 20;
 export async function trackShipments(rawInput: string): Promise<TrackedShipmentResult[]> {
   const seen = new Set<string>();
   const trackingNumbers = rawInput
+    .slice(0, 2000)
     .split(/[\n,]+/)
     .map((s) => s.trim())
     .filter((s) => {
@@ -83,12 +74,11 @@ export async function trackShipments(rawInput: string): Promise<TrackedShipmentR
 
   if (trackingNumbers.length === 0) return [];
 
-  const { allowed } = await checkTrackingRateLimit();
-  if (!allowed) {
+  if (!(await withinTrackingLimit(trackingNumbers.length))) {
     return trackingNumbers.map((trackingNumber) => ({ trackingNumber, shipment: null, events: [] }));
   }
 
-  const supabase = getSupabasePublicClient();
+  const supabase = getSupabaseAdminClient();
   const fetchShipments = () =>
     supabase.rpc("get_public_shipments", { p_tracking_numbers: trackingNumbers });
 
@@ -136,78 +126,43 @@ export async function trackShipments(rawInput: string): Promise<TrackedShipmentR
   });
 }
 
-/** Chronological event log for a shipment — public because the row is only
- * reachable via a tracking-number lookup that already scopes to visible
- * shipments (see the shipment_events RLS policy). */
-export async function getPublicShipmentEvents(shipmentId: string): Promise<ShipmentEvent[]> {
-  const supabase = getSupabasePublicClient();
-  const { data, error } = await supabase.rpc("get_public_shipment_events", {
-    p_shipment_ids: [shipmentId],
-  });
-
-  if (error || !data) return [];
-  return data as ShipmentEvent[];
+export interface DocumentLink {
+  url: string | null;
+  /** "email": ask for the address on the shipment. "refused": it did not match. "missing": nothing to give. */
+  problem?: "email" | "refused" | "busy" | "missing";
 }
 
-/**
- * Possessing the tracking number is the authorization here, the same
- * model as any courier's tracking page — the admin client is only used
- * internally to resolve the private storage path and mint a
- * short-lived signed URL; the path itself is never exposed.
- */
-export async function getPackingListUrl(
-  trackingNumber: string,
-  format: "excel" | "pdf"
-): Promise<string | null> {
-  const cleaned = trackingNumber.trim();
-  if (!cleaned) return null;
+/** Papers hold names, goods and values, so the tracking number alone is not enough: the visitor must be signed in as the
+ * customer, or give the address that is on the shipment. */
+async function documentLink(trackingNumber: string, email: string, pick: (row: Record<string, unknown>) => unknown): Promise<DocumentLink> {
+  const cleaned = String(trackingNumber).trim().slice(0, 100);
+  if (!cleaned) return { url: null, problem: "missing" };
+  const ip = await visitorIp();
+  if (!(await takeAttempt(`track-doc:${ip}`, { maxAttempts: 10, windowMs: 15 * 60_000 })).allowed) return { url: null, problem: "busy" };
 
-  const { allowed } = await checkTrackingRateLimit();
-  if (!allowed) return null;
-
+  const signedIn = await getPortalEmailIfValid();
+  const given = String(email ?? "").trim().toLowerCase().slice(0, 200);
   const supabase = getSupabaseAdminClient();
-  const { data: shipment, error } = await supabase
-    .from("shipments")
-    .select("packing_list_excel_path, packing_list_pdf_path, visible")
-    .eq("tracking_number", cleaned)
-    .maybeSingle();
-
-  if (error || !shipment || !shipment.visible) return null;
-
-  const path = format === "excel" ? shipment.packing_list_excel_path : shipment.packing_list_pdf_path;
-  if (!path) return null;
-
-  const { data: signed, error: signError } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(path, 300);
-
-  if (signError || !signed) return null;
-  return signed.signedUrl;
+  const { data: shipment } = await supabase.from("shipments").select("customer_email, packing_list_excel_path, packing_list_pdf_path, pod_file_path, visible").eq("tracking_number", cleaned).maybeSingle();
+  const owner = String(shipment?.customer_email ?? "").trim().toLowerCase();
+  const mine = !!owner && [signedIn?.toLowerCase(), given].includes(owner);
+  if (!shipment?.visible || !mine) {
+    // One answer for a wrong address and for an unknown number, so neither can be found out by trying.
+    if (given && !(await takeAttempt(`track-doc-wrong:${cleaned}`, { maxAttempts: 10, windowMs: 24 * 60 * 60_000 })).allowed) return { url: null, problem: "busy" };
+    return { url: null, problem: given ? "refused" : "email" };
+  }
+  const path = pick(shipment);
+  if (typeof path !== "string" || !path) return { url: null, problem: "missing" };
+  const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(path, 300);
+  return signed ? { url: signed.signedUrl } : { url: null, problem: "missing" };
 }
 
-/** Same authorization model as getPackingListUrl — the tracking number itself is the key. */
-export async function getProofOfDeliveryUrl(trackingNumber: string): Promise<string | null> {
-  const cleaned = trackingNumber.trim();
-  if (!cleaned) return null;
+export async function getPackingListUrl(trackingNumber: string, format: "excel" | "pdf", email = ""): Promise<DocumentLink> {
+  return documentLink(trackingNumber, email, (row) => (format === "excel" ? row.packing_list_excel_path : row.packing_list_pdf_path));
+}
 
-  const { allowed } = await checkTrackingRateLimit();
-  if (!allowed) return null;
-
-  const supabase = getSupabaseAdminClient();
-  const { data: shipment, error } = await supabase
-    .from("shipments")
-    .select("pod_file_path, visible")
-    .eq("tracking_number", cleaned)
-    .maybeSingle();
-
-  if (error || !shipment || !shipment.visible || !shipment.pod_file_path) return null;
-
-  const { data: signed, error: signError } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(shipment.pod_file_path, 300);
-
-  if (signError || !signed) return null;
-  return signed.signedUrl;
+export async function getProofOfDeliveryUrl(trackingNumber: string, email = ""): Promise<DocumentLink> {
+  return documentLink(trackingNumber, email, (row) => row.pod_file_path);
 }
 
 // ---------- Admin CRUD ----------

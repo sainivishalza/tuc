@@ -98,7 +98,7 @@ function buildProductFields(input: ProductFormInput, imageUrls: string[], priceT
 async function ownSupplierId(): Promise<string> {
   const email = await requireSupplierEmailAction();
   const supabase = getSupabaseAdminClient();
-  const { data: supplier } = await supabase.from("suppliers").select("id").ilike("email", email).maybeSingle();
+  const { data: supplier } = await supabase.from("suppliers").select("id").eq("email", email.toLowerCase()).maybeSingle();
   if (!supplier) throw new Error("We couldn't find your supplier account.");
   return supplier.id as string;
 }
@@ -160,7 +160,11 @@ const BULK_BOOL_VALUES = ["yes", "true", "1", "y"];
  * matching bulkImportEmailProspects' forgiving-input philosophy. */
 export async function bulkImportProducts(csvText: string): Promise<BulkProductImportResult> {
   const supplierId = await ownSupplierId();
+  if (typeof csvText !== "string" || csvText.length > 1_000_000) return { imported: 0, skipped: 0, errors: ["The file is too large. Send up to 500 products at a time."] };
   const rows = parseCsv(csvText);
+  if (rows.length > 501) return { imported: 0, skipped: 0, errors: ["Send up to 500 products at a time."] };
+  const { count } = await getSupabaseAdminClient().from("supplier_products").select("*", { count: "exact", head: true }).eq("supplier_id", supplierId);
+  if ((count ?? 0) + rows.length - 1 > 1000) return { imported: 0, skipped: 0, errors: ["An account can hold up to 1000 products. Delete some first."] };
   if (rows.length < 2) {
     return { imported: 0, skipped: 0, errors: ["No data rows found — the first row must be a header."] };
   }
@@ -233,7 +237,8 @@ export async function bulkImportProducts(csvText: string): Promise<BulkProductIm
   const supabase = getSupabaseAdminClient();
   const { error } = await supabase.from("supplier_products").insert(records);
   if (error) {
-    return { imported: 0, skipped, errors: [error.message] };
+    console.error("[products import]", error.message);
+    return { imported: 0, skipped, errors: ["The products could not be saved. Check the file and try again."] };
   }
 
   revalidateProductPaths(supplierId);
@@ -249,13 +254,13 @@ export async function updateProduct(
   if (!input.title.trim()) return { success: false, error: "Title is required." };
 
   const supabase = getSupabaseAdminClient();
-  const { data: existing } = await supabase.from("supplier_products").select("supplier_id, title, description, image_urls, review_status").eq("id", id).maybeSingle();
+  const { data: existing } = await supabase.from("supplier_products").select("*").eq("id", id).maybeSingle();
   if (!existing || existing.supplier_id !== supplierId) {
     return { success: false, error: "You can only edit your own products." };
   }
 
   const pathPrefix = `suppliers/${supplierId}/products/${id}`;
-  const galleryResult = await processGalleryUpload(formData, pathPrefix);
+  const galleryResult = await processGalleryUpload(formData, pathPrefix, (existing.image_urls as string[] | null) ?? []);
   if (!galleryResult.ok) return { success: false, error: galleryResult.message };
   if (galleryResult.urls.length === 0) return { success: false, error: "At least one photo is required." };
 
@@ -263,7 +268,7 @@ export async function updateProduct(
     .from("supplier_products")
     .update({
       ...buildProductFields(input, galleryResult.urls, parsePriceTiers(formData.get("price_tiers"))),
-      review_status: reviewAfterEdit(existing, { title: input.title.trim(), description: input.description.trim() || null, image_urls: galleryResult.urls }),
+      review_status: reviewAfterEdit(existing as SupplierProduct, buildProductFields(input, galleryResult.urls, [])),
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
@@ -414,11 +419,11 @@ export async function getProductByIdAdmin(id: string): Promise<AdminSupplierProd
 export async function adminUpdateProduct(id: string, input: ProductFormInput, formData: FormData): Promise<void> {
   await requireAdminAction();
   const supabase = getSupabaseAdminClient();
-  const { data: existing } = await supabase.from("supplier_products").select("supplier_id").eq("id", id).maybeSingle();
+  const { data: existing } = await supabase.from("supplier_products").select("supplier_id, image_urls").eq("id", id).maybeSingle();
   if (!existing) throw new Error("Product not found.");
 
   const pathPrefix = `suppliers/${existing.supplier_id}/products/${id}`;
-  const galleryResult = await processGalleryUpload(formData, pathPrefix);
+  const galleryResult = await processGalleryUpload(formData, pathPrefix, (existing.image_urls as string[] | null) ?? []);
   if (!galleryResult.ok) throw new Error(galleryResult.message);
 
   const { error } = await supabase

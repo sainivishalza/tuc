@@ -51,7 +51,7 @@ export default function ReviewsTable({ reviews }: { reviews: AdminSupplierReview
                 <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
               </div>
               <p className="mt-0.5 text-xs text-gray-400">
-                {r.supplier_company_name} · {r.reviewer_email} · {new Date(r.created_at).toLocaleDateString()}
+                {r.supplier_company_name} · {r.reviewer_email} ({r.known_customer ? "known customer" : "address not checked"}) · {new Date(r.created_at).toLocaleDateString()}
               </p>
             </div>
             <span className="flex shrink-0 items-center gap-0.5">

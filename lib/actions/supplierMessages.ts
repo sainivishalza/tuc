@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
+import { takeAttempt } from "@/lib/rateLimit";
 import { requireSupplierEmailAction } from "@/lib/supplierAuth";
 import { notifyAdminNewSupplierMessage, notifySupplierNewMessage } from "@/lib/notify";
 import type { SupplierMessage } from "@/lib/supabase/types";
@@ -10,7 +11,7 @@ import type { SupplierMessage } from "@/lib/supabase/types";
 async function resolveOwnSupplier(): Promise<{ id: string; email: string; company_name: string }> {
   const email = await requireSupplierEmailAction();
   const supabase = getSupabaseAdminClient();
-  const { data: supplier } = await supabase.from("suppliers").select("id, email, company_name").ilike("email", email).maybeSingle();
+  const { data: supplier } = await supabase.from("suppliers").select("id, email, company_name").eq("email", email.toLowerCase()).maybeSingle();
   if (!supplier) throw new Error("We couldn't find your supplier account.");
   return supplier as { id: string; email: string; company_name: string };
 }
@@ -92,6 +93,8 @@ export async function sendMessageAsSupplier(body: string): Promise<void> {
   const supplier = await resolveOwnSupplier();
   const trimmed = body.trim();
   if (!trimmed) throw new Error("Message can't be empty.");
+  if (trimmed.length > 4000) throw new Error("Keep the message under 4,000 characters.");
+  if (!(await takeAttempt(`supplier-message:${supplier.id}`, { maxAttempts: 20, windowMs: 60 * 60_000 })).allowed) throw new Error("Too many messages. Please wait a while.");
 
   const supabase = getSupabaseAdminClient();
   const { error } = await supabase
@@ -99,7 +102,8 @@ export async function sendMessageAsSupplier(body: string): Promise<void> {
     .insert({ supplier_id: supplier.id, sender: "supplier", body: trimmed, read_by_admin: false, read_by_supplier: true });
   if (error) throw new Error(error.message);
 
-  await notifyAdminNewSupplierMessage({ companyName: supplier.company_name });
+  // One email an hour is enough; the rest wait in Admin.
+  if ((await takeAttempt(`supplier-message-mail:${supplier.id}`, { maxAttempts: 1, windowMs: 60 * 60_000 })).allowed) await notifyAdminNewSupplierMessage({ companyName: supplier.company_name });
   revalidatePath("/supplier-portal/messages");
 }
 

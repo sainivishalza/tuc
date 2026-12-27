@@ -193,16 +193,11 @@ export default async function SupplierDetailPage({
                   </div>
                 )}
 
-                {supplier.business_license_url && (
-                  <a
-                    href={supplier.business_license_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:opacity-80"
-                  >
+                {supplier.has_license && (
+                  <p className="mt-6 flex items-center gap-1.5 text-xs font-medium text-muted">
                     <FileCheck2 size={12} />
-                    View business license
-                  </a>
+                    Business license on file
+                  </p>
                 )}
 
                 <div className="mt-6">

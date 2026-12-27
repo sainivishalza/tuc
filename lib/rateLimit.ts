@@ -1,54 +1,38 @@
 import "server-only";
+import { headers } from "next/headers";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-
-const DEFAULT_MAX_ATTEMPTS = 5;
-const DEFAULT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
 export interface RateLimitOptions {
   /** Attempts allowed within the window. Defaults to 5. */
   maxAttempts?: number;
   /** Window length in ms. Defaults to 15 minutes. */
   windowMs?: number;
+  /** What this attempt counts for. Defaults to 1. */
+  cost?: number;
 }
 
-/** Read-only — does not itself count as an attempt. Callers check first,
- * then call recordFailedAttempt (or not, e.g. a correct admin password
- * shouldn't count against the limit) depending on what happened. */
-export async function checkRateLimit(key: string): Promise<{ allowed: boolean; retryAfterMs?: number }> {
-  const supabase = getSupabaseAdminClient();
-  const { data } = await supabase
-    .from("rate_limits")
-    .select("count, max_attempts, reset_at")
-    .eq("key", key)
-    .maybeSingle();
-
-  if (!data) return { allowed: true };
-  const resetAt = new Date(data.reset_at).getTime();
-  if (Date.now() > resetAt) return { allowed: true };
-  if (data.count >= data.max_attempts) {
-    return { allowed: false, retryAfterMs: resetAt - Date.now() };
-  }
-  return { allowed: true };
+/** The visitor's address. The last hop is added by our own reverse proxy; the earlier ones can be made up by the visitor. */
+export async function visitorIp(): Promise<string> {
+  return (await headers()).get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
 }
 
-/** Persisted in Postgres (not in-memory) so the count survives a
- * deploy/restart — this project redeploys often, and an in-memory
- * counter would hand an attacker a free reset every time. The increment
- * itself happens in a single atomic upsert (see the increment_rate_limit
- * migration) so two concurrent requests for the same key can't both read
- * "under the limit" before either writes. */
-export async function recordFailedAttempt(key: string, options: RateLimitOptions = {}): Promise<void> {
-  const maxAttempts = options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
-  const windowMs = options.windowMs ?? DEFAULT_WINDOW_MS;
-  const supabase = getSupabaseAdminClient();
-  await supabase.rpc("increment_rate_limit", {
+/** Counts one attempt and says whether it was within the limit, in a single database step, so many requests at once cannot
+ * all pass. Kept in Postgres so a deploy does not reset it. If the database cannot answer, the attempt is refused. */
+export async function takeAttempt(key: string, options: RateLimitOptions = {}): Promise<{ allowed: boolean; retryAfterMs: number }> {
+  const { data, error } = await getSupabaseAdminClient().rpc("take_rate_limit", {
     p_key: key,
-    p_max_attempts: maxAttempts,
-    p_window_ms: windowMs,
+    p_max_attempts: options.maxAttempts ?? 5,
+    p_window_ms: options.windowMs ?? 15 * 60_000,
+    p_cost: options.cost ?? 1,
   });
+  const row = (Array.isArray(data) ? data[0] : data) as { allowed?: boolean; retry_after_ms?: number } | null;
+  if (error || !row) {
+    console.error("[rate-limit]", error?.message ?? "no answer");
+    return { allowed: false, retryAfterMs: 60_000 };
+  }
+  return { allowed: row.allowed === true, retryAfterMs: Number(row.retry_after_ms) || 0 };
 }
 
 export async function clearRateLimit(key: string): Promise<void> {
-  const supabase = getSupabaseAdminClient();
-  await supabase.from("rate_limits").delete().eq("key", key);
+  await getSupabaseAdminClient().from("rate_limits").delete().eq("key", key);
 }

@@ -3,8 +3,10 @@
 import { headers } from "next/headers";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { validEmail } from "@/lib/ai/lead";
+import { clip } from "@/lib/formFields";
 import type { NewsletterSubscriber } from "@/lib/supabase/types";
 
 export interface SubscribeInput {
@@ -17,8 +19,8 @@ export interface SubscribeInput {
 export async function subscribe(
   input: SubscribeInput
 ): Promise<{ success: boolean; error?: string }> {
-  const email = input.email.trim().toLowerCase();
-  if (!email || !email.includes("@")) {
+  const email = clip(input.email, 201).toLowerCase();
+  if (!validEmail(email)) {
     return { success: false, error: "Enter a valid email address." };
   }
 
@@ -29,15 +31,14 @@ export async function subscribe(
   const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const rateLimitKey = `newsletter:${ip}`;
 
-  const limit = await checkRateLimit(rateLimitKey);
+  const limit = await takeAttempt(rateLimitKey, { maxAttempts: 10, windowMs: 15 * 60 * 1000 });
   if (!limit.allowed) {
-    const minutes = Math.ceil((limit.retryAfterMs ?? 0) / 60000);
+    const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return {
       success: false,
       error: `Too many attempts. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     };
   }
-  await recordFailedAttempt(rateLimitKey, { maxAttempts: 10, windowMs: 15 * 60 * 1000 });
 
   const captchaOk = await verifyTurnstileToken(input.turnstileToken, ip);
   if (!captchaOk) {
@@ -47,7 +48,7 @@ export async function subscribe(
   const supabase = getSupabaseAdminClient();
   const { error } = await supabase
     .from("newsletter_subscribers")
-    .insert({ email, source: input.source, locale: input.locale });
+    .insert({ email, source: clip(input.source, 40) as NewsletterSubscriber["source"], locale: clip(input.locale, 5) });
 
   // 23505 = unique_violation (already subscribed with this email + source).
   // Deliberately a plain insert rather than an upsert — an upsert's

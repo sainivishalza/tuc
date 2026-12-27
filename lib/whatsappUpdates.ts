@@ -8,7 +8,7 @@ import { templateRequest } from "@/lib/inbox/meta";
 export async function sendWhatsAppUpdate(email: string, trackingNumber: string, status: string): Promise<void> {
   try {
     if (!(await flagOn("whatsappUpdates"))) return;
-    const { data } = await getSupabaseAdminClient().from("clients").select("whatsapp_updates, whatsapp_number").ilike("email", email.replace(/[\\%_]/g, "\\$&")).maybeSingle();
+    const { data } = await getSupabaseAdminClient().from("clients").select("whatsapp_updates, whatsapp_number").eq("email", email.toLowerCase()).maybeSingle();
     if (!data?.whatsapp_updates || !data.whatsapp_number) return;
     const request = templateRequest(data.whatsapp_number, [trackingNumber, status], await inboxSettings());
     if (!request) return;

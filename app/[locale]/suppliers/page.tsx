@@ -100,10 +100,10 @@ export default async function SuppliersDirectoryPage({
                     <p className="text-sm text-muted">{s.product_categories}</p>
                   )}
                   {s.bio && <p className="line-clamp-2 text-sm text-muted/80">{s.bio}</p>}
-                  {s.business_license_url && (
+                  {s.has_license && (
                     <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-accent">
                       <FileCheck2 size={12} />
-                      Verified license on file
+                      Business license on file
                     </span>
                   )}
                 </Link>

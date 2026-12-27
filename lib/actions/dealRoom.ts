@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { DEAL_BUCKET, roomUser, type DealMessage, type RoomUser } from "@/lib/dealRoom";
 import { sharedFileType } from "@/lib/fileTypes";
 import { cleanImage } from "@/lib/images";
@@ -18,8 +18,7 @@ export async function postRoomMessage(quoteId: string, formData: FormData): Prom
   const user = await roomUser(quoteId);
   if (!user) return { error: "Please sign in again." };
   if (user.side === "client") {
-    if (!(await checkRateLimit(`room:${quoteId}`)).allowed) return { error: "Too many messages. Please wait a few minutes." };
-    await recordFailedAttempt(`room:${quoteId}`, { maxAttempts: 30, windowMs: 15 * 60_000 });
+    if (!(await takeAttempt(`room:${quoteId}`, { maxAttempts: 30, windowMs: 15 * 60_000 })).allowed) return { error: "Too many messages. Please wait a few minutes." };
   }
   const body = String(formData.get("body") ?? "").trim().slice(0, 4000);
   const file = formData.get("file");

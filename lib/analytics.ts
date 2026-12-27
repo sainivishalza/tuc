@@ -8,9 +8,6 @@
  * attribution survives client-side navigation.
  */
 
-import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
-import { locales } from "@/lib/i18n";
-
 const SESSION_KEY = "tuc_session";
 
 interface SessionAttribution {
@@ -42,33 +39,18 @@ function readOrCreateSession(): SessionAttribution | null {
   }
 }
 
-function localeFromPath(path: string): string | null {
-  const first = path.split("/")[1];
-  return (locales as readonly string[]).includes(first) ? first : null;
+function post(body: Record<string, unknown>) {
+  try {
+    void fetch("/api/track-event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
+  } catch {
+    // Analytics must never break the site.
+  }
 }
 
 function send(event_type: "pageview" | "cta_click", path: string, cta_id?: string) {
   if (typeof window === "undefined") return;
-  try {
-    const session = readOrCreateSession();
-    const supabase = getSupabasePublicClient();
-    supabase
-      .from("analytics_events")
-      .insert({
-        event_type,
-        path,
-        locale: localeFromPath(path),
-        cta_id: cta_id ?? null,
-        session_id: session?.sessionId ?? null,
-        referrer: session?.referrer || null,
-        utm_source: session?.utmSource ?? null,
-        utm_medium: session?.utmMedium ?? null,
-        utm_campaign: session?.utmCampaign ?? null,
-      })
-      .then(() => {});
-  } catch {
-    // Analytics must never break the site.
-  }
+  const session = readOrCreateSession();
+  post({ event_type, path, cta_id: cta_id ?? null, session_id: session?.sessionId ?? null, referrer: session?.referrer ?? null, utm_source: session?.utmSource ?? null, utm_medium: session?.utmMedium ?? null, utm_campaign: session?.utmCampaign ?? null });
 }
 
 export function trackPageView(path: string) {
@@ -93,24 +75,5 @@ export function trackInquiry(params: {
   path: string;
 }) {
   if (typeof window === "undefined") return;
-  try {
-    const session = readOrCreateSession();
-    const supabase = getSupabasePublicClient();
-    supabase
-      .from("inquiries")
-      .insert({
-        entity_type: params.entityType,
-        entity_id: params.entityId,
-        supplier_id: params.supplierId,
-        supplier_company_name: params.supplierCompanyName,
-        product_title: params.productTitle ?? null,
-        channel: "whatsapp",
-        locale: localeFromPath(params.path),
-        path: params.path,
-        session_id: session?.sessionId ?? null,
-      })
-      .then(() => {});
-  } catch {
-    // Inquiry tracking must never break the inquire action itself.
-  }
+  post({ kind: "inquiry", entity_type: params.entityType, entity_id: params.entityId, supplier_id: params.supplierId, supplier_company_name: params.supplierCompanyName, product_title: params.productTitle ?? null, path: params.path, session_id: readOrCreateSession()?.sessionId ?? null });
 }

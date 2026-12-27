@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireStaffAction } from "@/lib/staff";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { sendEmail } from "@/lib/email";
 import { replyHtml } from "@/lib/ai/replyDraft";
 import { validEmail } from "@/lib/ai/lead";
@@ -39,8 +39,7 @@ export async function askQuestion(productId: string, input: { name: string; emai
   if (!name || question.length < 5 || (email && !validEmail(email))) return { ok: false };
   const ip = (await headers()).get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const key = `question:${ip}`;
-  if (!(await checkRateLimit(key)).allowed) return { ok: false };
-  await recordFailedAttempt(key, { maxAttempts: 5, windowMs: 60 * 60_000 });
+  if (!(await takeAttempt(key, { maxAttempts: 5, windowMs: 60 * 60_000 })).allowed) return { ok: false };
   const product = await getPublicProductById(productId);
   if (!product) return { ok: false };
   const supabase = getSupabaseAdminClient();

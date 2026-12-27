@@ -4,6 +4,8 @@ import { logChange } from "@/lib/adminLog";
 import { revalidatePath } from "next/cache";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { seal } from "@/lib/secretBox";
+import { publicAddress } from "@/lib/publicAddress";
 import { askOne, recordResult } from "@/lib/ai/brain";
 import { listAiProviders, recordAiProvider } from "@/lib/ai/store";
 
@@ -39,7 +41,8 @@ export async function saveAiProvider(input: { id?: string; name: string; base_ur
   const key = input.api_key?.trim();
   if (!name || !model) return { error: "Give a name and a model." };
   if (!base_url.startsWith("https://") || /[{}]/.test(base_url)) return { error: "The address must start with https:// and have no {ACCOUNT_ID} left in it." };
-  const row = { name, base_url, model, is_active: input.is_active, chat_only: input.chat_only, can_see: input.can_see, sort: Math.trunc(input.sort) || 0, ...(key ? { api_key: key } : {}) };
+  if (!(await publicAddress(base_url))) return { error: "This address is not on the public internet." };
+  const row = { name, base_url, model, is_active: input.is_active, chat_only: input.chat_only, can_see: input.can_see, sort: Math.trunc(input.sort) || 0, ...(key ? { api_key: seal(key) } : {}) };
   const table = getSupabaseAdminClient().from("ai_providers");
   const { error } = input.id ? await table.update(row).eq("id", input.id) : await table.insert(row);
   if (error) return { error: error.code === "23505" ? "This service and model are already in the list." : error.message };

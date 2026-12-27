@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireStaffAction } from "@/lib/staff";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { readCall, type CallInput, type CallRequest } from "@/lib/crm/calls";
 
@@ -12,8 +12,7 @@ export async function requestCall(input: CallInput, turnstileToken: string): Pro
   const call = readCall(input ?? {}, Date.now());
   if (!call) return { ok: false };
   const ip = (await headers()).get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
-  if (!(await checkRateLimit(`call:${ip}`)).allowed) return { ok: false };
-  await recordFailedAttempt(`call:${ip}`, { maxAttempts: 3, windowMs: 60 * 60_000 });
+  if (!(await takeAttempt(`call:${ip}`, { maxAttempts: 3, windowMs: 60 * 60_000 })).allowed) return { ok: false };
   if (!(await verifyTurnstileToken(turnstileToken, ip))) return { ok: false };
   const supabase = getSupabaseAdminClient();
   const { error } = await supabase.from("call_requests").insert(call);

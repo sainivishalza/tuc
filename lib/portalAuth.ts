@@ -2,6 +2,7 @@ import { createHmac } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeCompare } from "@/lib/adminAuth";
+import { stillOpen } from "@/lib/authMarks";
 
 // See ADMIN_COOKIE_NAME in lib/adminAuth.ts for why this is conditional
 // and what __Host- actually guarantees.
@@ -30,7 +31,7 @@ function decode(
   token: string | undefined,
   secret: string | undefined,
   purpose: PortalTokenPayload["purpose"]
-): string | null {
+): PortalTokenPayload | null {
   if (!token || !secret) return null;
   const [json, signature] = token.split(".");
   if (!json || !signature) return null;
@@ -47,7 +48,7 @@ function decode(
   if (payload.purpose !== purpose) return null;
   if (!payload.email || !Number.isFinite(payload.exp) || Date.now() > payload.exp) return null;
 
-  return payload.email;
+  return payload;
 }
 
 /** Short-lived, single-purpose token emailed as the sign-in link — kept
@@ -58,26 +59,28 @@ export function createLoginLinkToken(email: string, secret: string): string {
 }
 
 export function verifyLoginLinkToken(token: string, secret: string | undefined): string | null {
-  return decode(token, secret, "login");
+  return decode(token, secret, "login")?.email ?? null;
 }
 
 export function createPortalSessionToken(email: string, secret: string): string {
   return encode({ email, purpose: "session", exp: Date.now() + SESSION_TTL_MS }, secret);
 }
 
-function verifyPortalSessionToken(token: string | undefined, secret: string | undefined): string | null {
-  return decode(token, secret, "session");
+/** The signed-in address, unless this session was signed out. */
+async function sessionEmail(): Promise<string | null> {
+  const token = (await cookies()).get(PORTAL_COOKIE_NAME)?.value;
+  const session = decode(token, process.env.PORTAL_SESSION_SECRET, "session");
+  return token && session && (await stillOpen(token, `portal:${session.email}`, session.exp - SESSION_TTL_MS)) ? session.email : null;
 }
 
 /** The signed-in client, or null. */
 export async function getPortalEmailIfValid(): Promise<string | null> {
-  return verifyPortalSessionToken((await cookies()).get(PORTAL_COOKIE_NAME)?.value, process.env.PORTAL_SESSION_SECRET);
+  return sessionEmail();
 }
 
 /** Call at the top of a portal page (server component). Redirects to login if not authenticated. */
 export async function requirePortalEmail(): Promise<string> {
-  const token = (await cookies()).get(PORTAL_COOKIE_NAME)?.value;
-  const email = verifyPortalSessionToken(token, process.env.PORTAL_SESSION_SECRET);
+  const email = await sessionEmail();
   if (!email) redirect("/portal/login");
   return email;
 }

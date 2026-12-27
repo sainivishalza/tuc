@@ -1,6 +1,7 @@
 /** Brings DDU56's public tracking page into our shipments, in the same form as updates typed by hand. */
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { readText } from "@/lib/readLimited";
 import { notifySyncUpdates } from "@/lib/notify";
 import { flagOn } from "@/lib/flagStore";
 import { askAi } from "@/lib/ai/store";
@@ -16,8 +17,8 @@ const PAUSE_MS = 700;
 async function post(path: string, body: Record<string, string>): Promise<string> {
   const res = await fetch(`${PAGE}/${path}`, { method: "POST", body: new URLSearchParams(body), headers: { "X-Requested-With": "XMLHttpRequest" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20_000) });
   if (!res.ok) throw new Error(`DDU56's tracking page answered ${res.status}.`);
-  const text = await res.text();
-  if (text.length > 2_000_000) throw new Error("DDU56's tracking page sent too much.");
+  const text = await readText(res, 2_000_000);
+  if (text === null) throw new Error("DDU56's tracking page sent too much.");
   return text;
 }
 
@@ -57,7 +58,7 @@ async function draftFor(event: RawEvent): Promise<string> {
   return (answer?.text ?? "").trim().slice(0, 500);
 }
 
-async function saveShipment(row: Row, raw: RawEvent[]): Promise<{ change: TrackingChange | null; review: number }> {
+async function saveShipment(row: Row, raw: RawEvent[], pastedByOwner: boolean): Promise<{ change: TrackingChange | null; review: number }> {
   const db = getSupabaseAdminClient();
   const [{ data: saved, error }, { data: looked, error: reviewError }] = await Promise.all([
     db.from("shipment_events").select("event_at, description").eq("shipment_id", row.id),
@@ -65,6 +66,15 @@ async function saveShipment(row: Row, raw: RawEvent[]): Promise<{ change: Tracki
   ]);
   if (error || reviewError) throw new Error((error ?? reviewError)!.message);
   const plan = planUpdate(raw, saved ?? []);
+  // DDU56's page is only offered without encryption, so someone on the way could change it. "Delivered" closes a shipment,
+  // so it waits for a person unless the owner pasted the text in themselves.
+  const unsure = !pastedByOwner && (plan.status === "delivered" || !!plan.milestones.milestone_delivered_at);
+  if (unsure && row.status !== "delivered") {
+    delete plan.milestones.milestone_delivered_at;
+    const link = `/admin/shipments/${row.id}`;
+    const { data: open } = await db.from("tasks").select("id").eq("link", link).eq("source", "ddu56").eq("status", "open").limit(1);
+    if (!open?.length) await db.from("tasks").insert({ title: `DDU56 says ${row.tracking_number} is delivered: check, then mark it`, link, source: "ddu56", due_on: new Date().toISOString().slice(0, 10) });
+  }
 
   if (plan.add.length) {
     const { error: addError } = await db.from("shipment_events").upsert(plan.add.map((e) => ({ shipment_id: row.id, event_at: e.at, description: e.description })), { onConflict: "shipment_id,event_at,description", ignoreDuplicates: true });
@@ -84,7 +94,7 @@ async function saveShipment(row: Row, raw: RawEvent[]): Promise<{ change: Tracki
 
   const now = new Date().toISOString();
   const update: Record<string, string> = { last_api_sync_at: now };
-  const status = plan.status && plan.status !== row.status && row.status !== "delivered" ? plan.status : null;
+  const status = plan.status && plan.status !== row.status && row.status !== "delivered" && !(unsure && plan.status === "delivered") ? plan.status : null;
   if (status) update.status = status;
   if (plan.add.length && plan.location) update.current_location = plan.location;
   for (const [field, at] of Object.entries(plan.milestones)) if (!row[field] || plan.fresh.includes(field)) update[field] = at;
@@ -110,19 +120,19 @@ interface Done {
 
 async function syncRows(rows: Row[], pasted: Map<string, RawEvent[]> = new Map()): Promise<Done> {
   const done: Done = { checked: rows.length, changes: [], review: 0, missing: [], failed: [] };
-  const save = async (row: Row, read: () => Promise<RawEvent[]>) => {
+  const save = async (row: Row, read: () => Promise<RawEvent[]>, pastedByOwner = false) => {
     try {
       const raw = await read();
       // The page knows the shipment but no line could be read: its layout has changed.
       if (!raw.length) throw new Error("no updates could be read, the page may have changed");
-      const { change, review } = await saveShipment(row, raw);
+      const { change, review } = await saveShipment(row, raw, pastedByOwner);
       if (change) done.changes.push(change);
       done.review += review;
     } catch (err) {
       done.failed.push(`${row.tracking_number}: ${err instanceof Error ? err.message : "failed"}`);
     }
   };
-  for (const row of rows) if (pasted.has(row.id)) await save(row, async () => pasted.get(row.id)!);
+  for (const row of rows) if (pasted.has(row.id)) await save(row, async () => pasted.get(row.id)!, true);
   const online = rows.filter((row) => !pasted.has(row.id));
   for (let from = 0; from < online.length; from += PER_SEARCH) {
     const part = online.slice(from, from + PER_SEARCH);

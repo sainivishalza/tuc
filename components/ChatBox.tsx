@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import TurnstileWidget from "@/components/TurnstileWidget";
 import { chatText } from "@/lib/chatText";
 import { usePathname } from "next/navigation";
 import { MessageCircle, Send, X } from "lucide-react";
@@ -18,6 +19,7 @@ export default function ChatBox() {
   const [person, setPerson] = useState<"ask" | "form" | "sent">("ask");
   const [lead, setLead] = useState({ name: "", email: "", whatsapp: "" });
   const [leadError, setLeadError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const session = useRef("");
   const locale = usePathname().split("/")[1] || "en";
   const t = chatText(locale);
@@ -55,7 +57,7 @@ export default function ChatBox() {
     if (busy) return;
     session.current ||= crypto.randomUUID();
     setBusy(true);
-    const data = await fetch("/api/chat/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: session.current, ...lead }) }).then((r) => r.json()).catch(() => ({}));
+    const data = await fetch("/api/chat/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: session.current, ...lead, turnstileToken }) }).then((r) => r.json()).catch(() => ({}));
     setLeadError(data.ok ? "" : (data.error ? t(data.error) : t("Something went wrong. Please try again.")));
     if (data.ok) setPerson("sent");
     setBusy(false);
@@ -98,6 +100,7 @@ export default function ChatBox() {
             <input key={key} type={key === "email" ? "email" : "text"} required={key !== "whatsapp"} aria-label={{ name: t("Your name"), email: t("Your email"), whatsapp: t("WhatsApp number (optional)") }[key]} placeholder={{ name: t("Your name"), email: t("Your email"), whatsapp: t("WhatsApp number (optional)") }[key]} value={lead[key]} onChange={(e) => setLead({ ...lead, [key]: e.target.value })} className="rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-900" />
           ))}
           <p className="text-xs text-gray-500">{t("We save these details and this chat to answer you.")}</p>
+          <TurnstileWidget onVerify={setTurnstileToken} />
           {leadError && <p role="alert" className="text-xs text-red-700">{leadError}</p>}
           <button type="submit" disabled={busy} className="rounded-xl bg-accent px-3 py-2 text-sm font-semibold text-brand-navy disabled:opacity-50">{t("Send to the team")}</button>
         </form>

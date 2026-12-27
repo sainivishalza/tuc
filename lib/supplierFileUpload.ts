@@ -9,6 +9,10 @@ import { flagOn } from "@/lib/flagStore";
 // const export (BUCKET, IMAGE_TYPES, ...) alongside one silently breaks
 // every export from that module.
 export const BUCKET = "site-assets";
+/** Licences and visiting cards go here; it has no public address. The row keeps "private:<path>". */
+export const DOCS_BUCKET = "supplier-docs";
+export const PRIVATE_MARK = "private:";
+const PRIVATE_FIELDS = ["business_license", "visiting_card"];
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -83,11 +87,16 @@ export async function validateAndUploadFile(
   const path = `${pathPrefix}/${field}-${Date.now()}.${ext}`;
 
   const supabase = getSupabaseAdminClient();
-  const { error } = await supabase.storage.from(BUCKET).upload(path, content, {
+  const bucket = PRIVATE_FIELDS.includes(field) ? DOCS_BUCKET : BUCKET;
+  const { error } = await supabase.storage.from(bucket).upload(path, content, {
     contentType: file.type,
     upsert: true,
   });
-  if (error) return { ok: false, message: error.message };
+  if (error) {
+    console.error("[upload]", error.message);
+    return { ok: false, message: `The ${field.replace(/_/g, " ")} file could not be saved. Please try again.` };
+  }
+  if (bucket === DOCS_BUCKET) return { ok: true, url: PRIVATE_MARK + path };
 
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
   return { ok: true, url: data.publicUrl };
@@ -104,7 +113,9 @@ export async function validateAndUploadFile(
  * the caller's form actually rendered. */
 export async function processGalleryUpload(
   formData: FormData,
-  pathPrefix: string
+  pathPrefix: string,
+  /** The photos already saved on this record. Only these can be kept: any other address sent in is dropped. */
+  current: string[] = []
 ): Promise<{ ok: true; urls: string[] } | { ok: false; message: string }> {
   const keepRaw = formData.get("existing_gallery_urls");
   let urls: string[] = [];
@@ -112,7 +123,7 @@ export async function processGalleryUpload(
     try {
       const parsed = JSON.parse(keepRaw);
       if (Array.isArray(parsed)) {
-        urls = parsed.filter((u): u is string => typeof u === "string").slice(0, MAX_GALLERY_IMAGES);
+        urls = parsed.filter((u): u is string => current.includes(u)).slice(0, MAX_GALLERY_IMAGES);
       }
     } catch {
       // Malformed input — fall back to an empty kept list rather than failing the save.

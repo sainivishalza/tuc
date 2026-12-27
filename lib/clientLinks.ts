@@ -3,14 +3,14 @@ import { createHmac } from "node:crypto";
 import { safeCompare } from "@/lib/adminAuth";
 
 export type LinkKind = "quote" | "review" | "alert";
-const DAYS = 90;
+export const LINK_DAYS = 90;
 
 function sign(payload: string): string | null {
   const secret = process.env.PORTAL_SESSION_SECRET;
   return secret ? createHmac("sha256", `client-link:${secret}`).update(payload).digest("base64url") : null;
 }
 
-export function createClientToken(kind: LinkKind, id: string, now = Date.now(), days = DAYS): string | null {
+export function createClientToken(kind: LinkKind, id: string, now = Date.now(), days = LINK_DAYS): string | null {
   const payload = `${kind}.${id}.${now + days * 86_400_000}`;
   const signature = sign(payload);
   return signature ? `${payload}.${signature}` : null;

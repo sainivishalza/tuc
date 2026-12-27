@@ -17,7 +17,7 @@ function trackingLink(trackingNumber: string): string {
 async function sendAndLog(params: { to: string; subject: string; html: string }): Promise<void> {
   const result = await sendEmail(params);
   if (!result.ok) {
-    console.error(`[notify] failed to email ${params.to} ("${params.subject}"): ${result.message}`);
+    console.error(`[notify] an email could not be sent: ${result.message}`);
   }
 }
 
@@ -28,8 +28,8 @@ function emailShell(trackingNumber: string, heading: string, bodyHtml: string): 
       <p style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #059669; margin: 0 0 12px;">
         The Unique Choice
       </p>
-      <h1 style="font-size: 20px; margin: 0 0 12px;">${heading}</h1>
-      <p style="font-size: 14px; color: #5b6b64; margin: 0 0 8px;">Tracking number: <strong>${trackingNumber}</strong></p>
+      <h1 style="font-size: 20px; margin: 0 0 12px;">${escapeHtml(heading)}</h1>
+      <p style="font-size: 14px; color: #5b6b64; margin: 0 0 8px;">Tracking number: <strong>${escapeHtml(trackingNumber)}</strong></p>
       ${bodyHtml}
       <a href="${link}" style="display: inline-block; margin-top: 20px; background: #059669; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 12px 24px; border-radius: 999px;">
         View tracking details

@@ -33,7 +33,7 @@ export default function StaffPanel({ staff }: { staff: StaffMember[] }) {
         {field("name", "Name", "text")}
         {field("email", "Email", "email")}
         {field("password", "Password (at least 10 characters)", "password")}
-        <div><Button size="sm" disabled={isPending} onClick={() => startTransition(async () => { const r = await addStaff(form.name, form.email, form.password); setMessage(r.error ?? "Added."); if (!r.error) { setForm({ name: "", email: "", password: "" }); router.refresh(); } })}>Add</Button></div>
+        <div><Button size="sm" disabled={isPending} onClick={() => startTransition(async () => { const r = await addStaff(form.name, form.email, form.password); setMessage(r.error ?? `Added. Setup key for their authenticator app, shown only now: ${r.setupKey?.match(/.{4}/g)?.join(" ")}. They need its 6-digit code to sign in.`); if (!r.error) { setForm({ name: "", email: "", password: "" }); router.refresh(); } })}>Add</Button></div>
         {message && <p role="status" className="text-sm text-gray-800">{message}</p>}
       </Card>
     </div>

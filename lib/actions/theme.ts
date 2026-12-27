@@ -37,20 +37,6 @@ function matchesDeclaredImageType(bytes: Uint8Array, declaredType: string): bool
   }
 }
 
-/** SVG is XML text, not a binary format with a magic-byte signature it
- * can be checked against — and unlike a raster image, it can carry
- * executable content (`<script>`, event-handler attributes, javascript:
- * URIs) that a browser will run if the file is ever opened directly
- * rather than rendered inside an `<img>`. Strip that content rather than
- * rejecting SVG outright, since it's a normal, requested logo format. */
-function sanitizeSvg(svgText: string): string {
-  return svgText
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/\son\w+\s*=\s*"(?:[^"\\]|\\.)*"/gi, "")
-    .replace(/\son\w+\s*=\s*'(?:[^'\\]|\\.)*'/gi, "")
-    .replace(/(href|xlink:href|src)\s*=\s*("javascript:[^"]*"|'javascript:[^']*')/gi, '$1="#"');
-}
-
 const DEFAULT_THEME: SiteTheme = {
   id: "default",
   primary_color: "#0e1a2b",
@@ -199,22 +185,16 @@ export async function uploadSiteLogo(formData: FormData): Promise<ThemeSaveResul
   // declared type also picks which validation path (magic-byte check vs.
   // SVG sanitization) a file goes through below, so it needs to be one of
   // exactly these four, not anything an attacker can freely label.
-  const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+  const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
   if (!ALLOWED_TYPES.includes(file.type)) {
-    return { ok: false, message: "Logo must be an image file (PNG, JPG, SVG, or WebP)." };
+    return { ok: false, message: "Logo must be a PNG, JPG or WebP picture. An SVG can carry code, so save it as PNG first." };
   }
   if (file.size > MAX_LOGO_BYTES) {
     return { ok: false, message: "Logo must be smaller than 2MB." };
   }
 
   const arrayBuffer = await file.arrayBuffer();
-  let uploadBuffer: ArrayBuffer | string = arrayBuffer;
-
-  if (file.type === "image/svg+xml") {
-    // No magic-byte signature to check — sanitize instead (see
-    // sanitizeSvg's own comment for why this matters).
-    uploadBuffer = sanitizeSvg(new TextDecoder().decode(arrayBuffer));
-  } else if (!matchesDeclaredImageType(new Uint8Array(arrayBuffer), file.type)) {
+  if (!matchesDeclaredImageType(new Uint8Array(arrayBuffer), file.type)) {
     // `file.type` is just the browser-declared Content-Type of that form
     // part, not verified content — reject anything whose actual bytes
     // don't match what it claims to be, rather than trusting the label
@@ -222,7 +202,7 @@ export async function uploadSiteLogo(formData: FormData): Promise<ThemeSaveResul
     return { ok: false, message: "That file doesn't look like a valid image. Try a different file." };
   }
 
-  const ext = file.type === "image/svg+xml" ? "svg" : file.type.split("/")[1];
+  const ext = file.type.split("/")[1];
   const path = `${LOGO_PATH}.${ext}`;
 
   const supabase = getSupabaseAdminClient();
@@ -232,7 +212,7 @@ export async function uploadSiteLogo(formData: FormData): Promise<ThemeSaveResul
   // sitting alongside the new one.
   await supabase.storage.from(LOGO_BUCKET).remove(["logo.png", "logo.jpg", "logo.jpeg", "logo.svg", "logo.webp"]);
 
-  const { error: uploadError } = await supabase.storage.from(LOGO_BUCKET).upload(path, uploadBuffer, {
+  const { error: uploadError } = await supabase.storage.from(LOGO_BUCKET).upload(path, arrayBuffer, {
     contentType: file.type,
     upsert: true,
   });

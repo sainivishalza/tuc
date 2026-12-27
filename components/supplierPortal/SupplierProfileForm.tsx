@@ -264,14 +264,14 @@ export default function SupplierProfileForm({
           label="Business License"
           hint="Image or PDF, up to 5MB"
           accept="image/png,image/jpeg,image/webp,application/pdf"
-          currentUrl={supplier.business_license_url}
+          currentUrl={supplier.business_license_url && `/api/supplier-doc/${supplier.id}/license`}
         />
         <FileField
           name="visiting_card"
           label="Visiting / Business Card"
           hint="Image, up to 5MB"
           accept="image/png,image/jpeg,image/webp"
-          currentUrl={supplier.visiting_card_url}
+          currentUrl={supplier.visiting_card_url && `/api/supplier-doc/${supplier.id}/card`}
         />
         <FileField
           name="company_photo"

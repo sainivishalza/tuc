@@ -26,11 +26,14 @@ export function codeAt(secret: string, time = Date.now(), digits = 6): string {
   return String((hash.readUInt32BE(offset) & 0x7fffffff) % 10 ** digits).padStart(digits, "0");
 }
 
-/** Accepts the code on screen now, and the one just before or after, for a slow hand or clock. */
-export function codeMatches(secret: string, code: string, time = Date.now()): boolean {
+/** The number of the 30-second step a code belongs to, or null when it is wrong. Accepts the code on screen now, and the one just before or after, for a slow hand or clock. */
+export function matchedStep(secret: string, code: string, time = Date.now()): number | null {
   const given = Buffer.from(code.replace(/\s/g, ""));
-  return [-30_000, 0, 30_000].some((shift) => {
-    const expected = Buffer.from(codeAt(secret, time + shift));
+  const shift = [-30_000, 0, 30_000].find((ms) => {
+    const expected = Buffer.from(codeAt(secret, time + ms));
     return given.length === expected.length && timingSafeEqual(given, expected);
   });
+  return shift === undefined ? null : Math.floor((time + shift) / 30_000);
 }
+
+export const codeMatches = (secret: string, code: string, time = Date.now()): boolean => matchedStep(secret, code, time) !== null;

@@ -6,9 +6,10 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { notifyNewSupplierReview } from "@/lib/notify";
+import { clip, readContact } from "@/lib/formFields";
 import type { SupplierReview } from "@/lib/supabase/types";
 
 export interface SupplierReviewInput {
@@ -23,7 +24,9 @@ export interface SupplierReviewInput {
 export async function submitSupplierReview(
   input: SupplierReviewInput
 ): Promise<{ success: boolean; error?: string }> {
-  if (!input.reviewerName.trim() || !input.reviewerEmail.trim() || !input.reviewerEmail.includes("@")) {
+  const contact = readContact({ name: input.reviewerName, email: input.reviewerEmail });
+  if (contact) input = { ...input, reviewerName: contact.name, reviewerEmail: contact.email, comment: clip(input.comment, 1000) };
+  if (!contact) {
     return { success: false, error: "Your name and a valid email are required." };
   }
   if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
@@ -37,15 +40,14 @@ export async function submitSupplierReview(
   const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const rateLimitKey = `supplier-review:${ip}`;
 
-  const limit = await checkRateLimit(rateLimitKey);
+  const limit = await takeAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
   if (!limit.allowed) {
-    const minutes = Math.ceil((limit.retryAfterMs ?? 0) / 60000);
+    const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return {
       success: false,
       error: `Too many submissions. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     };
   }
-  await recordFailedAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
 
   const captchaOk = await verifyTurnstileToken(input.turnstileToken, ip);
   if (!captchaOk) {
@@ -96,7 +98,7 @@ export async function getApprovedReviewsForSupplier(supplierId: string): Promise
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase
     .from("supplier_reviews")
-    .select("*")
+    .select("id, supplier_id, reviewer_name, rating, comment, status, created_at")
     .eq("supplier_id", supplierId)
     .eq("status", "approved")
     .order("created_at", { ascending: false });
@@ -120,6 +122,8 @@ function revalidateReviewPaths(supplierId?: string) {
 
 export interface AdminSupplierReview extends SupplierReview {
   supplier_company_name: string;
+  /** The address has asked us for a quote before or has a client account. Reviewers' addresses are not otherwise proven. */
+  known_customer: boolean;
 }
 
 export async function getAllReviews(): Promise<AdminSupplierReview[]> {
@@ -131,7 +135,14 @@ export async function getAllReviews(): Promise<AdminSupplierReview[]> {
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];
+  const emails = [...new Set(data.map((r) => String(r.reviewer_email).toLowerCase()))];
+  const known = new Set<string>();
+  for (const table of ["clients", "quote_requests"]) {
+    const { data: rows } = await supabase.from(table).select("email").in("email", emails);
+    for (const row of rows ?? []) known.add(String(row.email).toLowerCase());
+  }
   return (data as (SupplierReview & { suppliers: { company_name: string } | null })[]).map((r) => ({
+    known_customer: known.has(r.reviewer_email.toLowerCase()),
     ...r,
     supplier_company_name: r.suppliers?.company_name ?? "Unknown supplier",
   }));

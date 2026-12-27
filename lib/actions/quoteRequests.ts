@@ -8,8 +8,9 @@ import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { notifyNewQuoteRequest, notifyNewBulkQuoteRequest } from "@/lib/notify";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { clip, readContact } from "@/lib/formFields";
 import type { QuoteRequest, QuoteLineItem, AdminClient, ClientNote } from "@/lib/supabase/types";
 
 export interface QuoteRequestInput {
@@ -28,9 +29,9 @@ export interface QuoteRequestInput {
 export async function submitQuoteRequest(
   input: QuoteRequestInput
 ): Promise<{ success: boolean; error?: string }> {
-  if (!input.name.trim() || !input.email.trim()) {
-    return { success: false, error: "Name and email are required." };
-  }
+  const contact = readContact(input);
+  if (!contact) return { success: false, error: "Name and email are required." };
+  input = { ...input, ...contact, product: clip(input.product, 200), quantity: clip(input.quantity, 100), timeline: clip(input.timeline, 100), message: clip(input.message, 3000) };
 
   // Same x-forwarded-for reasoning as the admin login / portal-link rate
   // limits — the last hop is appended by our own reverse proxy and can't
@@ -41,15 +42,14 @@ export async function submitQuoteRequest(
   const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const rateLimitKey = `quote:${ip}`;
 
-  const limit = await checkRateLimit(rateLimitKey);
+  const limit = await takeAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
   if (!limit.allowed) {
-    const minutes = Math.ceil((limit.retryAfterMs ?? 0) / 60000);
+    const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return {
       success: false,
       error: `Too many requests. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     };
   }
-  await recordFailedAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
 
   const captchaOk = await verifyTurnstileToken(input.turnstileToken, ip);
   if (!captchaOk) {
@@ -102,14 +102,15 @@ export interface BulkQuoteRequestInput {
 export async function submitBulkQuoteRequest(
   input: BulkQuoteRequestInput
 ): Promise<{ success: boolean; error?: string }> {
-  if (!input.name.trim() || !input.email.trim()) {
-    return { success: false, error: "Name and email are required." };
-  }
+  const contact = readContact(input);
+  if (!contact) return { success: false, error: "Name and email are required." };
+  input = { ...input, ...contact, timeline: clip(input.timeline, 100), message: clip(input.message, 3000) };
+  if (!Array.isArray(input.items) || input.items.length > 1000) return { success: false, error: "Add at least one line item with a product." };
   const items = input.items
     .map((item) => ({
-      product: item.product.trim().slice(0, 500),
-      quantity: item.quantity.trim().slice(0, 100),
-      notes: item.notes.trim().slice(0, 500),
+      product: clip(item?.product, 500),
+      quantity: clip(item?.quantity, 100),
+      notes: clip(item?.notes, 500),
     }))
     .filter((item) => item.product !== "");
 
@@ -127,15 +128,14 @@ export async function submitBulkQuoteRequest(
   const ip = headersList.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   const rateLimitKey = `quote:${ip}`;
 
-  const limit = await checkRateLimit(rateLimitKey);
+  const limit = await takeAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
   if (!limit.allowed) {
-    const minutes = Math.ceil((limit.retryAfterMs ?? 0) / 60000);
+    const minutes = Math.ceil(limit.retryAfterMs / 60000);
     return {
       success: false,
       error: `Too many requests. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     };
   }
-  await recordFailedAttempt(rateLimitKey, { maxAttempts: 5, windowMs: 15 * 60 * 1000 });
 
   const captchaOk = await verifyTurnstileToken(input.turnstileToken, ip);
   if (!captchaOk) {
@@ -266,7 +266,7 @@ export async function getQuoteRequestsByEmail(email: string): Promise<QuoteReque
   const { data, error } = await supabase
     .from("quote_requests")
     .select("*")
-    .ilike("email", email)
+    .eq("email", email.toLowerCase())
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);

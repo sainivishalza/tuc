@@ -14,5 +14,11 @@ export const SHARED_FILES = Object.keys(TYPES).map((ext) => `.${ext}`).join(",")
 export function sharedFileType(name: string, bytes: Uint8Array): { ext: string; mime: string } | null {
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
   const type = Object.hasOwn(TYPES, ext) ? TYPES[ext] : null;
-  return type && type.magic.every((b, i) => bytes[i] === b) ? { ext, mime: type.mime } : null;
+  if (!type || !type.magic.every((b, i) => bytes[i] === b)) return null;
+  if (ext === "xlsx" || ext === "docx") {
+    // An office file is a zip. Its list of names must hold the parts of that kind of file, and no macro.
+    const names = new TextDecoder("latin1").decode(bytes);
+    if (!names.includes("[Content_Types].xml") || !names.includes(ext === "xlsx" ? "xl/" : "word/") || names.includes("vbaProject")) return null;
+  }
+  return { ext, mime: type.mime };
 }

@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt } from "@/lib/rateLimit";
 import { flagOn } from "@/lib/flagStore";
 import { sendEmail } from "@/lib/email";
 import { replyHtml } from "@/lib/ai/replyDraft";
@@ -33,8 +33,7 @@ export async function requestAlert(input: AlertRequest): Promise<{ ok: boolean }
   const ip = (await headers()).get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
   // By visitor and by address, so nobody can fill a stranger's mailbox.
   for (const [key, maxAttempts, windowMs] of [[`alert:${ip}`, 5, 60 * 60_000], [`alert:${email}`, 5, 24 * 60 * 60_000]] as const) {
-    if (!(await checkRateLimit(key)).allowed) return { ok: false };
-    await recordFailedAttempt(key, { maxAttempts, windowMs });
+    if (!(await takeAttempt(key, { maxAttempts, windowMs })).allowed) return { ok: false };
   }
 
   const locale = (locales as readonly string[]).includes(input.locale) ? input.locale : "en";

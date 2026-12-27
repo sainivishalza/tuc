@@ -68,8 +68,9 @@ export interface CsvColumn {
 export function toCsv(rows: Record<string, unknown>[], columns: CsvColumn[]): string {
   const escape = (value: unknown): string => {
     if (value === null || value === undefined) return "";
-    const str = String(value);
-    return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    // A spreadsheet runs a cell that starts like a formula. A leading apostrophe makes it plain text.
+    const str = typeof value === "string" && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value);
+    return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
   };
 
   const header = columns.map((c) => escape(c.label)).join(",");

@@ -1,6 +1,7 @@
 /** One web search, then a look at up to ten companies' own sites. Nothing is saved or sent here. */
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { unseal } from "@/lib/secretBox";
 import { domainOf, readSite, skipped } from "@/lib/finder/site";
 
 export interface Found {
@@ -13,7 +14,7 @@ export interface Found {
 
 export async function searchKey(): Promise<string> {
   const { data } = await getSupabaseAdminClient().from("platform_settings").select("*").eq("id", "default").single();
-  return String(data?.search_api_key ?? "").trim();
+  return unseal(data?.search_api_key).trim();
 }
 
 export async function searchCompanies(query: string): Promise<{ results: Found[]; error?: string }> {

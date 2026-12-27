@@ -108,7 +108,7 @@ export async function sendCampaignBatch(campaignId: string): Promise<SendBatchRe
         .eq("id", recipient.id);
     } else {
       failedThisBatch += 1;
-      console.error(`[email-campaign] failed to send to ${recipient.email}: ${result.message}`);
+      console.error(`[email-campaign] a message could not be sent: ${result.message}`);
       await supabase
         .from("email_campaign_recipients")
         .update({ status: "failed", error: result.message })

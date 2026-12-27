@@ -102,7 +102,7 @@ export interface SupplierInquiriesSummary {
 export async function getSupplierInquiriesSummary(supplierId: string): Promise<SupplierInquiriesSummary> {
   const email = await requireSupplierEmailAction();
   const supabase = getSupabaseAdminClient();
-  const { data: own } = await supabase.from("suppliers").select("id").eq("id", supplierId).ilike("email", email).maybeSingle();
+  const { data: own } = await supabase.from("suppliers").select("id").eq("id", supplierId).eq("email", email.toLowerCase()).maybeSingle();
   if (!own) throw new Error("Not authenticated");
   const { data, error } = await supabase
     .from("inquiries")

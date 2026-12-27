@@ -1,6 +1,6 @@
 /** Finding a company's own public email. Facts only: we read a home and contact page where robots.txt allows, and keep the name, address and email. */
-import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import { privateAddress, safeGet } from "@/lib/publicAddress";
 
 export const AGENT = "TheUniqueChoiceBot/1.0 (+https://theuniquechoice.com)";
 
@@ -20,14 +20,7 @@ export function skipped(domain: string): boolean {
   return !domain || isIP(domain) !== 0 || !domain.includes(".") || /\.(local|internal|localhost)$/.test(domain) || /(^|\.)gov(\.|$)/.test(domain) || SKIP.some((s) => domain === s || domain.endsWith(`.${s}`));
 }
 
-export function privateAddress(ip: string): boolean {
-  if (isIP(ip) === 4) {
-    const [a, b] = ip.split(".").map(Number);
-    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
-  }
-  const v6 = ip.toLowerCase();
-  return !/^[23]/.test(v6);
-}
+export { privateAddress };
 
 /** Whether the rules for every robot, or for ours, let this path be read. The longest matching rule wins. */
 export function robotsAllows(robots: string, path: string): boolean {
@@ -61,29 +54,13 @@ export function pickEmail(html: string, domain: string): string | null {
   return (own.length ? own : usable).sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }
 
-async function publicHost(host: string): Promise<boolean> {
-  try {
-    const all = await lookup(host, { all: true });
-    return all.length > 0 && all.every((a) => !privateAddress(a.address));
-  } catch {
-    return false;
-  }
-}
-
 /** A text page from this host, following at most three redirects and only ones that stay on it. */
 async function get(url: string, domain: string, redirects = 3): Promise<string | null> {
-  if (domainOf(url) !== domain || !(await publicHost(new URL(url).hostname))) return null;
-  try {
-    const res = await fetch(url, { headers: { "User-Agent": AGENT }, redirect: "manual", signal: AbortSignal.timeout(8000) });
-    if (res.status >= 300 && res.status < 400) {
-      const next = res.headers.get("location");
-      return next && redirects > 0 ? get(new URL(next, url).href, domain, redirects - 1) : null;
-    }
-    if (!res.ok || !/text\/(html|plain)/i.test(res.headers.get("content-type") ?? "")) return null;
-    return (await res.text()).slice(0, 800_000);
-  } catch {
-    return null;
-  }
+  if (domainOf(url) !== domain) return null;
+  const res = await safeGet(url, { "User-Agent": AGENT }, 800_000);
+  if (!res) return null;
+  if (res.status >= 300 && res.status < 400) return res.location && redirects > 0 ? get(new URL(res.location, url).href, domain, redirects - 1) : null;
+  return res.status >= 200 && res.status < 300 && /text\/(html|plain)/i.test(res.contentType) ? res.body : null;
 }
 
 export async function readSite(domain: string): Promise<{ email: string; page: string } | null> {

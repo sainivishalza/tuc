@@ -1,6 +1,8 @@
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { checkRateLimit, recordFailedAttempt } from "@/lib/rateLimit";
+import { takeAttempt, visitorIp } from "@/lib/rateLimit";
 import { notifyNewQuoteRequest } from "@/lib/notify";
+import { readJson } from "@/lib/readLimited";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import { readLead, leadMessage } from "@/lib/ai/lead";
 
 export const dynamic = "force-dynamic";
@@ -10,13 +12,14 @@ export async function POST(request: Request) {
   const supabase = getSupabaseAdminClient();
   const { data: settings } = await supabase.from("platform_settings").select("*").eq("id", "default").single();
   if (settings?.chat_enabled !== true) return Response.json({ error: "The chat is off." }, { status: 404 });
-  const lead = readLead(await request.json().catch(() => null));
+  const input = await readJson(request);
+  const lead = readLead(input);
   if (!lead) return Response.json({ error: "Write your name and a valid email address." }, { status: 422 });
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ?? "unknown";
-  for (const [key, maxAttempts, windowMs] of [[`chat-lead:${ip}`, 3, 60 * 60_000], ["chat-lead:all", 100, 24 * 60 * 60_000]] as const) {
-    if (!(await checkRateLimit(key)).allowed) return Response.json({ error: "Too many requests. Please try again later." }, { status: 429 });
-    await recordFailedAttempt(key, { maxAttempts, windowMs });
+  const ip = await visitorIp();
+  if (!(await verifyTurnstileToken(String(input?.turnstileToken ?? ""), ip))) return Response.json({ error: "Something went wrong. Please try again." }, { status: 403 });
+  for (const [key, maxAttempts, windowMs] of [[`chat-lead:${ip}`, 3, 60 * 60_000], [`chat-lead-mail:${lead.email}`, 3, 24 * 60 * 60_000], ["chat-lead:all", 100, 24 * 60 * 60_000]] as const) {
+    if (!(await takeAttempt(key, { maxAttempts, windowMs })).allowed) return Response.json({ error: "Too many requests. Please try again later." }, { status: 429 });
   }
 
   const { data: lines } = await supabase.from("chat_messages").select("role, body").eq("session_id", lead.session).order("created_at").limit(40);

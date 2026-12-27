@@ -1,3 +1,4 @@
+import { unseal } from "@/lib/secretBox";
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { askAi } from "@/lib/ai/store";
@@ -32,7 +33,7 @@ async function getProviderConfig(): Promise<ProviderConfig> {
 
   return {
     provider: (data?.ai_provider as AiProvider) ?? "env",
-    apiKey: data?.ai_api_key ?? null,
+    apiKey: unseal(data?.ai_api_key) || null,
     model: data?.ai_model ?? null,
     baseUrl: data?.ai_base_url ?? null,
   };

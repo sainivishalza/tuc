@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { stillOpen } from "@/lib/authMarks";
 
 // The __Host- prefix is a browser-enforced guarantee: a cookie named
 // this way is only ever accepted/sent if it also has Secure, Path=/, and
@@ -15,6 +16,12 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 function sign(payload: string, secret: string): string {
   return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
+/** Signs admin sessions. The password is part of it, so changing the password ends every session. */
+export function adminSecret(): string | undefined {
+  const { ADMIN_SESSION_SECRET: secret, ADMIN_PASSWORD: password } = process.env;
+  return secret && password ? `${secret}:${password}` : undefined;
 }
 
 /** Constant-time string comparison to avoid timing side-channels. */
@@ -59,18 +66,26 @@ export function verifyStaffToken(token: string | undefined, secret: string | und
   return staffId && Date.now() <= Number(expiry) ? staffId : null;
 }
 
+/** When a session of either kind was made. */
+export function issuedAt(token: string): number {
+  return parseInt(token, 10) - SESSION_TTL_MS;
+}
+
+async function ownerSignedIn(): Promise<boolean> {
+  const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
+  return !!token && verifySessionToken(token, adminSecret()) && (await stillOpen(token, "admin", issuedAt(token)));
+}
+
 /** Call at the top of an admin page (server component). Redirects to login if not authenticated. */
 export async function requireAdminPage(): Promise<void> {
-  const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
-  if (!verifySessionToken(token, process.env.ADMIN_SESSION_SECRET)) {
+  if (!(await ownerSignedIn())) {
     redirect("/admin/login");
   }
 }
 
 /** Call at the top of an admin server action. Throws if not authenticated, since actions can't redirect the caller's page state. */
 export async function requireAdminAction(): Promise<void> {
-  const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
-  if (!verifySessionToken(token, process.env.ADMIN_SESSION_SECRET)) {
+  if (!(await ownerSignedIn())) {
     throw new Error("Not authenticated");
   }
 }
@@ -80,6 +95,5 @@ export async function requireAdminAction(): Promise<void> {
  * fits a route handler, which must return a Response either way — this
  * just reports yes/no so the caller can return its own 401. */
 export async function isAdminRequest(): Promise<boolean> {
-  const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
-  return verifySessionToken(token, process.env.ADMIN_SESSION_SECRET);
+  return ownerSignedIn();
 }
