@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, PackageX, Building2, Heart, Scale, X } from "lucide-react";
@@ -162,6 +162,16 @@ export default function ProductsCatalogBoard({
       return true;
     });
   }, [products, search, categoryFilter, priceMax, inStockOnly, savedOnly, savedIds]);
+
+  // Once the visitor stops typing, note what was looked for and how much turned up.
+  const shown = filtered.length;
+  useEffect(() => {
+    if (search.trim().length < 3) return;
+    const timer = setTimeout(() => {
+      fetch("/api/search-term", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ term: search, results: shown }) }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [search, shown]);
 
   return (
     <div className={compareIds.length > 0 ? "pb-16" : ""}>

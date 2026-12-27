@@ -20,6 +20,7 @@ import {
   Package,
   MessageCircle,
   Sparkles,
+  SearchCheck,
   Inbox as InboxIcon,
   Signpost,
   Activity,
@@ -44,6 +45,13 @@ export interface AdminFeature {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "Searches",
+    description: "What visitors search for, and what they did not find.",
+    href: "/admin/searches",
+    status: "live",
+    icon: SearchCheck,
+  },
   {
     title: "Inbox",
     description: "Email, Facebook, Instagram and WhatsApp messages in one place, with AI drafts.",

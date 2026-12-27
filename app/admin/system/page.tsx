@@ -1,6 +1,7 @@
 import { requireAdminPage } from "@/lib/adminAuth";
 import { getSystemState } from "@/lib/actions/system";
 import AdminShell from "@/components/admin/AdminShell";
+import IndexNowCard from "@/components/admin/IndexNowCard";
 import CronHealthCard from "@/components/admin/CronHealthCard";
 import IntegrationsStatusCard from "@/components/admin/IntegrationsStatusCard";
 import { PageHeader, Card, EmptyState, DownloadLink, formatReceivedDate } from "@/components/admin/ui";
@@ -24,6 +25,7 @@ export default async function SystemAdminPage() {
         <p className="text-xs text-gray-500">The first file holds the tables, without passwords or keys. The second holds the uploaded photos and documents; keep it private.</p>
         <div className="flex flex-wrap gap-2"><DownloadLink href="/api/admin/backup" label="Download backup" /><DownloadLink href="/api/admin/backup/files" label="Download uploaded files" /></div>
       </Card>
+      <IndexNowCard />
       <CronHealthCard />
       <IntegrationsStatusCard />
       <Card className="flex flex-col gap-2">
