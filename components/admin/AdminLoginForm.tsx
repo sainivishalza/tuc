@@ -19,12 +19,21 @@ export default function AdminLoginForm() {
         <p className="mt-1 text-sm text-gray-500">The Unique Choice — internal panel</p>
 
         <input
+          type="email"
+          name="email"
+          autoComplete="username"
+          aria-label="Staff email, leave empty for the owner"
+          placeholder="Staff email (owner: leave empty)"
+          className="mt-6 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        />
+
+        <input
           type="password"
           name="password"
           required
           autoFocus
           placeholder="Password"
-          className="mt-6 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          className="mt-3 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
         />
 
         <input
