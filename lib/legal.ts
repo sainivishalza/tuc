@@ -41,7 +41,7 @@ export const LEGAL: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
         { heading: "Who else handles it", points: [
           "Services that run the site for us: Hostinger (hosting), Supabase (database and files), Resend (email), Plausible (visitor counts without cookies) and Cloudflare (spam check on forms, when it is on).",
           "Factories, inspectors, carriers and customs agents, but only what your order needs.",
-          "AI services may be used to translate a request or help our team draft a reply. They then receive the text of that request or message.",
+          "AI services may be used to translate a request or help our team draft a reply. They then receive the text of that request or message. If you use the chat box, your questions go to an AI service to be answered, and the chat is saved.",
           "We do not sell your details. These companies may store data in other countries.",
         ] },
         { heading: "How long we keep it, and your choices", points: [
@@ -120,7 +120,7 @@ export const LEGAL: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
         { heading: "还有谁会处理这些信息", points: [
           "为我们运行网站的服务商：Hostinger（托管）、Supabase（数据库和文件）、Resend（邮件）、Plausible（不使用 Cookie 的访问统计）和 Cloudflare（启用时用于表单防垃圾验证）。",
           "工厂、验货人员、承运人和报关代理，但仅限您的订单所需的信息。",
-          "我们可能使用 AI 服务翻译需求或协助团队起草回复，此时该服务会收到相关需求或消息的文字。",
+          "我们可能使用 AI 服务翻译需求或协助团队起草回复，此时该服务会收到相关需求或消息的文字。如果您使用网站聊天框，您的问题会发送给 AI 服务以生成回答，聊天内容会被保存。",
           "我们不出售您的信息。这些公司可能在其他国家存储数据。",
         ] },
         { heading: "保存时间和您的选择", points: [
@@ -199,7 +199,7 @@ export const LEGAL: Record<Locale, { privacy: LegalPage; terms: LegalPage }> = {
         { heading: "Кто ещё обрабатывает данные", points: [
           "Сервисы, на которых работает сайт: Hostinger (хостинг), Supabase (база данных и файлы), Resend (почта), Plausible (подсчёт посещений без cookie) и Cloudflare (проверка форм от спама, когда она включена).",
           "Фабрики, инспекторы, перевозчики и таможенные агенты, но только в объёме, нужном для вашего заказа.",
-          "Мы можем использовать сервисы ИИ для перевода запроса или подготовки черновика ответа. Тогда они получают текст этого запроса или сообщения.",
+          "Мы можем использовать сервисы ИИ для перевода запроса или подготовки черновика ответа. Тогда они получают текст этого запроса или сообщения. Если вы пишете в чат на сайте, ваши вопросы передаются сервису ИИ для ответа, а переписка сохраняется.",
           "Мы не продаём ваши данные. Эти компании могут хранить данные в других странах.",
         ] },
         { heading: "Срок хранения и ваш выбор", points: [
