@@ -24,7 +24,15 @@ export default function PostsPanel({ posts, products, on, isOn }: { posts: Socia
   const [show, setShow] = useState<SocialPost["status"] | "all">("all");
   const { message, isPending, run } = useRun();
   const input = () => ({ body: form.body, title: form.title, kind: form.kind, media_urls: form.media.split(/\s+/).filter(Boolean), video_url: form.video_url, link: form.link, product_id: form.product_id, captions: form.captions, platforms: form.platforms.filter((p) => ACCEPTS[p].includes(form.kind)), post_at: form.post_at ? new Date(form.post_at).toISOString() : "" });
-  const save = (approve: boolean) => run(async () => { const r = await savePost(form.id, input(), approve); if (r.error) return r.error; setForm(blank); return approve ? "Approved. It goes out at that time, to the places switched on." : "Saved as a draft."; });
+  const save = (approve: boolean) => run(async () => {
+    let r = await savePost(form.id, input(), approve);
+    // A held post is already saved, so the next press changes that one instead of making a copy.
+    if (r.id && r.id !== form.id) setForm({ ...form, id: r.id });
+    if (r.risk && approve && confirm(`This post has ${r.risk}. Approve it anyway?`)) r = await savePost(r.id ?? form.id, input(), true, true);
+    if (r.error) return r.error;
+    setForm(blank);
+    return approve ? "Approved. It goes out at that time, to the places switched on." : "Saved as a draft.";
+  });
   const toggle = (p: Platform) => setForm({ ...form, platforms: form.platforms.includes(p) ? form.platforms.filter((x) => x !== p) : [...form.platforms, p] });
   const edit = (p: SocialPost) => setForm({ id: p.id, body: p.body, title: p.title, kind: p.kind, media: p.media_urls.join("\n"), video_url: p.video_url, link: p.link, product_id: p.product_id, captions: p.captions, platforms: p.platforms, post_at: localTime(p.post_at) });
   const change = (p: SocialPost) => { edit(p); document.getElementById("post-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -79,19 +87,21 @@ export default function PostsPanel({ posts, products, on, isOn }: { posts: Socia
             <span>{p.platforms.map((x) => PLATFORM_NAMES[x]).join(", ")}</span>
           </p>
           {p.title && <p className="text-sm font-semibold text-gray-900">{p.title}</p>}
+          {p.risk && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Held for you: this draft has {p.risk}. Change the words, or approve it knowing this.</p>}
+          {(p.hook || p.idea || p.variant || p.rewrite_of) && <p className="flex flex-wrap gap-2 text-xs text-gray-600">{p.hook && <span>Opening line score {p.hook_score} of 100</span>}{p.idea && <span>Kind: {p.idea.split(":")[0].replace(/_/g, " ")}</span>}{p.variant && <span>A/B version {p.variant.toUpperCase()}</span>}{p.rewrite_of && <span>Rewritten after you turned one down</span>}</p>}
           <p className="whitespace-pre-wrap text-sm text-gray-900">{p.body}</p>
-          {(p.media_urls.length > 0 || p.video_url) && <p className="flex flex-wrap items-center gap-3 text-xs">{p.media_urls.map((u, i) => <a key={u} href={u} target="_blank" rel="noopener noreferrer"><img src={u} alt={`Photo ${i + 1}`} loading="lazy" className="h-16 w-16 rounded-lg border border-gray-200 object-cover" /></a>)}{p.video_url && <a href={p.video_url} target="_blank" rel="noopener noreferrer" className="text-accent underline">Video</a>}</p>}
+          {(p.media_urls.length > 0 || p.video_url) && <p className="flex flex-wrap items-center gap-3 text-xs">{p.media_urls.map((u, i) => <a key={u} href={u} target="_blank" rel="noopener noreferrer"><img src={u} alt={`Photo ${i + 1}`} loading="lazy" className="h-16 w-16 rounded-lg border border-gray-200 object-cover" /></a>)}{p.video_url && <a href={p.video_url} target="_blank" rel="noopener noreferrer" className="text-accent underline">Video</a>}{p.cover_url && <a href={p.cover_url} target="_blank" rel="noopener noreferrer" className="text-accent underline">Cover</a>}</p>}
           {Object.keys(p.results).length > 0 && (
             <ul className="text-xs text-gray-700">
               {p.platforms.map((x) => { const r = p.results[x]; if (!r) return null; return <li key={x}>{PLATFORM_NAMES[x]}: {r.ok ? `went out${r.stats ? `, ${Object.entries(r.stats).map(([k, v]) => `${v} ${k}`).join(", ")}` : ""}` : <span className="text-red-700">{r.error}</span>}</li>; })}
             </ul>
           )}
-          {p.status === "posted" && <p className="text-xs text-gray-700">{p.site_visits} visit{p.site_visits === 1 ? "" : "s"} to the site from this post&apos;s links</p>}
+          {p.status === "posted" && <p className="text-xs text-gray-700">{p.site_visits} visit{p.site_visits === 1 ? "" : "s"} to the site from this post&apos;s links, {p.site_actions} of them pressed WhatsApp or asked for a quote</p>}
           {p.reject_reason && <p className="text-xs text-gray-600">Turned down: {p.reject_reason}</p>}
           {p.problem && p.status === "failed" && <p className="text-sm text-red-700">Check the places above. Approving again sends it only where it did not go out.</p>}
           {p.status !== "posted" && p.status !== "posting" && (
             <div className="flex flex-wrap gap-2">
-              {p.status !== "approved" && <Button size="sm" disabled={isPending} onClick={() => { if (confirm("Approve this post? It goes out on your public pages at its time.")) run(async () => (await approvePost(p.id)).error ?? "Approved."); }}>Approve</Button>}
+              {p.status !== "approved" && <Button size="sm" disabled={isPending} onClick={() => { if (!confirm(p.risk ? `This draft has ${p.risk}. Approve it anyway? It goes out on your public pages at its time.` : "Approve this post? It goes out on your public pages at its time.")) return; run(async () => (await approvePost(p.id, !!p.risk)).error ?? "Approved."); }}>{p.risk ? "Approve anyway" : "Approve"}</Button>}
               <Button size="sm" variant="secondary" onClick={() => change(p)}>Change</Button>
               {p.status !== "rejected" && <Button size="sm" variant="secondary" disabled={isPending} onClick={() => { const reason = prompt("Why not? The agent avoids this in later drafts.") ?? null; if (reason !== null) run(async () => (await rejectPost(p.id, reason)).error ?? "Turned down."); }}>Turn down</Button>}
               {(p.kind === "photo" || p.kind === "carousel") && p.media_urls.length > 0 && <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(async () => (await makeVideo(p.id)).message)}>Make a video</Button>}

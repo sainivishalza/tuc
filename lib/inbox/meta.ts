@@ -27,6 +27,8 @@ export function parseWebhook(payload: any): NewMessage[] {
       const value = change?.value;
       if (payload.object !== "whatsapp_business_account") continue;
       for (const message of value?.messages ?? []) {
+        // The owner's Approve or Turn down press on a social post is handled by the social agent, not the inbox.
+        if (String(message?.interactive?.button_reply?.id ?? "").startsWith("sp:")) continue;
         const contact = (value.contacts ?? []).find((c: any) => c?.wa_id === message?.from);
         add("whatsapp", message?.from, contact?.profile?.name, message?.text?.body, message?.id, Number(message?.timestamp) * 1000);
       }

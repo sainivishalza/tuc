@@ -1,8 +1,8 @@
 /** Where a post can go, and the one call each place needs. Kept apart from the database so every call can be tested with a fake network. */
 
-export const PLATFORMS = ["facebook", "instagram", "youtube", "pinterest", "tiktok", "linkedin"] as const;
+export const PLATFORMS = ["facebook", "instagram", "youtube", "pinterest", "tiktok", "linkedin", "x"] as const;
 export type Platform = (typeof PLATFORMS)[number];
-export const PLATFORM_NAMES: Record<Platform, string> = { facebook: "Facebook Page", instagram: "Instagram", youtube: "YouTube Shorts", pinterest: "Pinterest", tiktok: "TikTok", linkedin: "LinkedIn" };
+export const PLATFORM_NAMES: Record<Platform, string> = { facebook: "Facebook Page", instagram: "Instagram", youtube: "YouTube Shorts", pinterest: "Pinterest", tiktok: "TikTok", linkedin: "LinkedIn", x: "X (Twitter)" };
 export const isPlatform = (value: unknown): value is Platform => typeof value === "string" && (PLATFORMS as readonly string[]).includes(value);
 
 export type PostKind = "text" | "photo" | "carousel" | "video";
@@ -15,6 +15,7 @@ export const ACCEPTS: Record<Platform, PostKind[]> = {
   pinterest: ["photo", "carousel"],
   tiktok: ["video"],
   linkedin: ["text", "photo", "carousel"],
+  x: ["text", "photo", "carousel"],
 };
 
 export interface PlatformResult {
@@ -34,6 +35,8 @@ export interface PostToSend {
   media_urls: string[];
   video_url: string;
   captions: Partial<Record<Platform, string>>;
+  /** A cover picture for a video, when one was made. */
+  cover_url?: string;
 }
 
 export interface Keys {
@@ -46,6 +49,7 @@ export interface Keys {
   tiktokToken: string;
   linkedinToken: string;
   linkedinOrgId: string;
+  xToken: string;
 }
 
 export const SITE = "https://theuniquechoice.com";
@@ -83,7 +87,7 @@ export function captionFor(post: PostToSend, platform: Platform): string {
   return `${text}\n\n${link}`;
 }
 
-export type Http = (url: string, init: { method?: string; headers?: Record<string, string>; body?: string | Uint8Array }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown>; headers?: { get(name: string): string | null } }>;
+export type Http = (url: string, init: { method?: string; headers?: Record<string, string>; body?: string | Uint8Array | FormData }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown>; headers?: { get(name: string): string | null } }>;
 export type Wait = (ms: number) => Promise<void>;
 export type Download = (url: string) => Promise<Uint8Array>;
 
@@ -140,7 +144,7 @@ async function instagram(post: PostToSend, keys: Keys, http: Http, wait: Wait): 
     for (const image_url of post.media_urls.slice(0, 10)) children.push(String((await call(http, `${base}/media`, json(t, { image_url, is_carousel_item: true }), "Instagram")).id));
     creation = String((await call(http, `${base}/media`, json(t, { media_type: "CAROUSEL", children: children.join(","), caption }), "Instagram")).id);
   } else {
-    creation = String((await call(http, `${base}/media`, json(t, { media_type: "REELS", video_url: post.video_url, caption, share_to_feed: true }), "Instagram")).id);
+    creation = String((await call(http, `${base}/media`, json(t, { media_type: "REELS", video_url: post.video_url, caption, share_to_feed: true, ...(post.cover_url ? { cover_url: post.cover_url } : {}) }), "Instagram")).id);
     // Instagram has to fetch and prepare a video before it can be published.
     for (let i = 0; ; i++) {
       const state = await call(http, `${GRAPH}/${creation}?fields=status_code`, { headers: { Authorization: `Bearer ${t}` } }, "Instagram");
@@ -166,7 +170,14 @@ async function youtube(post: PostToSend, keys: Keys, http: Http, download: Downl
   }
   const bytes = await download(post.video_url);
   const done = await call(http, where, { method: "PUT", headers: { Authorization: `Bearer ${keys.youtubeAccessToken}`, "Content-Type": "video/*" }, body: bytes }, "YouTube");
-  return String(done.id ?? "");
+  const id = String(done.id ?? "");
+  // YouTube takes a cover picture only from channels it has checked by phone, so a refusal here is not a failure.
+  if (id && post.cover_url) {
+    await download(post.cover_url)
+      .then((image) => http(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(id)}`, { method: "POST", headers: { Authorization: `Bearer ${keys.youtubeAccessToken}`, "Content-Type": "image/jpeg" }, body: image }))
+      .catch(() => undefined);
+  }
+  return id;
 }
 
 async function pinterest(post: PostToSend, keys: Keys, http: Http): Promise<string> {
@@ -203,6 +214,33 @@ async function linkedin(post: PostToSend, keys: Keys, http: Http): Promise<strin
   }
   return res.headers?.get("x-restli-id") ?? "";
 }
+/** A post on X: up to four photos, then the words and the link within 280 characters. X counts any link as 23. */
+export function xText(post: PostToSend): string {
+  const link = trackedLink(post.link, "x", post.id);
+  const words = (post.captions.x?.trim() || post.body.trim()).replace(/\s+\n/g, "\n");
+  const room = 280 - (link ? 25 : 0);
+  const cut = words.length > room ? `${words.slice(0, room - 1).replace(/\s+\S*$/, "")}…` : words;
+  return link ? `${cut}\n\n${link}` : cut;
+}
+
+async function xPost(post: PostToSend, keys: Keys, http: Http, download: Download): Promise<string> {
+  need(keys.xToken, "add the X keys in Social agent settings");
+  const media_ids: string[] = [];
+  if (post.kind === "photo" || post.kind === "carousel") {
+    for (const url of post.media_urls.slice(0, post.kind === "photo" ? 1 : 4)) {
+      const bytes = await download(url);
+      const body = new FormData();
+      body.append("media", new Blob([new Uint8Array(bytes)]), "photo.jpg");
+      body.append("media_category", "tweet_image");
+      const up = await call(http, "https://api.x.com/2/media/upload", { method: "POST", headers: { Authorization: `Bearer ${keys.xToken}` }, body }, "X");
+      const id = String(up?.data?.id ?? up?.media_id_string ?? "");
+      need(id, "X did not take the photo");
+      media_ids.push(id);
+    }
+  }
+  const data = await call(http, "https://api.x.com/2/tweets", json(keys.xToken, media_ids.length ? { text: xText(post), media: { media_ids } } : { text: xText(post) }), "X");
+  return String(data?.data?.id ?? "");
+}
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** Why this post cannot go to this place, or null when it can. */
@@ -226,6 +264,7 @@ export async function sendTo(platform: Platform, post: PostToSend, keys: Keys, t
     case "pinterest": return pinterest(post, keys, tools.http);
     case "tiktok": return tiktok(post, keys, tools.http);
     case "linkedin": return linkedin(post, keys, tools.http);
+    case "x": return xPost(post, keys, tools.http, tools.download);
   }
 }
 

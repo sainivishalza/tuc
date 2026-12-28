@@ -11,7 +11,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!/^[0-9a-f-]{36}$/.test(id)) return new Response("Not found", { status: 404 });
   const body = await readJson(request, 4_000);
   if (!body) return new Response("Bad request", { status: 400 });
-  const result = body.ok === true ? { ok: true as const } : { ok: false as const, error: String(body.error ?? "the worker gave no reason").slice(0, 300) };
+  const files = Array.isArray(body.files) ? body.files.filter((f: unknown): f is string => typeof f === "string").slice(0, 5) : [];
+  const result = body.ok === true ? { ok: true as const, files } : { ok: false as const, error: String(body.error ?? "the worker gave no reason").slice(0, 300) };
   const done = await finishJob(id, result);
   return Response.json(done, { status: done.ok ? 200 : 409 });
 }

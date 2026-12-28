@@ -13,8 +13,8 @@ export function generateStaticParams() {
 }
 
 const WORDS = {
-  en: { title: "The Unique Choice", tagline: "Sourcing from China and Hong Kong, shipped to your door.", whatsapp: "Ask for a price on WhatsApp", all: "See all products", contact: "Contact us", recent: "From our posts", none: "New products appear here as we post them." },
-  hi: { title: "The Unique Choice", tagline: "चीन और हांगकांग से सामान, आपके दरवाज़े तक।", whatsapp: "WhatsApp पर कीमत पूछें", all: "सभी products देखें", contact: "हमसे बात करें", recent: "हमारे posts से", none: "जैसे ही हम post करेंगे, नए products यहाँ दिखेंगे।" },
+  en: { title: "The Unique Choice", tagline: "Sourcing from China and Hong Kong, shipped to your door.", whatsapp: "Ask for a price on WhatsApp", all: "See all products", contact: "Contact us", recent: "From our posts", none: "New products appear here as we post them.", customers: "From our customers" },
+  hi: { title: "The Unique Choice", tagline: "चीन और हांगकांग से सामान, आपके दरवाज़े तक।", whatsapp: "WhatsApp पर कीमत पूछें", all: "सभी products देखें", contact: "हमसे बात करें", recent: "हमारे posts से", none: "जैसे ही हम post करेंगे, नए products यहाँ दिखेंगे।", customers: "हमारे customers की photos" },
 } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,10 +26,17 @@ async function postedProducts() {
   return bioItems((data ?? []).map(readPost));
 }
 
+/** Customers' own photos, only those the owner ticked as allowed and chose for this page. */
+async function customerPhotos() {
+  const { data } = await getSupabaseAdminClient().from("social_customer_photos").select("id, image_url, caption, customer_name").eq("permission", true).eq("on_bio", true).order("created_at", { ascending: false }).limit(12);
+  return (data ?? []).filter((p) => String(p.image_url).startsWith("https://"));
+}
+
 export default async function LinksPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const t = locale === "hi" ? WORDS.hi : WORDS.en;
   const items = await postedProducts().catch(() => []);
+  const photos = await customerPhotos().catch(() => []);
   const button = "flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-center text-sm font-semibold transition";
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-6 px-4 py-10">
@@ -61,6 +68,19 @@ export default async function LinksPage({ params }: { params: Promise<{ locale: 
           ))}
         </ul>
       </section>
+      {photos.length > 0 && (
+        <section>
+          <h2 className="font-display text-lg font-semibold">{t.customers}</h2>
+          <ul className="mt-3 grid grid-cols-3 gap-2">
+            {photos.map((p) => (
+              <li key={String(p.id)}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- photos customers sent, stored with the site */}
+                <img src={String(p.image_url)} alt={String(p.caption || p.customer_name || t.customers)} loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

@@ -23,6 +23,7 @@ import { flagOn } from "@/lib/flagStore";
 import AlertBox from "@/components/AlertBox";
 import { localeAlternates } from "@/lib/hreflang";
 import { jsonLdHtml } from "@/lib/jsonLd";
+import { schemaAvailability } from "@/lib/catalogFeed";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,8 @@ export default async function ProductDetailPage({
         "@context": "https://schema.org",
         "@type": "Product",
         name: product.title,
+        sku: product.id,
+        url: `https://theuniquechoice.com/${locale}/products/${product.id}`,
         description: product.description || undefined,
         image: product.image_urls.length > 0 ? product.image_urls : undefined,
         category: product.category_name || undefined,
@@ -76,7 +79,7 @@ export default async function ProductDetailPage({
                 lowPrice: Math.min(...product.price_tiers.map((tier) => tier.price)),
                 highPrice: Math.max(...product.price_tiers.map((tier) => tier.price)),
                 offerCount: product.price_tiers.length,
-                availability: "https://schema.org/InStock",
+                availability: schemaAvailability(product.stock_status),
               }
             : undefined,
       }

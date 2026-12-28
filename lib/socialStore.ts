@@ -1,10 +1,12 @@
 /** The social agent's settings and keys, as saved in Admin. Server only. */
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { seal, unseal } from "@/lib/secretBox";
 import { inboxSettings } from "@/lib/inbox/store";
 import { PLATFORMS, type Http, type Keys, type Platform } from "@/lib/socialPlatforms";
-import { pinterestRefresh, tiktokRefresh, youtubeAccess } from "@/lib/socialTokens";
+import { pinterestRefresh, tiktokRefresh, xRefresh, youtubeAccess } from "@/lib/socialTokens";
+import { IDEA_KINDS, DEFAULT_FESTIVALS, type IdeaKind } from "@/lib/socialIdeas";
 
 export interface PlatformSetting {
   on: boolean;
@@ -16,7 +18,7 @@ export interface SocialSettings {
   drafts_per_day: number;
   draft_hour: number;
   post_time: string;
-  language: "en" | "hi" | "both";
+  language: "en" | "hi" | "both" | "hinglish" | "all";
   tone: string;
   hashtags: string;
   banned_words: string;
@@ -45,9 +47,49 @@ export interface SocialSettings {
   video_worker_token: string;
   videos_with_drafts: boolean;
   video_seconds: number;
+  music: "none" | "soft" | "bright" | "own";
+  music_url: string;
+  wa_approve_on: boolean;
+  rewrite_on: boolean;
+  alerts_on: boolean;
+  alert_template: string;
+  viral_views: number;
+  x_client_id: string;
+  x_client_secret: string;
+  x_token: string;
+  x_refresh_token: string;
+  video_subtitles: boolean;
+  video_sizes: ("square" | "wide")[];
+  video_template: "clean" | "new" | "sample" | "bulk";
+  music_rights: boolean;
+  ideas: Record<IdeaKind, boolean>;
+  ideas_per_week: number;
+  festivals: string;
+  category_hashtags: Record<string, string>;
+  brand_rules: string;
+  footer_line: string;
+  whatsapp_line: boolean;
+  daily_limit: number;
+  weekly_report_on: boolean;
+  last_report_day: string;
+  pixel_id: string;
+  pixel_on: boolean;
+  catalog_on: boolean;
+  ab_on: boolean;
+  best_time_on: boolean;
+  key_alerts_on: boolean;
+  last_key_alert: string;
+  photo_request_on: boolean;
+  photo_request_text: string;
+  staff_can_approve: boolean;
+  influencer_query: string;
+  last_idea_day: string;
+  last_follower_day: string;
 }
 
-export const SECRET_FIELDS = ["youtube_client_secret", "youtube_refresh_token", "pinterest_app_secret", "pinterest_token", "pinterest_refresh_token", "tiktok_client_secret", "tiktok_token", "tiktok_refresh_token", "linkedin_token", "video_worker_token"] as const;
+export const PIXEL_TAG = "social-pixel";
+
+export const SECRET_FIELDS = ["youtube_client_secret", "youtube_refresh_token", "pinterest_app_secret", "pinterest_token", "pinterest_refresh_token", "tiktok_client_secret", "tiktok_token", "tiktok_refresh_token", "linkedin_token", "video_worker_token", "x_client_secret", "x_token", "x_refresh_token"] as const;
 export type SecretField = (typeof SECRET_FIELDS)[number];
 
 /** Everything starts switched off. */
@@ -65,7 +107,7 @@ export function readSettings(row: Record<string, unknown> | null | undefined): S
     drafts_per_day: Math.min(20, Math.max(1, Number(r.drafts_per_day) || 3)),
     draft_hour: Math.min(23, Math.max(0, Number.isFinite(Number(r.draft_hour)) ? Number(r.draft_hour) : 9)),
     post_time: /^\d{1,2}:\d{2}$/.test(str("post_time")) ? str("post_time") : "18:30",
-    language: language === "hi" || language === "both" ? language : "en",
+    language: language === "hi" || language === "both" || language === "hinglish" || language === "all" ? language : "en",
     tone: str("tone"),
     hashtags: str("hashtags"),
     banned_words: str("banned_words"),
@@ -84,8 +126,60 @@ export function readSettings(row: Record<string, unknown> | null | undefined): S
     video_mode: r.video_mode === "github" || r.video_mode === "server" ? (r.video_mode as "github" | "server") : "off",
     videos_with_drafts: r.videos_with_drafts === true,
     video_seconds: Math.min(6, Math.max(2, Number(r.video_seconds) || 3)),
+    music: r.music === "soft" || r.music === "bright" || r.music === "own" ? (r.music as "soft" | "bright" | "own") : "none",
+    music_url: str("music_url"),
+    wa_approve_on: r.wa_approve_on === true,
+    rewrite_on: r.rewrite_on === true,
+    alerts_on: r.alerts_on === true,
+    alert_template: str("alert_template"),
+    viral_views: Math.max(50, Number(r.viral_views) || 1000),
+    x_client_id: str("x_client_id"),
+    video_subtitles: r.video_subtitles === true,
+    video_sizes: (Array.isArray(r.video_sizes) ? r.video_sizes : []).filter((z): z is "square" | "wide" => z === "square" || z === "wide"),
+    video_template: r.video_template === "new" || r.video_template === "sample" || r.video_template === "bulk" ? (r.video_template as "new" | "sample" | "bulk") : "clean",
+    music_rights: r.music_rights === true,
+    ideas: Object.fromEntries(IDEA_KINDS.map((k) => [k, (r.ideas as Record<string, unknown> | undefined)?.[k] === true])) as Record<IdeaKind, boolean>,
+    ideas_per_week: Math.min(14, Math.max(0, Number.isFinite(Number(r.ideas_per_week)) ? Number(r.ideas_per_week) : 2)),
+    festivals: str("festivals") || DEFAULT_FESTIVALS,
+    category_hashtags: Object.fromEntries(Object.entries((r.category_hashtags ?? {}) as Record<string, unknown>).filter(([, v]) => typeof v === "string").slice(0, 100)) as Record<string, string>,
+    brand_rules: str("brand_rules"),
+    footer_line: str("footer_line"),
+    whatsapp_line: r.whatsapp_line === true,
+    daily_limit: Math.min(10, Math.max(1, Number(r.daily_limit) || 2)),
+    weekly_report_on: r.weekly_report_on === true,
+    last_report_day: str("last_report_day"),
+    pixel_id: /^\d{5,20}$/.test(str("pixel_id")) ? str("pixel_id") : "",
+    pixel_on: r.pixel_on === true,
+    catalog_on: r.catalog_on === true,
+    ab_on: r.ab_on === true,
+    best_time_on: r.best_time_on === true,
+    key_alerts_on: r.key_alerts_on === true,
+    last_key_alert: str("last_key_alert"),
+    photo_request_on: r.photo_request_on === true,
+    photo_request_text: str("photo_request_text"),
+    staff_can_approve: r.staff_can_approve === true,
+    influencer_query: str("influencer_query"),
+    last_idea_day: str("last_idea_day"),
+    last_follower_day: str("last_follower_day"),
     ...secrets,
   };
+}
+
+/** The Meta pixel's number when the owner switched it on, for public pages. Kept until settings are saved, and never fails a page. */
+const cachedPixel = unstable_cache(
+  async (): Promise<string | null> => {
+    const { data } = await getSupabaseAdminClient().from("social_settings").select("pixel_on, pixel_id").eq("id", "default").maybeSingle();
+    return data?.pixel_on === true && /^\d{5,20}$/.test(String(data.pixel_id ?? "")) ? String(data.pixel_id) : null;
+  },
+  ["social-pixel"],
+  { tags: [PIXEL_TAG] },
+);
+export async function pixelFor(): Promise<string | null> {
+  try {
+    return await cachedPixel();
+  } catch {
+    return null;
+  }
 }
 
 export async function socialSettings(): Promise<SocialSettings> {
@@ -122,7 +216,7 @@ export async function realDownload(url: string): Promise<Uint8Array> {
 export async function keysFor(settings: SocialSettings, needed: Set<Platform>, http: Http = realHttp): Promise<{ keys: Keys; problems: Partial<Record<Platform, string>> }> {
   const inbox = await inboxSettings();
   const problems: Partial<Record<Platform, string>> = {};
-  const keys: Keys = { metaPageToken: inbox.meta_page_token, instagramId: inbox.instagram_id, youtubeAccessToken: "", youtubePrivacy: settings.youtube_privacy, pinterestToken: settings.pinterest_token, pinterestBoardId: settings.pinterest_board_id, tiktokToken: settings.tiktok_token, linkedinToken: settings.linkedin_token, linkedinOrgId: settings.linkedin_org_id };
+  const keys: Keys = { metaPageToken: inbox.meta_page_token, instagramId: inbox.instagram_id, youtubeAccessToken: "", youtubePrivacy: settings.youtube_privacy, pinterestToken: settings.pinterest_token, pinterestBoardId: settings.pinterest_board_id, tiktokToken: settings.tiktok_token, linkedinToken: settings.linkedin_token, linkedinOrgId: settings.linkedin_org_id, xToken: settings.x_token };
   const clientId = settings.youtube_client_id || inbox.google_client_id;
   const clientSecret = settings.youtube_client_secret || inbox.google_client_secret;
   const attempt = async (p: Platform, work: () => Promise<void>) => {
@@ -148,6 +242,14 @@ export async function keysFor(settings: SocialSettings, needed: Set<Platform>, h
     if (fresh?.access) {
       keys.tiktokToken = fresh.access;
       await writeSettings({ tiktok_token: fresh.access, tiktok_refresh_token: fresh.refresh });
+    }
+  });
+  await attempt("x", async () => {
+    // X gives a new lasting key each time, and the old one stops working, so the new one is saved at once.
+    const fresh = await xRefresh(settings.x_client_id, settings.x_client_secret, settings.x_refresh_token, http);
+    if (fresh?.access) {
+      keys.xToken = fresh.access;
+      await writeSettings({ x_token: fresh.access, x_refresh_token: fresh.refresh });
     }
   });
   return { keys, problems };

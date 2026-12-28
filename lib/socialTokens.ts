@@ -43,4 +43,11 @@ export async function tiktokRefresh(clientKey: string, clientSecret: string, ref
   const data = await read(http, "https://open.tiktokapis.com/v2/oauth/token/", form({ client_key: clientKey, client_secret: clientSecret, grant_type: "refresh_token", refresh_token: refresh }), "TikTok");
   return { access: String(data.access_token ?? ""), refresh: String(data.refresh_token ?? refresh) };
 }
+/** A fresh X key. X replaces the lasting key too, so both are returned. */
+export async function xRefresh(clientId: string, clientSecret: string, refresh: string, http: Http): Promise<{ access: string; refresh: string } | null> {
+  if (!clientId || !refresh) return null;
+  const headers: Record<string, string> = clientSecret ? { Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}` } : {};
+  const data = await read(http, "https://api.x.com/2/oauth2/token", form({ grant_type: "refresh_token", refresh_token: refresh, client_id: clientId }, headers), "X");
+  return { access: String(data.access_token ?? ""), refresh: String(data.refresh_token ?? refresh) };
+}
 /* eslint-enable @typescript-eslint/no-explicit-any */

@@ -53,7 +53,7 @@ describe("the AI's draft", () => {
   });
   it("reads JSON, drops links the AI wrote, and refuses banned words or a bad answer", () => {
     const answer = 'Sure! {"title":"Bottles","body":"Great bottles. Visit https://evil.example now","facebook":"FB text","youtube":"not asked"}';
-    expect(parseDraft(answer, ["facebook"], "")).toEqual({ title: "Bottles", body: "Great bottles. Visit  now", captions: { facebook: "FB text" } });
+    expect(parseDraft(answer, ["facebook"], "")).toEqual({ title: "Bottles", body: "Great bottles. Visit  now", captions: { facebook: "FB text" }, hooks: [] });
     expect(parseDraft(answer, ["facebook"], "cheap, great")).toBeNull();
     expect(parseDraft("no json here", ["facebook"], "")).toBeNull();
     expect(parseDraft('{"title":"x"}', ["facebook"], "")).toBeNull();

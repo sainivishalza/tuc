@@ -13,6 +13,7 @@ export default function StaffShell({ current, name, children }: { current: strin
         {link("/admin/inbox", "Inbox")}
         {link("/admin/tasks", "Tasks")}
         {link("/admin/questions", "Questions")}
+        {link("/admin/post-approvals", "Post approvals")}
         <span className="ml-auto text-sm font-normal text-white/70">{name}</span>
         <form action={logout}><button type="submit" className="min-h-11 rounded-xl px-3 text-white/80 hover:bg-white/10">Sign out</button></form>
       </nav>

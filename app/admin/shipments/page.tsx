@@ -15,6 +15,9 @@ import ShipmentKanban from "@/components/admin/ShipmentKanban";
 import ShipmentsListView from "@/components/admin/ShipmentsListView";
 import ShipmentsViewSwitcher from "@/components/admin/ShipmentsViewSwitcher";
 import Link from "next/link";
+import { socialSettings } from "@/lib/socialStore";
+
+const PHOTO_LINE = "If you can, reply with a photo of your order. With your permission, we may share it on our social media pages.";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -22,7 +25,7 @@ export const metadata = {
 
 export default async function ShipmentsAdminPage() {
   await requireAdminPage();
-  const [shipments, carriers, reviews, checks] = await Promise.all([getAllShipments(), getAllCarriers(), getTrackingReviews(), getTrackingChecks()]);
+  const [shipments, carriers, reviews, checks, social] = await Promise.all([getAllShipments(), getAllCarriers(), getTrackingReviews(), getTrackingChecks(), socialSettings()]);
   const now = new Date().getTime();
   const missing = new Set(checks.find((c) => c.kind !== "paste" && c.finished_at)?.missing);
   const look = needsLook(shipments.map((s) => ({ ...s, not_found: missing.has(s.tracking_number) })), now);
@@ -72,7 +75,7 @@ export default async function ShipmentsAdminPage() {
         </Card>
       )}
 
-      <ReviewRequestPanel rows={reviewRows} />
+      <ReviewRequestPanel rows={reviewRows} photoLine={social.photo_request_on ? social.photo_request_text.trim() || PHOTO_LINE : ""} />
 
       <ShipmentsViewSwitcher
         board={<ShipmentKanban shipments={shipments} />}

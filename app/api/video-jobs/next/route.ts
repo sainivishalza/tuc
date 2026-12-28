@@ -1,4 +1,4 @@
-import { takeJobs, uploadAddress } from "@/lib/socialVideo";
+import { extraAddresses, takeJobs, uploadAddress } from "@/lib/socialVideo";
 import { workerAllowed } from "@/lib/videoWorkerAuth";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   const out = [];
   for (const job of jobs) {
     const upload = await uploadAddress(job.id);
-    if (upload) out.push({ id: job.id, spec: job.spec, upload });
+    if (upload) out.push({ id: job.id, spec: job.spec, upload, uploads: await extraAddresses(job) });
   }
   return Response.json({ jobs: out }, { headers: { "Cache-Control": "no-store" } });
 }

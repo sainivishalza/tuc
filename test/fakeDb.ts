@@ -18,6 +18,8 @@ function table(name: string) {
     gte: (k: string, v: string) => { filters.push((r) => String(r[k]) >= v); return b; },
     in: (k: string, v: unknown[]) => { filters.push((r) => v.includes(r[k])); return b; },
     not: (k: string) => { filters.push((r) => r[k] !== null && r[k] !== undefined); return b; },
+    is: (k: string, v: unknown) => { filters.push((r) => (v === null ? r[k] === null || r[k] === undefined : r[k] === v)); return b; },
+    like: (k: string, pattern: string) => { const re = new RegExp(`^${pattern.split("%").map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`); filters.push((r) => re.test(String(r[k] ?? ""))); return b; },
     order: (key: string, o?: { ascending?: boolean }) => { orderBy.push({ key, asc: o?.ascending !== false }); return b; },
     limit: (n: number) => { max = n; return b; },
     maybeSingle: () => { single = true; return b; },
@@ -30,7 +32,7 @@ function table(name: string) {
       if (action.kind === "insert" || action.kind === "upsert") {
         const made: Row[] = [];
         for (const p of [action.patch].flat() as Row[]) {
-          const found = action.kind === "upsert" ? rows().find((r) => (p.id && r.id === p.id) || (p.comment_id && r.comment_id === p.comment_id)) : undefined;
+          const found = action.kind === "upsert" ? rows().find((r) => (p.id && r.id === p.id) || (p.comment_id && r.comment_id === p.comment_id) || (p.product_id && r.product_id === p.product_id && name === "social_stock_seen") || (p.url && r.url === p.url) || (p.day && p.platform && r.day === p.day && r.platform === p.platform)) : undefined;
           if (found) Object.assign(found, p);
           else {
             const row = { id: crypto.randomUUID(), created_at: new Date().toISOString(), status: name === "social_videos" ? "queued" : "draft", results: {}, attempts: 0, error: "", video_url: "", made_post_id: null, ...p };
@@ -61,6 +63,7 @@ function storage(bucket: string) {
     getPublicUrl: (path: string) => ({ data: { publicUrl: `https://store.example/${bucket}/${path}` } }),
     createSignedUploadUrl: async (path: string) => ({ data: { signedUrl: `https://store.example/upload/${bucket}/${path}?token=t`, path, token: "t" }, error: null }),
     upload: async (path: string) => { files.add(path); return { data: { path }, error: null }; },
+    remove: async (paths: string[]) => { for (const p of paths) files.delete(p); return { data: null, error: null }; },
   };
 }
 

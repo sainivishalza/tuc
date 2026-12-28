@@ -12,8 +12,8 @@ export interface ReviewRow {
   customer_email: string | null;
 }
 
-function Row({ row }: { row: ReviewRow }) {
-  const [text, setText] = useState(`Hello ${row.customer_name?.trim().split(/\s+/)[0] || "there"},\n\nYour shipment ${row.tracking_number} has been delivered. How was it? Reply to this email with a sentence or two about your order and our service. It helps other buyers, and it tells us what to do better.\n\nThank you,\nThe Unique Choice`);
+function Row({ row, photoLine }: { row: ReviewRow; photoLine: string }) {
+  const [text, setText] = useState(`Hello ${row.customer_name?.trim().split(/\s+/)[0] || "there"},\n\nYour shipment ${row.tracking_number} has been delivered. How was it? Reply to this email with a sentence or two about your order and our service. It helps other buyers, and it tells us what to do better.${photoLine ? `\n\n${photoLine}` : ""}\n\nThank you,\nThe Unique Choice`);
   const { message, isPending, run } = useRun();
   return (
     <li className="border-t border-gray-100 pt-2">
@@ -31,13 +31,13 @@ function Row({ row }: { row: ReviewRow }) {
   );
 }
 
-export default function ReviewRequestPanel({ rows }: { rows: ReviewRow[] }) {
+export default function ReviewRequestPanel({ rows, photoLine = "" }: { rows: ReviewRow[]; photoLine?: string }) {
   if (!rows.length) return null;
   return (
     <Card>
       <h2 className="text-sm font-semibold text-gray-900">Ask for a review: {rows.length} customer{rows.length === 1 ? "" : "s"}</h2>
       <p className="mt-1 text-sm text-gray-600">Their order was delivered. Nothing is sent until you press Send email.</p>
-      <ul className="mt-3 flex flex-col gap-2">{rows.map((row) => <Row key={row.id} row={row} />)}</ul>
+      <ul className="mt-3 flex flex-col gap-2">{rows.map((row) => <Row key={row.id} row={row} photoLine={photoLine} />)}</ul>
     </Card>
   );
 }

@@ -4,14 +4,15 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CTA, cleanSpec, ctaSize, fetchFile, overlaySvg, renderVideo, slideshowArgs, sourceVideoArgs, specProblem, wrap } from "@/lib/videoRender.mjs";
+import { CTA, cleanSpec, ctaSize, fetchFile, overlaySvg, renderAll, renderVideo, slideshowArgs, sourceVideoArgs, specProblem, wrap } from "@/lib/videoRender.mjs";
 import { runWorker } from "@/lib/videoWorker.mjs";
 import { bioItems, bioLink } from "@/lib/bioLinks";
 import { db } from "@/test/fakeDb";
 
 vi.mock("@/lib/supabase/adminClient", async () => { const fake = await import("@/test/fakeDb"); return { getSupabaseAdminClient: () => fake.fakeClient }; });
 
-import { finishJob, queueVideoForPost, takeJobs } from "@/lib/socialVideo";
+import { badgeFor, finishJob, queueVideoForPost, specFromPost, subtitleLines, takeJobs } from "@/lib/socialVideo";
+import { audioInput, resizeArgs } from "@/lib/videoRender.mjs";
 import { workerAllowed } from "@/lib/videoWorkerAuth";
 import { POST as nextJobs } from "@/app/api/video-jobs/next/route";
 import { POST as jobDone } from "@/app/api/video-jobs/[id]/route";
@@ -69,10 +70,23 @@ describe("what a video is made from", () => {
     expect(info.streams[0]).toMatchObject({ codec_name: "h264", width: 1080, height: 1920 });
     expect(Number(info.format.duration)).toBeCloseTo(4, 0);
   }, 60_000);
+  it.skipIf(!hasFfmpeg)("adds free music, a cover picture and a square copy", async () => {
+    const img = await photo("#c33", 800, 800);
+    const fetcher = (async () => new Response(new Uint8Array(img), { headers: { "content-type": "image/jpeg" } })) as typeof fetch;
+    const { video, cover, extras } = await renderAll(cleanSpec({ title: "Bottle", images: ["https://a/1.jpg"], seconds: 3, music: "soft", lines: ["Keeps water cold"], badge: "New arrival", sizes: ["square"] }), { sharp, ffmpeg: "ffmpeg", fetcher });
+    const dir = mkdtempSync(join(tmpdir(), "tuc-test-"));
+    writeFileSync(join(dir, "v.mp4"), video);
+    writeFileSync(join(dir, "s.mp4"), extras.square!);
+    const vol = execFileSync("sh", ["-c", `ffmpeg -hide_banner -i ${join(dir, "v.mp4")} -af volumedetect -f null - 2>&1 | grep max_volume`]).toString();
+    expect(Number(/max_volume: (-?[\d.]+)/.exec(vol)?.[1])).toBeGreaterThan(-40);
+    expect((await sharp(cover).metadata()).format).toBe("jpeg");
+    const sq = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=width,height", "-select_streams", "v", "-of", "json", join(dir, "s.mp4")]).toString());
+    expect(sq.streams[0]).toMatchObject({ width: 1080, height: 1080 });
+  }, 90_000);
 });
 
 describe("the free worker", () => {
-  const job = { id: "11111111-2222-3333-4444-555555555555", spec: { title: "Lamp", images: ["https://a/1.jpg"] }, upload: "https://store.example/upload/x?token=t" };
+  const job = { id: "11111111-2222-3333-4444-555555555555", spec: { title: "Lamp", images: ["https://a/1.jpg"] }, upload: "https://store.example/upload/x?token=t", uploads: { cover: "https://store.example/upload/c?token=t", wide: "http://not-https" } };
   it("asks for work with its key, sends the file to the one-time address and reports back", async () => {
     const calls: { url: string; method?: string; body?: unknown }[] = [];
     const fetcher = (async (url: string, init?: RequestInit) => {
@@ -87,7 +101,8 @@ describe("the free worker", () => {
     if (hasFfmpeg) {
       expect(r).toEqual({ made: 1, failed: 0 });
       expect(calls.find((c) => c.method === "PUT")).toMatchObject({ url: job.upload, body: "bytes" });
-      expect(calls.at(-1)).toMatchObject({ url: `https://site.example/api/video-jobs/${job.id}`, body: { ok: true } });
+      expect(calls.at(-1)).toMatchObject({ url: `https://site.example/api/video-jobs/${job.id}`, body: { ok: true, files: ["cover"] } });
+      expect(calls.filter((c) => c.method === "PUT").map((c) => c.url)).toEqual([job.upload, job.uploads.cover]);
     } else {
       expect(r.failed).toBe(1);
       expect(calls.at(-1)?.body).toMatchObject({ ok: false });
@@ -193,5 +208,29 @@ describe("link in bio", () => {
     expect(Object.fromEntries(first.searchParams)).toEqual({ utm_source: "instagram", utm_medium: "bio", utm_campaign: "post-b0000000" });
     expect(new URL(items[1].href).searchParams.get("utm_source")).toBe("tiktok");
     expect(bioLink("/en/products")).toBe("https://theuniquechoice.com/en/products?utm_source=instagram&utm_medium=bio&utm_campaign=bio");
+  });
+});
+
+describe("music, labels, captions and sizes", () => {
+  const base = { language: "en" as const, video_seconds: 3, video_subtitles: true, video_sizes: ["square" as const], video_template: "clean" as const, music: "own" as const, music_url: "https://cdn.example/m.mp3", music_rights: false };
+  it("uses the owner's own music only once he ticked that it is his to use", () => {
+    const post = { title: "Bottle", body: "Keeps water cold all day. Your logo on every one! #tuc", media_urls: ["https://a/1.jpg"], video_url: "" };
+    expect(specFromPost(post, base).music).toBe("none");
+    expect(specFromPost(post, { ...base, music_rights: true })).toMatchObject({ music: "own", music_url: "https://cdn.example/m.mp3", sizes: ["square"] });
+    expect(specFromPost(post, { ...base, music: "soft" }).music).toBe("soft");
+    expect(cleanSpec({ images: ["https://a/1.jpg"], music: "own" }).music).toBe("none");
+  });
+  it("writes caption lines without hashtags or links, and the right label", () => {
+    expect(subtitleLines("Keeps water cold all day. Your logo on every one! #tuc https://x.y/z")).toEqual(["Keeps water cold all day.", "Your logo on every one!"]);
+    expect(badgeFor("back_in_stock:abc:2026-12-28", "clean")).toBe("Back in stock");
+    expect(badgeFor("", "sample")).toBe("Free sample");
+    expect(badgeFor("", "clean")).toBe("");
+  });
+  it("builds FFmpeg's sound and size arguments", () => {
+    const spec = cleanSpec({ images: ["https://a/1.jpg"], music: "soft" });
+    expect(audioInput(spec, "").join(" ")).toContain("aevalsrc");
+    expect(audioInput(cleanSpec({ images: ["https://a/1.jpg"] }), "").join(" ")).toContain("anullsrc");
+    expect(audioInput({ ...spec, music: "own" }, "/tmp/m").slice(0, 2)).toEqual(["-stream_loop", "-1"]);
+    expect(resizeArgs("in.mp4", "wide", "out.mp4").join(" ")).toContain("1920:1080");
   });
 });

@@ -62,7 +62,7 @@ describe("sending outside", () => {
   it("posts to each chosen place and reports problems", async () => {
     const calls: string[] = [];
     const http: Http = async (url) => { calls.push(url.replace("https://graph.facebook.com/", "")); return { ok: true, status: 200, json: async () => ({ id: "9" }) }; };
-    const keys = { metaPageToken: "t", instagramId: "5", youtubeAccessToken: "", youtubePrivacy: "private" as const, pinterestToken: "", pinterestBoardId: "", tiktokToken: "", linkedinToken: "", linkedinOrgId: "" };
+    const keys = { metaPageToken: "t", instagramId: "5", youtubeAccessToken: "", youtubePrivacy: "private" as const, pinterestToken: "", pinterestBoardId: "", tiktokToken: "", linkedinToken: "", linkedinOrgId: "", xToken: "" };
     const tools = { http, wait: async () => undefined, download: async () => new Uint8Array() };
     const post = { id: "p1", kind: "photo" as const, body: "Hi", title: "", link: "", media_urls: ["https://x/y.jpg"], video_url: "", captions: {} };
     const done = await sendPost(post, ["facebook", "instagram"], {}, () => true, keys, tools);

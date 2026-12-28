@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { campaignOf, cannotSend, captionFor, sendPost, trackedLink, type Http, type Keys, type PostToSend } from "@/lib/socialPlatforms";
+import { campaignOf, cannotSend, captionFor, sendPost, trackedLink, xText, type Http, type Keys, type PostToSend } from "@/lib/socialPlatforms";
 
-const keys: Keys = { metaPageToken: "PAGE", instagramId: "555", youtubeAccessToken: "YT", youtubePrivacy: "private", pinterestToken: "PIN", pinterestBoardId: "B1", tiktokToken: "TT", linkedinToken: "LI", linkedinOrgId: "77" };
+const keys: Keys = { metaPageToken: "PAGE", instagramId: "555", youtubeAccessToken: "YT", youtubePrivacy: "private", pinterestToken: "PIN", pinterestBoardId: "B1", tiktokToken: "TT", linkedinToken: "LI", linkedinOrgId: "77", xToken: "XT" };
 const post: PostToSend = { id: "abcd1234-0000-0000-0000-000000000000", kind: "photo", body: "Steel water bottles", title: "Bottles", link: "https://theuniquechoice.com/en/products/p1", media_urls: ["https://cdn.example/1.jpg", "https://cdn.example/2.jpg"], video_url: "https://cdn.example/v.mp4", captions: {} };
 
 type Call = { url: string; method?: string; headers?: Record<string, string>; body?: unknown };
@@ -148,5 +148,29 @@ describe("sending", () => {
     expect(r.instagram?.error).toMatch(/Instagram account ID/);
     expect(r.pinterest?.error).toMatch(/board ID/);
     expect(a.calls).toEqual([]);
+  });
+});
+
+describe("X", () => {
+  it("keeps a post within 280 characters, counting the link as 25", () => {
+    const long = { ...post, body: "word ".repeat(100) };
+    const text = xText(long);
+    const [words, link] = text.split("\n\n");
+    expect(words.length + 25).toBeLessThanOrEqual(280);
+    expect(words.endsWith("…")).toBe(true);
+    expect(link).toContain("utm_source=x");
+    expect(xText({ ...post, link: "" })).toBe("Steel water bottles");
+  });
+  it("uploads up to four photos, then posts once, and says when the key is missing", async () => {
+    const a = fakeNet((url) => (url.endsWith("/2/media/upload") ? { data: { data: { id: "M1" } } } : { data: { data: { id: "T1" } } }));
+    const r = await sendPost({ ...post, kind: "carousel", media_urls: Array(6).fill("https://cdn.example/1.jpg") }, ["x"], {}, () => true, keys, a.tools);
+    expect(r.x).toMatchObject({ ok: true, id: "T1" });
+    expect(a.calls.filter((c) => c.url.endsWith("/2/media/upload"))).toHaveLength(4);
+    expect(a.calls.at(-1)?.body).toMatchObject({ media: { media_ids: ["M1", "M1", "M1", "M1"] } });
+    expect(a.calls.at(-1)?.headers?.Authorization).toBe("Bearer XT");
+    const b = fakeNet();
+    const missing = await sendPost({ ...post, kind: "text" }, ["x"], {}, () => true, { ...keys, xToken: "" }, b.tools);
+    expect(missing.x?.ok).toBe(false);
+    expect(b.calls).toHaveLength(0);
   });
 });

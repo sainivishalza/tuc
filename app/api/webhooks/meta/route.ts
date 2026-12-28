@@ -3,6 +3,7 @@ import { parseWebhook, signatureOk } from "@/lib/inbox/meta";
 import { safeCompare } from "@/lib/adminAuth";
 import { parseComments } from "@/lib/socialComments";
 import { socialSettings } from "@/lib/socialStore";
+import { alertUrgentComments, handleButtonPresses } from "@/lib/socialMore";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,12 @@ export async function POST(request: Request) {
   await saveMessages(parseWebhook(payload));
   // Comments on our own posts are kept only while comment replies are switched on in Social agent.
   const comments = parseComments(payload);
-  if (comments.length && (await socialSettings()).comments_on) await getSupabaseAdminClient().from("social_comments").upsert(comments, { onConflict: "comment_id", ignoreDuplicates: true });
+  if (comments.length && (await socialSettings()).comments_on) {
+    await getSupabaseAdminClient().from("social_comments").upsert(comments, { onConflict: "comment_id", ignoreDuplicates: true });
+    // An upset comment reaches the owner on WhatsApp at once, when he switched alerts on.
+    if (comments.some((c) => c.urgent)) await alertUrgentComments().catch(() => 0);
+  }
+  // The owner's own Approve or Turn down press on WhatsApp.
+  await handleButtonPresses(payload).catch(() => 0);
   return new Response("ok");
 }

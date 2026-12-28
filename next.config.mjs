@@ -53,7 +53,7 @@ const nextConfig = {
   async headers() {
     // Public pages are built ahead of time, so their inline scripts cannot carry a one-time code and need
     // 'unsafe-inline'. Signed-in areas get the strict rule from proxy.ts instead.
-    const csp = contentSecurityPolicy(supabaseHost, "'unsafe-inline'");
+    const csp = contentSecurityPolicy(supabaseHost, "'unsafe-inline'", true);
 
     return [
       {

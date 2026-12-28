@@ -2,7 +2,7 @@
  * A finished video becomes a new draft post. Nothing is posted until the owner approves it. */
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { CTA, cleanSpec, ffmpegWorks, renderVideo, specProblem } from "@/lib/videoRender.mjs";
+import { CTA, cleanSpec, ffmpegWorks, renderAll, specProblem } from "@/lib/videoRender.mjs";
 import { platformsFor, nextPostTime } from "@/lib/socialDrafts";
 import { readPost, type SocialPost } from "@/lib/social";
 import { socialSettings, type SocialSettings } from "@/lib/socialStore";
@@ -25,8 +25,37 @@ export interface VideoJob {
 }
 
 /** What the video will show, from a post: its title, its photos and the ask in the chosen language. */
-export function specFromPost(post: Pick<SocialPost, "title" | "body" | "media_urls" | "video_url">, settings: Pick<SocialSettings, "language" | "video_seconds">) {
-  return cleanSpec({ title: post.title || post.body.split("\n")[0], line: settings.language === "hi" ? CTA.hi : CTA.en, images: post.media_urls, video: post.video_url, seconds: settings.video_seconds });
+export function specFromPost(post: Pick<SocialPost, "title" | "body" | "media_urls" | "video_url"> & { idea?: string }, settings: Pick<SocialSettings, "language" | "video_seconds" | "video_subtitles" | "video_sizes" | "video_template" | "music" | "music_url" | "music_rights">) {
+  // Own music is used only once the owner has ticked that the file is theirs to use.
+  const music = settings.music === "own" && !settings.music_rights ? "none" : settings.music;
+  return cleanSpec({
+    title: post.title || post.body.split("\n")[0],
+    line: settings.language === "hi" ? CTA.hi : CTA.en,
+    images: post.media_urls,
+    video: post.video_url,
+    seconds: settings.video_seconds,
+    badge: badgeFor(post.idea ?? "", settings.video_template),
+    lines: settings.video_subtitles ? subtitleLines(post.body) : [],
+    music,
+    music_url: settings.music_url,
+    sizes: settings.video_sizes,
+  });
+}
+
+/** The small label at the top of the video, from the kind of post or the chosen design. */
+export function badgeFor(idea: string, template: SocialSettings["video_template"]): string {
+  const kind = idea.split(":")[0];
+  if (kind === "back_in_stock") return "Back in stock";
+  if (template === "new") return "New arrival";
+  if (template === "sample") return "Free sample";
+  if (template === "bulk") return "Bulk orders";
+  return "";
+}
+
+/** Short lines for people who watch without sound: the post's sentences, without hashtags, links or emoji. */
+export function subtitleLines(body: string): string[] {
+  const clean = body.replace(/https?:\/\/\S+/g, " ").replace(/#\w+/g, " ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu, " ");
+  return clean.split(/(?<=[.!?।])\s+|\n+/).map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => l.length >= 8 && l.length <= 60).slice(0, 8);
 }
 
 /** Puts a video on the queue for a post with photos. One at a time per post. */
@@ -68,7 +97,7 @@ export async function takeJobs(limit: number, now = Date.now()): Promise<VideoJo
 }
 
 /** The new draft made from a finished video: the source post's words, as a video, for the places that take one. */
-async function draftFromVideo(job: VideoJob, url: string, settings: SocialSettings, now: number): Promise<string | null> {
+async function draftFromVideo(job: VideoJob, url: string, settings: SocialSettings, now: number, cover: string): Promise<string | null> {
   const supabase = getSupabaseAdminClient();
   const { data } = job.source_post_id ? await supabase.from("social_posts").select("*").eq("id", job.source_post_id).maybeSingle() : { data: null };
   const source = data ? readPost(data) : null;
@@ -80,6 +109,11 @@ async function draftFromVideo(job: VideoJob, url: string, settings: SocialSettin
     captions: source?.captions ?? {},
     kind: "video",
     video_url: url,
+    cover_url: cover,
+    hook: source?.hook ?? "",
+    hook_score: source?.hook_score ?? 0,
+    risk: source?.risk ?? "",
+    idea: source?.idea ?? "",
     media_urls: source?.media_urls ?? job.spec.images,
     image_url: source?.media_urls[0] ?? job.spec.images[0] ?? "",
     link: source?.link ?? "",
@@ -95,7 +129,7 @@ async function draftFromVideo(job: VideoJob, url: string, settings: SocialSettin
 }
 
 /** Marks a job finished. A finished video must really be in storage before it counts. */
-export async function finishJob(id: string, result: { ok: true } | { ok: false; error: string }, now = Date.now()): Promise<{ ok: boolean; message: string }> {
+export async function finishJob(id: string, result: { ok: true; files?: string[] } | { ok: false; error: string }, now = Date.now()): Promise<{ ok: boolean; message: string }> {
   const supabase = getSupabaseAdminClient();
   const { data } = await supabase.from("social_videos").select("*").eq("id", id).eq("status", "rendering").maybeSingle();
   if (!data) return { ok: false, message: "No such video is being made." };
@@ -110,16 +144,36 @@ export async function finishJob(id: string, result: { ok: true } | { ok: false; 
   const { data: found } = await supabase.storage.from(VIDEO_BUCKET).list("", { search: file, limit: 1 });
   if (!found?.some((f) => f.name === file)) return { ok: false, message: "The video is not in storage." };
   const url = supabase.storage.from(VIDEO_BUCKET).getPublicUrl(file).data.publicUrl;
+  // The cover and other sizes count only when the file is really there.
+  const extras: Record<string, string> = {};
+  for (const name of (result.files ?? []).filter((f) => EXTRA_FILES.includes(f as (typeof EXTRA_FILES)[number]))) {
+    const extraFile = extraName(id, name);
+    const { data: there } = await supabase.storage.from(VIDEO_BUCKET).list("", { search: extraFile, limit: 1 });
+    if (there?.some((f) => f.name === extraFile)) extras[name] = supabase.storage.from(VIDEO_BUCKET).getPublicUrl(extraFile).data.publicUrl;
+  }
   const settings = await socialSettings();
-  const postId = await draftFromVideo(job, url, settings, now);
-  await supabase.from("social_videos").update({ status: "done", video_url: url, made_post_id: postId, error: "", finished_at: at }).eq("id", id);
+  const postId = await draftFromVideo(job, url, settings, now, extras.cover ?? "");
+  await supabase.from("social_videos").update({ status: "done", video_url: url, made_post_id: postId, error: "", finished_at: at, cover_url: extras.cover ?? "", extras }).eq("id", id);
   return { ok: true, message: "Saved." };
 }
+
+export const EXTRA_FILES = ["cover", "square", "wide"] as const;
+export const extraName = (id: string, name: string) => (name === "cover" ? `${id}-cover.jpg` : `${id}-${name}.mp4`);
 
 /** An address the free worker can send one finished video to, once, without any other key. */
 export async function uploadAddress(id: string): Promise<string | null> {
   const { data } = await getSupabaseAdminClient().storage.from(VIDEO_BUCKET).createSignedUploadUrl(`${id}.mp4`, { upsert: true });
   return data?.signedUrl ?? null;
+}
+
+/** One-time addresses for the cover picture and each other size the job asks for. */
+export async function extraAddresses(job: VideoJob): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const name of ["cover", ...job.spec.sizes]) {
+    const { data } = await getSupabaseAdminClient().storage.from(VIDEO_BUCKET).createSignedUploadUrl(extraName(job.id, name), { upsert: true });
+    if (data?.signedUrl) out[name] = data.signedUrl;
+  }
+  return out;
 }
 
 export const ffmpegPath = () => process.env.FFMPEG_PATH || "ffmpeg";
@@ -134,10 +188,16 @@ export async function renderOnServer(now = Date.now()): Promise<number> {
   if (!job) return 0;
   try {
     const sharp = (await import("sharp")).default;
-    const bytes = await renderVideo(job.spec, { sharp, ffmpeg: ffmpegPath() });
-    const { error } = await getSupabaseAdminClient().storage.from(VIDEO_BUCKET).upload(`${job.id}.mp4`, bytes, { contentType: "video/mp4", upsert: true });
+    const { video: bytes, cover, extras } = await renderAll(job.spec, { sharp, ffmpeg: ffmpegPath() });
+    const bucket = getSupabaseAdminClient().storage.from(VIDEO_BUCKET);
+    const { error } = await bucket.upload(`${job.id}.mp4`, bytes, { contentType: "video/mp4", upsert: true });
     if (error) throw new Error(`storage did not take the video: ${error.message}`);
-    await finishJob(job.id, { ok: true }, now);
+    const files: string[] = [];
+    for (const [name, body, type] of [["cover", cover, "image/jpeg"], ...Object.entries(extras).map(([k, v]) => [k, v, "video/mp4"])] as [string, Buffer, string][]) {
+      const { error: e } = await bucket.upload(extraName(job.id, name), body, { contentType: type, upsert: true });
+      if (!e) files.push(name);
+    }
+    await finishJob(job.id, { ok: true, files }, now);
     return 1;
   } catch (err) {
     await finishJob(job.id, { ok: false, error: err instanceof Error ? err.message : "failed" }, now);
