@@ -1,4 +1,4 @@
-import { contentSecurityPolicy, PRIVATE_AREAS } from "./lib/csp.mjs";
+import { contentSecurityPolicy, strictTrialPolicy, PRIVATE_AREAS } from "./lib/csp.mjs";
 
 // Only this project's storage and database, not every Supabase site. The wildcard is only for a build without settings.
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : "*.supabase.co";
@@ -84,7 +84,10 @@ const nextConfig = {
       },
       {
         source: `/((?!(?:${PRIVATE_AREAS.join("|")})(?:/|$)).*)`,
-        headers: [{ key: "Content-Security-Policy", value: csp }],
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "Content-Security-Policy-Report-Only", value: strictTrialPolicy(supabaseHost) },
+        ],
       },
     ];
   },
