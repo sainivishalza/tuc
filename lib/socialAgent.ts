@@ -30,8 +30,13 @@ export async function makeDrafts(settings: SocialSettings, count: number, now = 
   const picked = pickProducts(products, recent, count);
   if (!picked.length) return { made: 0, problem: products.length ? "Every product with a photo was posted in the last 30 days." : "There are no live products with photos yet." };
   const avoid = (rejected ?? []).map((r) => String(r.reject_reason));
+  // One post a day: new drafts start after the last one the agent already planned.
+  const { data: planned } = await supabase.from("social_posts").select("post_at").eq("made_by", "agent").in("status", ["draft", "approved"]).gte("post_at", new Date(now).toISOString()).order("post_at", { ascending: false }).limit(1);
+  const last = planned?.[0] ? Date.parse(String(planned[0].post_at)) : 0;
+  let offset = 0;
+  while (last && offset < 365 && Date.parse(nextPostTime(now, settings.post_time, offset)) <= last) offset++;
   let made = 0;
-  for (const [i, p] of picked.entries()) {
+  for (const p of picked) {
     const kind = kindFor(p);
     const platforms = platformsFor(kind, (pl) => settings.platforms[pl].on);
     if (!platforms.length) return { made, problem: "Switch on at least one place for photo posts in Social agent settings." };
@@ -52,13 +57,13 @@ export async function makeDrafts(settings: SocialSettings, count: number, now = 
       to_facebook: platforms.includes("facebook"),
       to_instagram: platforms.includes("instagram"),
       // One post a day, from tomorrow, at the chosen time.
-      post_at: nextPostTime(now, settings.post_time, i),
+      post_at: nextPostTime(now, settings.post_time, offset + made),
       status: "draft",
       made_by: "agent",
     });
     if (!error) made++;
   }
-  return { made };
+  return made ? { made } : { made, problem: "The AI's answers could not be used. Check the words a draft must never use, then try again." };
 }
 
 /** One WhatsApp message to the owner's own number, saying how many drafts wait. */

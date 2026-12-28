@@ -71,7 +71,7 @@ function cleanInput(input: PostInput): { row?: Record<string, unknown>; error?: 
   const media_urls = (input.media_urls ?? []).map((u) => String(u).trim()).filter(Boolean).slice(0, 10);
   const captions = Object.fromEntries(Object.entries(input.captions ?? {}).filter(([k, v]) => isPlatform(k) && typeof v === "string" && v.trim()).map(([k, v]) => [k, String(v).trim().slice(0, 2200)]));
   const link = String(input.link ?? "").trim();
-  const row = { body: String(input.body ?? "").trim().slice(0, 2200), title: String(input.title ?? "").trim().slice(0, 100), kind, media_urls, image_url: media_urls[0] ?? "", video_url: String(input.video_url ?? "").trim(), link, product_id: input.product_id || null, captions, platforms, to_facebook: platforms.includes("facebook"), to_instagram: platforms.includes("instagram"), post_at: at.toISOString() };
+  const row = { body: String(input.body ?? "").trim().slice(0, 2200), title: String(input.title ?? "").trim().slice(0, 100), kind, media_urls, image_url: media_urls[0] ?? "", video_url: String(input.video_url ?? "").trim(), link, product_id: input.product_id || null, captions, platforms, to_facebook: platforms.includes("facebook"), to_instagram: platforms.includes("instagram"), post_at: Number.isNaN(at.getTime()) ? "" : at.toISOString() };
   if (!row.body) return { error: "Write the post." };
   if (Number.isNaN(at.getTime())) return { error: "Choose when to post it." };
   if (!platforms.length) return { error: "Choose at least one place." };
@@ -90,8 +90,9 @@ export async function savePost(id: string | null, input: PostInput, approve: boo
   const table = getSupabaseAdminClient().from("social_posts");
   const values = { ...row, status: approve ? "approved" : "draft", problem: "", reject_reason: "" };
   // A post that is going out or has gone out is never changed.
-  const { error } = id ? await table.update(values).eq("id", id).in("status", ["draft", "approved", "failed", "rejected"]) : await table.insert(values);
+  const { data: changed, error } = id ? await table.update(values).eq("id", id).in("status", ["draft", "approved", "failed", "rejected"]).select("id") : await table.insert(values).select("id");
   if (error) return { error: error.message };
+  if (!changed?.length) return { error: "This post has started to go out or was removed, so nothing was changed." };
   if (approve) await logChange("Approved a social post", `${row.platforms}: ${String(row.body).slice(0, 80)}`);
   revalidate();
   return {};
@@ -107,8 +108,9 @@ export async function approvePost(id: string): Promise<{ error?: string }> {
   // A place that already took it keeps its result, so a failed post goes only to the places that did not take it.
   const { error: invalid } = cleanInput({ ...post, captions: post.captions });
   if (invalid) return { error: invalid };
-  const { error } = await getSupabaseAdminClient().from("social_posts").update({ status: "approved", problem: "", reject_reason: "" }).eq("id", id).in("status", ["draft", "failed", "rejected"]);
+  const { data: changed, error } = await getSupabaseAdminClient().from("social_posts").update({ status: "approved", problem: "", reject_reason: "" }).eq("id", id).in("status", ["draft", "failed", "rejected"]).select("id");
   if (error) return { error: error.message };
+  if (!changed?.length) return { error: "This post has already changed. Look at it again." };
   await logChange("Approved a social post", post.body.slice(0, 80));
   revalidate();
   return {};
@@ -188,10 +190,10 @@ export async function saveSocialSettings(input: Record<string, unknown>): Promis
   return {};
 }
 
-/** Switches every place, the drafts and planned posts off at once. */
+/** Switches every place, the drafts, comment keeping, results and planned posts off at once. */
 export async function stopEverything(): Promise<{ message: string }> {
   await requireAdminAction();
-  await writeSettings({ platforms: Object.fromEntries(PLATFORMS.map((p) => [p, { on: false }])), drafts_on: false, notify_on: false });
+  await writeSettings({ platforms: Object.fromEntries(PLATFORMS.map((p) => [p, { on: false }])), drafts_on: false, notify_on: false, comments_on: false, stats_on: false });
   const supabase = getSupabaseAdminClient();
   const { data } = await supabase.from("platform_settings").select("feature_flags").eq("id", "default").maybeSingle();
   await supabase.from("platform_settings").update({ feature_flags: { ...((data?.feature_flags ?? {}) as Record<string, unknown>), socialPosts: false } }).eq("id", "default");
@@ -255,9 +257,14 @@ export async function sendCommentReply(id: string, text: string): Promise<{ ok: 
   if (!c || c.status === "replied") return { ok: false, message: "This comment is already answered." };
   const request = commentReplyRequest(c.platform === "instagram" ? "instagram" : "facebook", String(c.comment_id), body, (await inboxSettings()).meta_page_token);
   if ("error" in request) return { ok: false, message: request.error };
+  const { data: taken } = await supabase.from("social_comments").update({ status: "replied", replied_at: new Date().toISOString() }).eq("id", id).eq("status", c.status).select("id");
+  if (!taken?.length) return { ok: false, message: "This comment is already answered." };
   const res = await fetch(request.url, { method: "POST", headers: { Authorization: `Bearer ${(await inboxSettings()).meta_page_token}`, "Content-Type": "application/json" }, body: JSON.stringify(request.body), signal: AbortSignal.timeout(15_000) }).catch(() => null);
-  if (!res?.ok) return { ok: false, message: `Meta did not accept the reply${res ? ` (HTTP ${res.status})` : ""}.` };
-  await supabase.from("social_comments").update({ status: "replied", reply_draft: body.slice(0, 2000), replied_at: new Date().toISOString() }).eq("id", id);
+  if (!res?.ok) {
+    await supabase.from("social_comments").update({ status: c.status, replied_at: null }).eq("id", id);
+    return { ok: false, message: `Meta did not accept the reply${res ? ` (HTTP ${res.status})` : ""}.` };
+  }
+  await supabase.from("social_comments").update({ reply_draft: body.slice(0, 2000) }).eq("id", id);
   revalidate();
   return { ok: true, message: "Reply sent." };
 }

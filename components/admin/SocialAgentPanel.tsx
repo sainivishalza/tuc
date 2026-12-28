@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { checkConnections, dismissComment, draftRepliesNow, makeDraftsNow, saveSocialSettings, sendCommentReply, stopEverything, testApprovalMessage, type SocialAdminView } from "@/lib/actions/social";
 import { PLATFORM_NAMES, PLATFORMS, type Platform } from "@/lib/socialPlatforms";
 import { useRun } from "@/components/admin/useRun";
+import Toast from "@/components/admin/Toast";
 import { Badge, Button, Card, inputClass, labelClass } from "@/components/admin/ui";
 
 function Section({ title, badge, children }: { title: string; badge?: ReactNode; children: ReactNode }) {
@@ -63,7 +64,7 @@ export default function SocialAgentPanel({ view, youtube }: { view: SocialAdminV
       {!view.postsSwitchOn && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Planned posts are switched off in Switches, so nothing goes out even after you approve it.</p>}
       {youtube === "connected" && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">YouTube is connected.</p>}
       {youtube === "failed" && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">YouTube did not connect. Check the Google client ID and secret, and that the return address below is added in Google Cloud.</p>}
-      {message && <p role="status" className="text-sm text-gray-800">{message}</p>}
+      <Toast message={message} />
 
       <Card>
         <h2 className="pb-2 font-admin-display text-lg text-gray-900">Places to post</h2>
@@ -158,10 +159,11 @@ export default function SocialAgentPanel({ view, youtube }: { view: SocialAdminV
         </div>
       </Card>
 
+      <p className="text-sm text-gray-600">Ticks and boxes take effect after you save. The buttons inside the boxes above use what is already saved.</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button disabled={isPending} onClick={save}>Save social agent settings</Button>
         <Button variant="secondary" disabled={isPending} onClick={() => run(async () => { const r = await checkConnections(); setChecks(r.results); return "Checked. Nothing was posted."; })}>Check connections</Button>
-        <Button variant="danger" disabled={isPending} onClick={() => { if (confirm("Switch every place, the drafts and planned posts off?")) run(async () => (await stopEverything()).message); }}>Stop everything</Button>
+        <Button variant="danger" disabled={isPending} onClick={() => { if (!confirm("Switch every place, the drafts, comments, results and planned posts off?")) return; run(async () => { const r = await stopEverything(); setPlaces(Object.fromEntries(PLATFORMS.map((p) => [p, false])) as Record<Platform, boolean>); setForm({}); return r.message; }); }}>Stop everything</Button>
       </div>
       {checks.length > 0 && <Card><ul className="flex flex-col gap-1 text-sm">{checks.map((c) => <li key={c.place}><Badge tone={c.ok ? "success" : "neutral"}>{c.ok ? "Works" : "Not working"}</Badge> {c.place}: {c.message}</li>)}</ul></Card>}
 

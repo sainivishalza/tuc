@@ -60,9 +60,24 @@ export function readPost(row: any): SocialPost {
 
 export const toSend = (p: SocialPost): PostToSend => ({ id: p.id, kind: p.kind, body: p.body, title: p.title, link: p.link, media_urls: p.media_urls, video_url: p.video_url, captions: p.captions });
 
+const TAKEN = "taken ";
+const STUCK_AFTER = 30 * 60_000;
+
+/** A round that was cut off (a restart, a time limit) leaves its post "going out". After half an hour it is handed back to the owner to check. */
+export async function releaseStuckPosts(now = Date.now()): Promise<void> {
+  const supabase = getSupabaseAdminClient();
+  const { data } = await supabase.from("social_posts").select("id, problem").eq("status", "posting").limit(20);
+  for (const row of data ?? []) {
+    const taken = Date.parse(String(row.problem ?? "").replace(TAKEN, ""));
+    if (now - taken < STUCK_AFTER) continue;
+    await supabase.from("social_posts").update({ status: "failed", problem: "Posting stopped half way. Look at each place before approving again, so nothing goes out twice." }).eq("id", row.id).eq("status", "posting");
+  }
+}
+
 export async function runSocialPosts(): Promise<number> {
   if (!(await flagOn("socialPosts"))) return 0;
   const supabase = getSupabaseAdminClient();
+  await releaseStuckPosts();
   const { data } = await supabase.from("social_posts").select("*").eq("status", "approved").lte("post_at", new Date().toISOString()).order("post_at").limit(3);
   const posts = (data ?? []).map(readPost);
   if (!posts.length) return 0;
@@ -71,7 +86,7 @@ export async function runSocialPosts(): Promise<number> {
   let sent = 0;
   for (const post of posts) {
     // Taken first, so a second run cannot post it again.
-    const { data: taken } = await supabase.from("social_posts").update({ status: "posting" }).eq("id", post.id).eq("status", "approved").select("id");
+    const { data: taken } = await supabase.from("social_posts").update({ status: "posting", problem: `${TAKEN}${new Date().toISOString()}` }).eq("id", post.id).eq("status", "approved").select("id");
     if (!taken?.length) continue;
     const results = await sendPost(toSend(post), post.platforms, post.results, (p) => settings.platforms[p].on && !keyProblems[p], keys, { http: realHttp, wait: realWait, download: realDownload });
     // A key that did not work says so, in place of "switched off".
