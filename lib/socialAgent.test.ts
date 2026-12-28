@@ -7,7 +7,7 @@ vi.mock("@/lib/supabase/adminClient", () => {
   const table = (name: string) => {
     const filters: ((r: Row) => boolean)[] = [];
     let action: { kind: "select" | "update" | "insert" | "upsert"; patch?: Row | Row[]; returning?: boolean } = { kind: "select" };
-    let orderBy: { key: string; asc: boolean }[] = [];
+    const orderBy: { key: string; asc: boolean }[] = [];
     let max = Infinity;
     let single = false;
     let headCount = false;
