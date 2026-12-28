@@ -3,7 +3,7 @@ import { matchesSearch, readSearch } from "@/lib/searchQuery";
 import { altFor, inLanguage, readJson } from "@/lib/productText";
 import { readIdToken, googleUrl } from "@/lib/googleSignIn";
 import { templateRequest } from "@/lib/inbox/meta";
-import { publish } from "@/lib/social";
+import { sendPost, type Http } from "@/lib/socialPlatforms";
 import { productFeed } from "@/lib/feed";
 import { pageLinks } from "@/lib/pageLinks";
 import { queueFor } from "@/lib/ai/brain";
@@ -61,10 +61,15 @@ describe("sending outside", () => {
   });
   it("posts to each chosen place and reports problems", async () => {
     const calls: string[] = [];
-    const call = async (path: string) => { calls.push(path); return "9"; };
-    expect(await publish({ body: "Hi", image_url: "https://x/y.jpg", to_facebook: true, to_instagram: true }, "5", call)).toEqual([]);
+    const http: Http = async (url) => { calls.push(url.replace("https://graph.facebook.com/", "")); return { ok: true, status: 200, json: async () => ({ id: "9" }) }; };
+    const keys = { metaPageToken: "t", instagramId: "5", youtubeAccessToken: "", youtubePrivacy: "private" as const, pinterestToken: "", pinterestBoardId: "", tiktokToken: "", linkedinToken: "", linkedinOrgId: "" };
+    const tools = { http, wait: async () => undefined, download: async () => new Uint8Array() };
+    const post = { id: "p1", kind: "photo" as const, body: "Hi", title: "", link: "", media_urls: ["https://x/y.jpg"], video_url: "", captions: {} };
+    const done = await sendPost(post, ["facebook", "instagram"], {}, () => true, keys, tools);
+    expect(done.facebook?.ok && done.instagram?.ok).toBe(true);
     expect(calls).toEqual(["me/photos", "5/media", "5/media_publish"]);
-    expect(await publish({ body: "Hi", image_url: "", to_facebook: true, to_instagram: true }, "5", async () => { throw new Error("no"); })).toEqual(["Facebook: no", "Instagram: a post needs a photo"]);
+    const failed = await sendPost({ ...post, media_urls: [] }, ["facebook", "instagram"], {}, () => true, keys, { ...tools, http: async () => { throw new Error("no"); } });
+    expect([failed.facebook?.error, failed.instagram?.error]).toEqual(["add a photo", "add a photo"]);
   });
   it("sends a picture only to a service that can see", () => {
     const row = { id: "1", name: "a", base_url: "", model: "", api_key: "k", is_active: true, chat_only: false, can_see: false, sort: 1, paused_until: null, last_ok_at: null, last_error: null, last_error_at: null };

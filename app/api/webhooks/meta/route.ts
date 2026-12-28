@@ -1,6 +1,9 @@
 import { inboxSettings, saveMessages } from "@/lib/inbox/store";
 import { parseWebhook, signatureOk } from "@/lib/inbox/meta";
 import { safeCompare } from "@/lib/adminAuth";
+import { parseComments } from "@/lib/socialComments";
+import { socialSettings } from "@/lib/socialStore";
+import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 
 export const dynamic = "force-dynamic";
 
@@ -25,5 +28,8 @@ export async function POST(request: Request) {
     return new Response("Bad request", { status: 400 });
   }
   await saveMessages(parseWebhook(payload));
+  // Comments on our own posts are kept only while comment replies are switched on in Social agent.
+  const comments = parseComments(payload);
+  if (comments.length && (await socialSettings()).comments_on) await getSupabaseAdminClient().from("social_comments").upsert(comments, { onConflict: "comment_id", ignoreDuplicates: true });
   return new Response("ok");
 }

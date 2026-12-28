@@ -14,7 +14,7 @@ export default async function PostsPage() {
   const [data, isOn] = await Promise.all([getPosts(), flagOn("socialPosts")]);
   return (
     <AdminShell current="/admin/posts">
-      <PageHeader title="Social posts" subtitle="Plan posts for your Facebook Page and Instagram. Each one waits for your approval." />
+      <PageHeader title="Social posts" subtitle="Posts for Facebook, Instagram, YouTube, Pinterest, TikTok and LinkedIn. Each one waits for your approval, and goes only to the places switched on in Social agent." />
       <PostsPanel {...data} isOn={isOn} />
     </AdminShell>
   );

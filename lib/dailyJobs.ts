@@ -6,6 +6,7 @@ import { runAlerts } from "@/lib/alerts/run";
 import { noteEndingChecks } from "@/lib/crm/expiry";
 import { checkOlderPhotos } from "@/lib/photoCheck";
 import { runSocialPosts } from "@/lib/social";
+import { runSocialDrafts, runSocialStats } from "@/lib/socialAgent";
 import { checkBackup, checkLinks } from "@/lib/siteChecks";
 import { sendFormReminders } from "@/lib/crm/reminders";
 import { storeBackup } from "@/lib/autoBackup";
@@ -30,6 +31,9 @@ const JOBS: { name: string; everyHours: number; retryHours?: number; run: () => 
   { name: "ending-checks", everyHours: 23, run: noteEndingChecks },
   { name: "photo-check", everyHours: 6, run: checkOlderPhotos },
   { name: "social-posts", everyHours: 0.1, run: runSocialPosts },
+  // Drafts and reply drafts only. They wait in Admin for the owner; nothing is posted or sent here.
+  { name: "social-drafts", everyHours: 0.1, run: () => runSocialDrafts() },
+  { name: "social-stats", everyHours: 23, run: () => runSocialStats() },
   { name: "link-check", everyHours: 7 * 24, run: checkLinks },
   { name: "backup-check", everyHours: 30 * 24, run: checkBackup },
   { name: "auto-backup", everyHours: 23, retryHours: 6, run: storeBackup },

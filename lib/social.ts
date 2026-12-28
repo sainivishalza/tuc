@@ -1,62 +1,85 @@
-/** Planned posts for the Facebook Page and Instagram. A post goes out once, after approval, and only while the switch is on. */
+/** Planned posts for Facebook, Instagram, YouTube, Pinterest, TikTok and LinkedIn. A post goes out once, after approval, only while the switch is on and only to the places switched on in Social agent. */
 import "server-only";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { flagOn } from "@/lib/flagStore";
-import { inboxSettings } from "@/lib/inbox/store";
+import { isPlatform, sendPost, type Platform, type PlatformResult, type PostKind, type PostToSend } from "@/lib/socialPlatforms";
+import { keysFor, realDownload, realHttp, realWait, socialSettings } from "@/lib/socialStore";
 
 export interface SocialPost {
   id: string;
   body: string;
+  title: string;
+  kind: PostKind;
   image_url: string;
-  to_facebook: boolean;
-  to_instagram: boolean;
+  media_urls: string[];
+  video_url: string;
+  link: string;
+  captions: Partial<Record<Platform, string>>;
+  platforms: Platform[];
+  product_id: string | null;
   post_at: string;
-  status: "draft" | "approved" | "posting" | "posted" | "failed";
+  status: "draft" | "approved" | "posting" | "posted" | "failed" | "rejected";
   problem: string;
+  results: Partial<Record<Platform, PlatformResult>>;
+  made_by: "admin" | "agent";
+  reject_reason: string;
+  site_visits: number;
+  created_at: string;
 }
 
-type Call = (path: string, body: Record<string, string>) => Promise<string>;
-
-/** Sends to each chosen place and returns what went wrong, if anything. */
-export async function publish(post: Pick<SocialPost, "body" | "image_url" | "to_facebook" | "to_instagram">, instagramId: string, call: Call): Promise<string[]> {
-  const problems: string[] = [];
-  const attempt = async (place: string, work: () => Promise<unknown>) => {
-    try {
-      await work();
-    } catch (err) {
-      problems.push(`${place}: ${err instanceof Error ? err.message : "failed"}`);
-    }
+/** A row as stored, made safe to read: older posts had only one photo and two tick boxes. */
+/* eslint-disable @typescript-eslint/no-explicit-any -- a database row */
+export function readPost(row: any): SocialPost {
+  const media = Array.isArray(row.media_urls) ? row.media_urls.filter((u: unknown) => typeof u === "string" && u) : [];
+  const older = [row.to_facebook && "facebook", row.to_instagram && "instagram"].filter(Boolean);
+  const platforms = (Array.isArray(row.platforms) && row.platforms.length ? row.platforms : older).filter(isPlatform);
+  const image = typeof row.image_url === "string" ? row.image_url : "";
+  return {
+    id: String(row.id),
+    body: String(row.body ?? ""),
+    title: String(row.title ?? ""),
+    kind: ["text", "photo", "carousel", "video"].includes(row.kind) ? row.kind : image ? "photo" : "text",
+    image_url: image,
+    media_urls: media.length ? media : image ? [image] : [],
+    video_url: String(row.video_url ?? ""),
+    link: String(row.link ?? ""),
+    captions: row.captions && typeof row.captions === "object" ? row.captions : {},
+    platforms,
+    product_id: row.product_id ?? null,
+    post_at: String(row.post_at),
+    status: row.status,
+    problem: String(row.problem ?? ""),
+    results: row.results && typeof row.results === "object" ? row.results : {},
+    made_by: row.made_by === "agent" ? "agent" : "admin",
+    reject_reason: String(row.reject_reason ?? ""),
+    site_visits: Number(row.site_visits ?? 0),
+    created_at: String(row.created_at ?? row.post_at),
   };
-  if (post.to_facebook) await attempt("Facebook", () => (post.image_url ? call("me/photos", { url: post.image_url, message: post.body }) : call("me/feed", { message: post.body })));
-  if (post.to_instagram) {
-    await attempt("Instagram", async () => {
-      if (!/^\d+$/.test(instagramId)) throw new Error("add the Instagram account ID in Inbox settings");
-      if (!post.image_url) throw new Error("a post needs a photo");
-      const creation_id = await call(`${instagramId}/media`, { image_url: post.image_url, caption: post.body });
-      await call(`${instagramId}/media_publish`, { creation_id });
-    });
-  }
-  return problems;
 }
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+export const toSend = (p: SocialPost): PostToSend => ({ id: p.id, kind: p.kind, body: p.body, title: p.title, link: p.link, media_urls: p.media_urls, video_url: p.video_url, captions: p.captions });
 
 export async function runSocialPosts(): Promise<number> {
   if (!(await flagOn("socialPosts"))) return 0;
   const supabase = getSupabaseAdminClient();
-  const settings = await inboxSettings();
-  if (!settings.meta_page_token) return 0;
   const { data } = await supabase.from("social_posts").select("*").eq("status", "approved").lte("post_at", new Date().toISOString()).order("post_at").limit(3);
+  const posts = (data ?? []).map(readPost);
+  if (!posts.length) return 0;
+  const settings = await socialSettings();
+  const { keys, problems: keyProblems } = await keysFor(settings, new Set(posts.flatMap((p) => p.platforms)));
   let sent = 0;
-  for (const post of (data ?? []) as SocialPost[]) {
+  for (const post of posts) {
     // Taken first, so a second run cannot post it again.
     const { data: taken } = await supabase.from("social_posts").update({ status: "posting" }).eq("id", post.id).eq("status", "approved").select("id");
     if (!taken?.length) continue;
-    const problems = await publish(post, settings.instagram_id, async (path, body) => {
-      const res = await fetch(`https://graph.facebook.com/${path}`, { method: "POST", headers: { Authorization: `Bearer ${settings.meta_page_token}`, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(20_000) });
-      if (!res.ok) throw new Error(`not accepted (HTTP ${res.status})`);
-      return String((await res.json()).id ?? "");
-    });
-    await supabase.from("social_posts").update({ status: problems.length ? "failed" : "posted", problem: problems.join(". ").slice(0, 500) }).eq("id", post.id);
-    if (!problems.length) sent++;
+    const results = await sendPost(toSend(post), post.platforms, post.results, (p) => settings.platforms[p].on && !keyProblems[p], keys, { http: realHttp, wait: realWait, download: realDownload });
+    // A key that did not work says so, in place of "switched off".
+    for (const p of post.platforms) if (!results[p]?.ok && keyProblems[p] && settings.platforms[p].on) results[p] = { ok: false, error: keyProblems[p], at: new Date().toISOString() };
+    const failed = post.platforms.filter((p) => !results[p]?.ok);
+    const problem = failed.map((p) => `${p}: ${results[p]?.error ?? "failed"}`).join(". ").slice(0, 500);
+    await supabase.from("social_posts").update({ status: failed.length || !post.platforms.length ? "failed" : "posted", problem: post.platforms.length ? problem : "No place was chosen", results }).eq("id", post.id);
+    if (!failed.length && post.platforms.length) sent++;
   }
   return sent;
 }

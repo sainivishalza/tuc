@@ -7,7 +7,7 @@ export const FLAGS = {
   formReminder: { title: "Quote form reminder", text: "Visitors who start the quote form can tick a box to get one reminder if they do not finish it." },
   whatsappUpdates: { title: "WhatsApp shipment updates", text: "Clients who ask for it in their portal also get status changes on WhatsApp. Needs the WhatsApp token and an approved template in Inbox settings." },
   trackingEmails: { title: "Emails about automatic tracking", text: "Clients get one email when new updates come in from DDU56 by themselves. Updates you type yourself always send their email, as before." },
-  socialPosts: { title: "Planned social posts", text: "Posts you approved in Social posts go out on your Facebook Page and Instagram at their time." },
+  socialPosts: { title: "Planned social posts", text: "Posts you approved in Social posts go out at their time, only to the places switched on in Social agent: Facebook, Instagram, YouTube, Pinterest, TikTok or LinkedIn." },
   watermark: { title: "Mark on product photos", text: "New product photos get a small theuniquechoice.com in the corner. Photos already uploaded stay as they are." },
 } as const;
 

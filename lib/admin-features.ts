@@ -36,6 +36,7 @@ import {
   ListTodo,
   MessageSquareQuote,
   ToggleRight,
+  Megaphone,
 } from "lucide-react";
 
 export interface AdminFeature {
@@ -51,7 +52,7 @@ const GROUPS: [string, string[]][] = [
   ["Sales", ["tasks", "inbox", "deals", "quote-requests", "clients", "inquiries", "templates"]],
   ["Orders", ["shipments", "carriers"]],
   ["Suppliers", ["suppliers", "products", "sourcing-requests", "questions", "reviews", "agreement"]],
-  ["Marketing", ["agent", "finder", "email", "newsletter", "posts"]],
+  ["Marketing", ["agent", "social", "posts", "finder", "email", "newsletter"]],
   ["Website", ["blog", "case-studies", "testimonials", "categories", "shipping-routes", "glossary"]],
   ["Reports", ["analytics", "searches"]],
   ["Settings", ["switches", "ai", "theme", "staff", "security", "redirects", "system", "changes"]],
@@ -95,7 +96,7 @@ export const adminFeatures: AdminFeature[] = [
   },
   {
     title: "Social posts",
-    description: "Plan and approve posts for Facebook and Instagram.",
+    description: "Plan, read and approve posts for Facebook, Instagram, YouTube, Pinterest, TikTok and LinkedIn.",
     href: "/admin/posts",
     status: "live",
     icon: CalendarClock,
@@ -169,6 +170,13 @@ export const adminFeatures: AdminFeature[] = [
     href: "/admin/security",
     status: "live",
     icon: KeyRound,
+  },
+  {
+    title: "Social agent",
+    description: "Keys and switches for each social platform, daily drafts, WhatsApp approval, comment replies and how posts did.",
+    href: "/admin/social",
+    status: "live",
+    icon: Megaphone,
   },
   {
     title: "AI agent",
