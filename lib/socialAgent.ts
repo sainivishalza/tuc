@@ -8,6 +8,7 @@ import { SITE, campaignOf, type Platform } from "@/lib/socialPlatforms";
 import { approvalRequest, draftMessages, istDay, istHour, kindFor, nextPostTime, parseDraft, pickProducts, platformsFor } from "@/lib/socialDrafts";
 import { readStats, statsCall } from "@/lib/socialStats";
 import { readPost } from "@/lib/social";
+import { queueVideoForPost } from "@/lib/socialVideo";
 import { keysFor, realHttp, socialSettings, writeSettings, type SocialSettings } from "@/lib/socialStore";
 
 export interface DraftRound {
@@ -44,7 +45,7 @@ export async function makeDrafts(settings: SocialSettings, count: number, now = 
     if (!answer) return { made, problem: "No AI service answered." };
     const draft = parseDraft(answer.text, platforms, settings.banned_words);
     if (!draft) continue;
-    const { error } = await supabase.from("social_posts").insert({
+    const { data: inserted, error } = await supabase.from("social_posts").insert({
       body: draft.body,
       title: draft.title || p.title.slice(0, 100),
       captions: draft.captions,
@@ -60,8 +61,12 @@ export async function makeDrafts(settings: SocialSettings, count: number, now = 
       post_at: nextPostTime(now, settings.post_time, offset + made),
       status: "draft",
       made_by: "agent",
-    });
-    if (!error) made++;
+    }).select("id");
+    if (error) continue;
+    made++;
+    // A video of the same product, made from its photos, becomes a draft of its own when it is ready.
+    const id = inserted?.[0]?.id;
+    if (id && settings.videos_with_drafts && settings.video_mode !== "off") await queueVideoForPost(String(id), settings).catch(() => undefined);
   }
   return made ? { made } : { made, problem: "The AI's answers could not be used. Check the words a draft must never use, then try again." };
 }

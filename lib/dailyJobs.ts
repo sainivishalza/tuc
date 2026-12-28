@@ -7,6 +7,7 @@ import { noteEndingChecks } from "@/lib/crm/expiry";
 import { checkOlderPhotos } from "@/lib/photoCheck";
 import { runSocialPosts } from "@/lib/social";
 import { runSocialDrafts, runSocialStats } from "@/lib/socialAgent";
+import { renderOnServer } from "@/lib/socialVideo";
 import { checkBackup, checkLinks } from "@/lib/siteChecks";
 import { sendFormReminders } from "@/lib/crm/reminders";
 import { storeBackup } from "@/lib/autoBackup";
@@ -34,6 +35,8 @@ const JOBS: { name: string; everyHours: number; retryHours?: number; run: () => 
   // Drafts and reply drafts only. They wait in Admin for the owner; nothing is posted or sent here.
   { name: "social-drafts", everyHours: 0.1, run: () => runSocialDrafts() },
   { name: "social-stats", everyHours: 23, run: () => runSocialStats() },
+  // Only when "this server" is chosen for videos; the free GitHub worker makes them otherwise.
+  { name: "social-videos", everyHours: 0.1, run: () => renderOnServer() },
   { name: "link-check", everyHours: 7 * 24, run: checkLinks },
   { name: "backup-check", everyHours: 30 * 24, run: checkBackup },
   { name: "auto-backup", everyHours: 23, retryHours: 6, run: storeBackup },

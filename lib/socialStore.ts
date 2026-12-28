@@ -41,9 +41,13 @@ export interface SocialSettings {
   linkedin_token: string;
   linkedin_org_id: string;
   last_draft_day: string;
+  video_mode: "off" | "github" | "server";
+  video_worker_token: string;
+  videos_with_drafts: boolean;
+  video_seconds: number;
 }
 
-export const SECRET_FIELDS = ["youtube_client_secret", "youtube_refresh_token", "pinterest_app_secret", "pinterest_token", "pinterest_refresh_token", "tiktok_client_secret", "tiktok_token", "tiktok_refresh_token", "linkedin_token"] as const;
+export const SECRET_FIELDS = ["youtube_client_secret", "youtube_refresh_token", "pinterest_app_secret", "pinterest_token", "pinterest_refresh_token", "tiktok_client_secret", "tiktok_token", "tiktok_refresh_token", "linkedin_token", "video_worker_token"] as const;
 export type SecretField = (typeof SECRET_FIELDS)[number];
 
 /** Everything starts switched off. */
@@ -77,6 +81,9 @@ export function readSettings(row: Record<string, unknown> | null | undefined): S
     tiktok_client_key: str("tiktok_client_key"),
     linkedin_org_id: str("linkedin_org_id"),
     last_draft_day: str("last_draft_day"),
+    video_mode: r.video_mode === "github" || r.video_mode === "server" ? (r.video_mode as "github" | "server") : "off",
+    videos_with_drafts: r.videos_with_drafts === true,
+    video_seconds: Math.min(6, Math.max(2, Number(r.video_seconds) || 3)),
     ...secrets,
   };
 }

@@ -14,6 +14,7 @@ import { draftMessages, kindFor, parseDraft, platformsFor } from "@/lib/socialDr
 import { commentReplyRequest } from "@/lib/socialComments";
 import { bestPosts } from "@/lib/socialStats";
 import { draftCommentReplies, makeDrafts, notifyOwner } from "@/lib/socialAgent";
+import { queueVideoForPost, recentVideoJobs, serverCanMakeVideos } from "@/lib/socialVideo";
 import { keysFor, realHttp, SECRET_FIELDS, socialSettings, writeSettings, type SocialSettings } from "@/lib/socialStore";
 
 const revalidate = () => {
@@ -132,12 +133,13 @@ export async function deletePost(id: string): Promise<void> {
 }
 
 export interface SocialAdminView {
-  settings: Omit<SocialSettings, (typeof SECRET_FIELDS)[number]>;
+  settings: Omit<SocialSettings, (typeof SECRET_FIELDS)[number]> & { video_worker_saved: boolean };
   saved: Record<(typeof SECRET_FIELDS)[number], boolean>;
   meta: { pageToken: boolean; instagramId: boolean; whatsapp: boolean; googleSignIn: boolean };
   postsSwitchOn: boolean;
   comments: { id: string; platform: string; author: string; body: string; urgent: boolean; reply_draft: string; status: string; created_at: string }[];
   best: { id: string; title: string; body: string; site_visits: number; platforms: Platform[] }[];
+  videos: { id: string; status: string; title: string; video_url: string; error: string; made_post_id: string | null; created_at: string }[];
 }
 
 export async function getSocialAdmin(): Promise<SocialAdminView> {
@@ -150,7 +152,7 @@ export async function getSocialAdmin(): Promise<SocialAdminView> {
     supabase.from("social_comments").select("id, platform, author, body, urgent, reply_draft, status, created_at").in("status", ["new", "drafted"]).order("urgent", { ascending: false }).order("created_at", { ascending: false }).limit(100),
     supabase.from("social_posts").select("*").eq("status", "posted").gte("post_at", new Date(Date.now() - 30 * 86_400_000).toISOString()).limit(200),
   ]);
-  const publicSettings = Object.fromEntries(Object.entries(settings).filter(([k]) => !(SECRET_FIELDS as readonly string[]).includes(k))) as SocialAdminView["settings"];
+  const publicSettings = { ...Object.fromEntries(Object.entries(settings).filter(([k]) => !(SECRET_FIELDS as readonly string[]).includes(k))), video_worker_saved: settings.video_worker_token.length >= 32 } as SocialAdminView["settings"];
   return {
     settings: publicSettings,
     saved: Object.fromEntries(SECRET_FIELDS.map((k) => [k, !!settings[k]])) as SocialAdminView["saved"],
@@ -158,6 +160,7 @@ export async function getSocialAdmin(): Promise<SocialAdminView> {
     postsSwitchOn: flags.socialPosts,
     comments: (comments ?? []).map((c) => ({ id: String(c.id), platform: String(c.platform), author: String(c.author), body: String(c.body), urgent: c.urgent === true, reply_draft: String(c.reply_draft), status: String(c.status), created_at: String(c.created_at) })),
     best: bestPosts((posted ?? []).map(readPost)).map((p) => ({ id: p.id, title: p.title, body: p.body.slice(0, 140), site_visits: p.site_visits, platforms: p.platforms })),
+    videos: (await recentVideoJobs()).map((v) => ({ id: v.id, status: v.status, title: String(v.spec?.title ?? ""), video_url: v.video_url, error: v.error, made_post_id: v.made_post_id, created_at: v.created_at })),
   };
 }
 
@@ -170,7 +173,9 @@ export async function saveSocialSettings(input: Record<string, unknown>): Promis
   const patch: Record<string, unknown> = {};
   const given = (input.platforms ?? {}) as Record<string, { on?: unknown }>;
   patch.platforms = Object.fromEntries(PLATFORMS.map((p) => [p, { on: given[p] ? given[p].on === true : current.platforms[p].on }]));
-  for (const key of ["drafts_on", "notify_on", "comments_on", "stats_on"] as const) if (typeof input[key] === "boolean") patch[key] = input[key];
+  if (input.video_mode === "off" || input.video_mode === "github" || input.video_mode === "server") patch.video_mode = input.video_mode;
+  if (input.video_seconds !== undefined) patch.video_seconds = Math.min(6, Math.max(2, Math.round(Number(input.video_seconds) || 3)));
+  for (const key of ["drafts_on", "notify_on", "comments_on", "stats_on", "videos_with_drafts"] as const) if (typeof input[key] === "boolean") patch[key] = input[key];
   if (input.drafts_per_day !== undefined) patch.drafts_per_day = Math.min(20, Math.max(1, Math.round(Number(input.drafts_per_day) || 3)));
   if (input.draft_hour !== undefined) patch.draft_hour = Math.min(23, Math.max(0, Math.round(Number(input.draft_hour) || 0)));
   if (typeof input.post_time === "string") {
@@ -182,7 +187,8 @@ export async function saveSocialSettings(input: Record<string, unknown>): Promis
   for (const key of TEXT_FIELDS) if (typeof input[key] === "string") patch[key] = String(input[key]).trim().slice(0, 500);
   if (typeof patch.approval_whatsapp === "string" && patch.approval_whatsapp && String(patch.approval_whatsapp).replace(/\D/g, "").length < 8) return { error: "Write the WhatsApp number with its country code, like 919896739100." };
   if (typeof patch.approval_template === "string" && patch.approval_template && !/^[a-z0-9_]+$/.test(String(patch.approval_template))) return { error: "A WhatsApp template name has only small letters, numbers and _." };
-  for (const key of SECRET_FIELDS) if (typeof input[key] === "string" && String(input[key]).trim()) patch[key] = String(input[key]).trim();
+  // The video worker's key is only ever made by the site itself, never typed in.
+  for (const key of SECRET_FIELDS) if (key !== "video_worker_token" && typeof input[key] === "string" && String(input[key]).trim()) patch[key] = String(input[key]).trim();
   const error = await writeSettings(patch);
   if (error) return { error };
   await logChange("Changed the social agent settings", Object.keys(input).filter((k) => !(SECRET_FIELDS as readonly string[]).includes(k) || input[k]).join(", ").slice(0, 300));
@@ -193,7 +199,7 @@ export async function saveSocialSettings(input: Record<string, unknown>): Promis
 /** Switches every place, the drafts, comment keeping, results and planned posts off at once. */
 export async function stopEverything(): Promise<{ message: string }> {
   await requireAdminAction();
-  await writeSettings({ platforms: Object.fromEntries(PLATFORMS.map((p) => [p, { on: false }])), drafts_on: false, notify_on: false, comments_on: false, stats_on: false });
+  await writeSettings({ platforms: Object.fromEntries(PLATFORMS.map((p) => [p, { on: false }])), drafts_on: false, notify_on: false, comments_on: false, stats_on: false, videos_with_drafts: false, video_mode: "off" });
   const supabase = getSupabaseAdminClient();
   const { data } = await supabase.from("platform_settings").select("feature_flags").eq("id", "default").maybeSingle();
   await supabase.from("platform_settings").update({ feature_flags: { ...((data?.feature_flags ?? {}) as Record<string, unknown>), socialPosts: false } }).eq("id", "default");
@@ -273,4 +279,35 @@ export async function dismissComment(id: string): Promise<void> {
   await requireAdminAction();
   await getSupabaseAdminClient().from("social_comments").update({ status: "dismissed" }).eq("id", id).neq("status", "replied");
   revalidate();
+}
+
+/** Puts a video of this post's photos on the queue. When it is ready it becomes a new draft. */
+export async function makeVideo(postId: string): Promise<{ message: string }> {
+  await requireAdminAction();
+  const r = await queueVideoForPost(postId);
+  revalidate();
+  return { message: r.error ?? "The video is on the queue. It becomes a new draft here when it is ready." };
+}
+
+/** A failed video, tried again. */
+export async function retryVideo(jobId: string): Promise<{ message: string }> {
+  await requireAdminAction();
+  const { data } = await getSupabaseAdminClient().from("social_videos").update({ status: "queued", attempts: 0, error: "" }).eq("id", jobId).eq("status", "failed").select("id");
+  revalidate();
+  return { message: data?.length ? "Back on the queue." : "This video is not marked as failed." };
+}
+
+/** A new key for the free GitHub worker. It is shown once; an older key stops working. */
+export async function makeWorkerKey(): Promise<{ key: string }> {
+  await requireAdminAction();
+  const key = `${crypto.randomUUID()}${crypto.randomUUID()}`.replaceAll("-", "");
+  const error = await writeSettings({ video_worker_token: key });
+  if (error) throw new Error(error);
+  await logChange("Made a new key for the video worker", "");
+  return { key };
+}
+
+export async function checkVideoServer(): Promise<{ message: string }> {
+  await requireAdminAction();
+  return { message: (await serverCanMakeVideos()) ? "This server can make videos." : "FFmpeg is not installed on this server, so choose the free GitHub worker." };
 }

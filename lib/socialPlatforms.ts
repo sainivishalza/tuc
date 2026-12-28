@@ -51,7 +51,7 @@ export interface Keys {
 export const SITE = "https://theuniquechoice.com";
 
 /** A link on our own site, marked with where the visitor came from, so the site's own visit records can tell which post brought them. */
-export function trackedLink(link: string, platform: Platform, postId: string): string {
+export function trackedLink(link: string, platform: Platform, postId: string, medium = "social"): string {
   if (!link) return "";
   let url: URL;
   try {
@@ -62,7 +62,7 @@ export function trackedLink(link: string, platform: Platform, postId: string): s
   if (url.protocol !== "https:") return "";
   if (url.hostname === "theuniquechoice.com" || url.hostname === "www.theuniquechoice.com") {
     url.searchParams.set("utm_source", platform);
-    url.searchParams.set("utm_medium", "social");
+    url.searchParams.set("utm_medium", medium);
     url.searchParams.set("utm_campaign", campaignOf(postId));
   }
   return url.toString();
@@ -76,7 +76,7 @@ export function captionFor(post: PostToSend, platform: Platform): string {
   const text = (post.captions[platform]?.trim() || post.body.trim());
   const link = trackedLink(post.link, platform, post.id);
   // Instagram and TikTok do not make links in captions clickable.
-  if (platform === "instagram" || platform === "tiktok") return link ? `${text}\n\nLink in bio: theuniquechoice.com` : text;
+  if (platform === "instagram" || platform === "tiktok") return link ? `${text}\n\nLink in bio` : text;
   // Facebook and LinkedIn get the link as a card of its own when there is no photo; otherwise it goes in the text.
   if (!link) return text;
   if ((platform === "facebook" || platform === "linkedin") && post.kind === "text") return text;

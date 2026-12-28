@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { checkConnections, dismissComment, draftRepliesNow, makeDraftsNow, saveSocialSettings, sendCommentReply, stopEverything, testApprovalMessage, type SocialAdminView } from "@/lib/actions/social";
+import { checkConnections, checkVideoServer, dismissComment, draftRepliesNow, makeDraftsNow, makeWorkerKey, retryVideo, saveSocialSettings, sendCommentReply, stopEverything, testApprovalMessage, type SocialAdminView } from "@/lib/actions/social";
 import { PLATFORM_NAMES, PLATFORMS, type Platform } from "@/lib/socialPlatforms";
 import { useRun } from "@/components/admin/useRun";
 import Toast from "@/components/admin/Toast";
@@ -31,6 +31,7 @@ export default function SocialAgentPanel({ view, youtube }: { view: SocialAdminV
   const [places, setPlaces] = useState<Record<Platform, boolean>>(Object.fromEntries(PLATFORMS.map((p) => [p, settings.platforms[p].on])) as Record<Platform, boolean>);
   const [checks, setChecks] = useState<{ place: string; ok: boolean; message: string }[]>([]);
   const [replies, setReplies] = useState<Record<string, string>>({});
+  const [workerKey, setWorkerKey] = useState("");
   const { message, isPending, run } = useRun();
   const val = (key: string, fallback: unknown) => (key in form ? form[key] : fallback);
   const set = (key: string, value: unknown) => setForm({ ...form, [key]: value });
@@ -148,6 +149,56 @@ export default function SocialAgentPanel({ view, youtube }: { view: SocialAdminV
           <p className="text-sm text-gray-600">Without a template, Meta delivers the message only within 24 hours of your own last message to the business number. A template needs one place to fill, {"{{1}}"}, the number of drafts.</p>
           <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(async () => (await testApprovalMessage()).message)}>Send me a test message</Button>
         </div>
+      </Card>
+
+      <Card>
+        <h2 className="pb-2 font-admin-display text-lg text-gray-900">Product videos</h2>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-gray-600">Short upright videos (Reels, Shorts, TikTok) made from a product&apos;s photos, with its name, &quot;Ask on WhatsApp for price and MOQ&quot; and the site address on every frame. When a supplier video is given, it is used instead, cut to 30 seconds, without its sound. Each finished video becomes a new draft in Social posts. Free: no paid service is used.</p>
+          <div>
+            <label className={labelClass} htmlFor="social-video_mode">Who makes the videos</label>
+            <select id="social-video_mode" value={String(val("video_mode", settings.video_mode))} onChange={(e) => set("video_mode", e.target.value)} className={inputClass}>
+              <option value="off">Nobody (off)</option>
+              <option value="github">The free GitHub worker (recommended)</option>
+              <option value="server">This server (only if FFmpeg is installed here)</option>
+            </select>
+          </div>
+          <div><label className={labelClass} htmlFor="social-video_seconds">Seconds for each photo</label><input id="social-video_seconds" type="number" min={2} max={6} value={String(val("video_seconds", settings.video_seconds))} onChange={(e) => set("video_seconds", Number(e.target.value))} className={inputClass} /></div>
+          {tick("videos_with_drafts", "Also make a video for each daily draft", settings.videos_with_drafts)}
+          <details className="text-sm text-gray-700">
+            <summary className="cursor-pointer font-semibold text-gray-900">Set up the free GitHub worker</summary>
+            <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5">
+              <li>Choose &quot;The free GitHub worker&quot; above and save.</li>
+              <li>Press &quot;Make a worker key&quot; below and copy the key. It is shown only once.</li>
+              <li>On GitHub, open the site&apos;s repository, then Settings, Secrets and variables, Actions, New repository secret. Name it VIDEO_WORKER_TOKEN and paste the key.</li>
+              <li>The worker then looks for new videos every 30 minutes. To start it at once, open Actions, &quot;Social videos&quot;, Run workflow.</li>
+            </ol>
+          </details>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" disabled={isPending} onClick={() => { if (!settings.video_worker_saved || confirm("Make a new key? The old key stops working, so the GitHub secret must be changed too.")) run(async () => { const r = await makeWorkerKey(); setWorkerKey(r.key); return "New worker key made. Copy it now."; }); }}>Make a worker key</Button>
+            <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(async () => (await checkVideoServer()).message)}>Can this server make videos?</Button>
+          </div>
+          {workerKey && <p className="break-all rounded-xl bg-gray-100 px-3 py-2 font-mono text-xs text-gray-900">{workerKey}</p>}
+          {view.videos.length > 0 && (
+            <ul className="flex flex-col gap-2 border-t border-gray-200 pt-3 text-sm">
+              {view.videos.map((v) => (
+                <li key={v.id} className="flex flex-wrap items-center gap-2">
+                  <Badge tone={v.status === "done" ? "success" : v.status === "failed" ? "danger" : "warning"}>{{ queued: "Waiting", rendering: "Being made", done: "Ready", failed: "Did not work" }[v.status] ?? v.status}</Badge>
+                  <span className="text-gray-900">{v.title || "Video"}</span>
+                  {v.video_url && <a href={v.video_url} target="_blank" rel="noopener noreferrer" className="text-accent underline">Watch</a>}
+                  {v.status === "done" && v.made_post_id && <span className="text-gray-600">Draft waiting in Social posts</span>}
+                  {v.error && <span className="text-red-700">{v.error}</span>}
+                  {v.status === "failed" && <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(async () => (await retryVideo(v.id)).message)}>Try again</Button>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Card>
+
+      <Card>
+        <h2 className="pb-2 font-admin-display text-lg text-gray-900">Instagram link in bio</h2>
+        <p className="text-sm text-gray-600">Put this address in the Instagram (and TikTok) profile. It lists the products you posted, newest first, and counts the visitors it brings: <span className="break-all font-mono text-xs">https://theuniquechoice.com/en/links</span></p>
       </Card>
 
       <Card>

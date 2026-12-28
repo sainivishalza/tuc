@@ -1,0 +1,40 @@
+# Makes product videos for The Unique Choice's social agent, free, on GitHub's own computers.
+# It does nothing until the owner chooses "free GitHub worker" in Admin > Social agent and saves the key below as the
+# repository secret VIDEO_WORKER_TOKEN. Videos only become drafts; nothing is posted from here.
+name: Social videos
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-videos
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools for the videos
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core > /dev/null
+      - name: Install sharp only
+        run: |
+          mkdir -p "$RUNNER_TEMP/sharp" && cd "$RUNNER_TEMP/sharp"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund --ignore-scripts sharp@0.35.6 > /dev/null
+      - name: Make waiting videos
+        env:
+          VIDEO_WORKER_TOKEN: ${{ secrets.VIDEO_WORKER_TOKEN }}
+          SHARP_FROM: ${{ runner.temp }}/sharp/package.json
+        run: node scripts/video-worker.mjs

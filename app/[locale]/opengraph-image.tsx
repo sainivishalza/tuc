@@ -1,12 +1,13 @@
 import { ImageResponse } from "next/og";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { ogLocale } from "@/lib/ogLocale";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OGImage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const dict = await getDictionary(locale);
+  const dict = await getDictionary(ogLocale(locale));
 
   return new ImageResponse(
     (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { approvePost, deletePost, draftPost, rejectPost, savePost } from "@/lib/actions/social";
+import { approvePost, deletePost, draftPost, makeVideo, rejectPost, savePost } from "@/lib/actions/social";
 import type { SocialPost } from "@/lib/social";
 import { ACCEPTS, PLATFORM_NAMES, PLATFORMS, type Platform, type PostKind } from "@/lib/socialPlatforms";
 import { useRun } from "@/components/admin/useRun";
@@ -94,6 +94,7 @@ export default function PostsPanel({ posts, products, on, isOn }: { posts: Socia
               {p.status !== "approved" && <Button size="sm" disabled={isPending} onClick={() => { if (confirm("Approve this post? It goes out on your public pages at its time.")) run(async () => (await approvePost(p.id)).error ?? "Approved."); }}>Approve</Button>}
               <Button size="sm" variant="secondary" onClick={() => change(p)}>Change</Button>
               {p.status !== "rejected" && <Button size="sm" variant="secondary" disabled={isPending} onClick={() => { const reason = prompt("Why not? The agent avoids this in later drafts.") ?? null; if (reason !== null) run(async () => (await rejectPost(p.id, reason)).error ?? "Turned down."); }}>Turn down</Button>}
+              {(p.kind === "photo" || p.kind === "carousel") && p.media_urls.length > 0 && <Button size="sm" variant="secondary" disabled={isPending} onClick={() => run(async () => (await makeVideo(p.id)).message)}>Make a video</Button>}
               <Button size="sm" variant="danger" disabled={isPending} onClick={() => { if (confirm("Delete this post?")) run(() => deletePost(p.id)); }}>Delete</Button>
             </div>
           )}
