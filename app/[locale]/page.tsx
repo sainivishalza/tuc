@@ -93,6 +93,7 @@ export default async function LocalePage({
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqJsonLd) }}
       />
       <Header dict={dict} locale={locale} />
+      <div aria-hidden className="scroll-progress" />
       <main>
         <Hero dict={dict} locale={locale} />
         <AnimatedStats dict={dict} />

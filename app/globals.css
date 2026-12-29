@@ -830,3 +830,30 @@ body {
 @media (max-width: 639px) {
   html[data-float="hidden"] .float-btn:not(:focus-visible) { opacity: 0; transform: translateY(1rem); pointer-events: none; }
 }
+
+/* Premium motion for the home page. CSS only, and none of it runs when the visitor asks for less motion. */
+.scroll-progress { display: none; }
+.hero-glow { display: none; }
+.hero-comet { display: none; }
+.hero-route { border-top: 2px dashed rgb(255 255 255 / 0.25); }
+.hero-ship { position: absolute; top: 50%; inset-inline-start: 62%; width: 0.9rem; height: 0.9rem; margin-top: -0.45rem; margin-inline-start: -0.45rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-ship { animation: hero-sail 6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  .hero-comet { display: inline; stroke-dasharray: 8 100; animation: hero-comet 5s linear infinite; }
+  .hero-glow { display: block; position: absolute; inset-inline-end: -10rem; top: -10rem; width: 34rem; height: 34rem; border-radius: 999px; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent); animation: hero-drift 14s ease-in-out infinite alternate; }
+  .process-art.draw * { stroke-dasharray: 700; animation: art-draw 1.4s ease-out both; }
+  .process-art.draw .dash { stroke-dasharray: 8 10; animation: art-flow 1.2s linear infinite; }
+
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress { display: block; position: fixed; inset-inline: 0; top: 0; z-index: 70; height: 3px; background: var(--accent); transform-origin: left; animation: scroll-grow linear both; animation-timeline: scroll(root); }
+    [dir="rtl"] .scroll-progress { transform-origin: right; }
+  }
+}
+
+@keyframes hero-sail { 0% { inset-inline-start: 0%; } 85%, 100% { inset-inline-start: 100%; } }
+@keyframes hero-comet { from { stroke-dashoffset: 8; } to { stroke-dashoffset: -100; } }
+@keyframes hero-drift { to { transform: translate3d(-6rem, 5rem, 0) scale(1.15); } }
+@keyframes art-draw { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
+@keyframes art-flow { to { stroke-dashoffset: -18; } }
+@keyframes scroll-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

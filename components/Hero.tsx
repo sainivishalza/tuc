@@ -7,6 +7,7 @@ import { AnimatedNumber } from "./AnimatedStats";
 export default function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   return (
     <section className="gradient-hero-dark relative overflow-hidden px-4 pb-16 pt-14 text-white sm:px-6 sm:pt-20">
+      <span aria-hidden className="hero-glow" />
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         {/* Left column — kicker, headline, subhead, CTAs. Left-aligned and
             ragged-right, a briefing rather than a centered poster. */}
@@ -70,6 +71,7 @@ export default function Hero({ dict, locale }: { dict: Dictionary; locale: Local
               strokeDasharray="5 7"
               strokeLinecap="round"
             />
+            <path className="hero-comet" pathLength={100} d="M -10 430 C 90 380, 140 300, 200 230 S 320 90, 410 40" fill="none" stroke="var(--accent)" strokeWidth="3.5" strokeLinecap="round" />
             <circle cx="-10" cy="430" r="4.5" fill="var(--accent)" />
             <circle cx="410" cy="40" r="4.5" fill="var(--accent)" />
           </svg>
@@ -87,6 +89,20 @@ export default function Hero({ dict, locale }: { dict: Dictionary; locale: Local
                 <span dir="ltr" className="kpi-value text-white">&lt; 24h</span>
               </Stat>
             </dl>
+
+            {/* China to your door: the gold marker travels the line. */}
+            <div className="mt-6 border-t border-white/10 pt-5">
+              <div aria-hidden className="relative h-4">
+                <span className="hero-route absolute inset-x-0 top-1/2" />
+                <span className="absolute start-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-white/70" />
+                <span className="absolute end-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-accent" />
+                <span className="hero-ship" />
+              </div>
+              <div className="mt-1.5 flex justify-between gap-3 text-xs text-white/60">
+                <span>{dict.journey.origin}</span>
+                <span className="text-end">{dict.howItWorks.steps[4].title}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -79,7 +79,7 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
                   onClick={() => items.current[i]?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
                   className={`glass-strong w-full rounded-2xl p-5 text-start transition duration-300 motion-reduce:transition-none ${active === i ? "ring-1 ring-accent/50 lg:shadow-lg" : "lg:opacity-60"}`}
                 >
-                  <Art index={i} className="mx-auto mb-3 h-28 lg:hidden" />
+                  <Art index={i} className={`mx-auto mb-3 h-28 lg:hidden ${active === i ? "draw" : ""}`} />
                   <span className="eyebrow accent-text text-xs" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
                   <span className="font-display mt-1 block text-lg font-semibold">{c.title}</span>
                   <span className="mt-1.5 block text-sm leading-relaxed text-muted">{c.desc}</span>
@@ -97,7 +97,7 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
             <div className="sticky top-28">
               <div className="glass-strong grid h-[26rem] place-items-center overflow-hidden rounded-3xl">
               {chapters.map((c, i) => (
-                <Art key={c.title} index={i} className={`col-start-1 row-start-1 h-72 transition duration-500 motion-reduce:transition-none ${active === i ? "opacity-100" : "translate-y-4 opacity-0"}`} />
+                <Art key={c.title} index={i} className={`col-start-1 row-start-1 h-72 transition duration-500 motion-reduce:transition-none ${active === i ? "draw opacity-100" : "translate-y-4 opacity-0"}`} />
               ))}
               </div>
             </div>
