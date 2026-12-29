@@ -70,7 +70,7 @@ export default async function Header({
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-5 xl:flex">
+          <nav className="hidden items-center gap-3 xl:flex min-[88rem]:gap-5">
             {pageLinks.map((l) => (
               <a
                 key={l.href}
@@ -84,7 +84,7 @@ export default async function Header({
             <HeaderMoreMenu label={dict.nav.more} links={moreLinks} />
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-4 xl:flex">
+          <div className="hidden shrink-0 items-center gap-2 xl:flex min-[88rem]:gap-4">
             <a
               href={accountLink.href}
               className="group relative whitespace-nowrap text-[13px] font-medium text-foreground/70 transition hover:text-foreground"
