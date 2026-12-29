@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { MessageCircle } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -34,16 +34,20 @@ function Art({ index, className = "" }: { index: number; className?: string }) {
 }
 
 /** One photo per chapter, in public/story (sources in CREDITS.md). Replace a file to change its picture. */
-function Photo({ index, className }: { index: number; className: string }) {
-  const name = `/story/step-${index + 1}`;
+function Photo({ index }: { index: number }) {
   return (
-    <picture>
-      <source media="(max-width: 639px)" srcSet={`${name}-small.webp`} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed; no image service needed */}
-      <img src={`${name}.webp`} alt="" width={1600} height={1000} loading="lazy" decoding="async" className={`object-cover ${className}`} />
-    </picture>
+    // eslint-disable-next-line @next/next/no-img-element -- already sized and compressed; no image service needed
+    <img src={`/story/step-${index + 1}.webp`} alt="" width={840} height={630} loading="lazy" decoding="async" className="story-photo" />
   );
 }
+
+/** Where the gold thread passes each chapter: beside its photo, which changes sides row by row. */
+const bend = (i: number) => (i % 2 ? 27 : 73);
+const THREAD = `M50 0 ${Array.from({ length: 7 }, (_, i) => {
+  const from = i ? bend(i - 1) : 50;
+  const y = i * 100 + 50;
+  return `C ${from} ${y - (i ? 50 : 25)}, ${bend(i)} ${y - (i ? 50 : 25)}, ${bend(i)} ${y}`;
+}).join(" ")} C ${bend(6)} 680, 50 680, 50 700`;
 
 export default function ProcessStory({ dict }: { dict: Dictionary }) {
   const t = dict.tracking;
@@ -59,32 +63,45 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
     { ...s[4], stages: [t.milestones.outForDelivery, t.milestones.delivered] },
   ];
   const [active, setActive] = useState(0);
+  const [done, setDone] = useState(false);
   const items = useRef<(HTMLLIElement | null)[]>([]);
-
-  const strip = useRef<HTMLOListElement>(null);
-  const layers = useRef<(HTMLDivElement | null)[]>([]);
+  const list = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
+  const path = useRef<SVGPathElement>(null);
+  const drop = useRef<HTMLSpanElement>(null);
+  const finale = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // The photos move with the finger: each one slides up through the last, its soft top edge melting the two together.
+    // Scrolling tells the story: each chapter rises into place and the gold thread is drawn down to where you are.
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const draw = () => {
       frame = 0;
-      const list = strip.current;
-      const first = items.current[0];
-      if (!list || !first) return;
-      const box = list.getBoundingClientRect();
-      if (box.bottom < -200 || box.top > window.innerHeight + 200) return;
-      const at = Math.max(0, -box.top / first.offsetHeight);
-      layers.current.forEach((layer, i) => {
-        if (!layer) return;
-        const raw = i === 0 ? 1 : Math.min(1, Math.max(0, at - (i - 1)));
-        const t = still.matches ? Math.round(raw) : raw;
-        const leaving = still.matches ? 0 : Math.min(1, Math.max(0, at - i));
-        layer.style.visibility = t > 0 && leaving < 1 ? "visible" : "hidden";
-        layer.style.transform = `translate3d(0, ${(1 - t) * 100 - leaving * 12}%, 0)`;
-        layer.style.opacity = String(Math.min(1, t * 1.6));
+      const box = list.current?.getBoundingClientRect();
+      if (!box || box.bottom < -300 || box.top > window.innerHeight + 300) return;
+      const view = window.innerHeight;
+      items.current.forEach((li) => {
+        if (!li) return;
+        const rise = still.matches ? 1 : Math.min(1, Math.max(0, (view - li.getBoundingClientRect().top) / (view * 0.5)));
+        li.style.setProperty("--rise", String(rise));
       });
+      const reach = still.matches ? 1 : Math.min(1, Math.max(0, (view * 0.6 - box.top) / box.height));
+      if (thread.current) thread.current.style.clipPath = `inset(0 0 ${(1 - reach) * 100}% 0)`;
+      const line = path.current;
+      if (line && drop.current) {
+        // The thread only ever runs downwards, so halving the length finds the point at this height.
+        let low = 0;
+        let high = line.getTotalLength();
+        for (let k = 0; k < 18; k++) {
+          const mid = (low + high) / 2;
+          if (line.getPointAtLength(mid).y < reach * 700) low = mid;
+          else high = mid;
+        }
+        const at = line.getPointAtLength(low);
+        drop.current.style.insetInlineStart = `${at.x}%`;
+        drop.current.style.top = `${at.y / 7}%`;
+        drop.current.style.opacity = reach > 0 && reach < 1 ? "1" : "0";
+      }
     };
     const queue = () => {
       frame ||= requestAnimationFrame(draw);
@@ -108,8 +125,15 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
       { rootMargin: "-48% 0px -48% 0px" },
     );
     items.current.forEach((el) => el && observer.observe(el));
-    return () => observer.disconnect();
+    const end = new IntersectionObserver(([e]) => e.isIntersecting && setDone(true), { threshold: 0.4 });
+    if (finale.current) end.observe(finale.current);
+    return () => {
+      observer.disconnect();
+      end.disconnect();
+    };
   }, []);
+
+  const badges = [t.production.sampleApproved, t.production.qcPassed, t.milestones.shipped, t.status.customs_clearance, t.milestones.delivered];
 
   return (
     <section id="how-it-works" className="relative px-4 py-20 sm:px-6">
@@ -118,52 +142,55 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
 
       </div>
 
-      {/* The stage fills the screen and stays put; the chapters scroll over it and each one wipes in its own photo. */}
-      <div className="story-stage relative -mx-4 mt-12 sm:-mx-6">
-        <div aria-hidden className="sticky top-0 h-[100svh] overflow-hidden bg-brand-navy">
-          {chapters.map((c, i) => (
-            <div key={c.title} ref={(el) => { layers.current[i] = el; }} className={i === 0 ? "story-layer" : "story-layer story-melt"} style={i === 0 ? undefined : { visibility: "hidden" }}>
-              <Photo index={i} className={`story-photo h-full w-full ${i === active ? "live" : ""}`} />
-            </div>
-          ))}
-          <span className="story-shade" />
-          <span dir="ltr" className="font-display pointer-events-none absolute end-5 top-28 text-7xl font-bold text-white/25 sm:end-12 sm:text-[10rem] sm:leading-none">
-            {String(active + 1).padStart(2, "0")}
-          </span>
-          <div className="absolute end-3 top-1/2 flex -translate-y-1/2 flex-col gap-2 sm:end-8">
-            {chapters.map((c, i) => <span key={c.title} className={`w-1.5 rounded-full transition-all duration-500 motion-reduce:transition-none ${i === active ? "h-8 bg-accent" : "h-1.5 bg-white/50"}`} />)}
+      {/* A night-blue stage: photos melt into it, one side then the other, joined by one gold thread. */}
+      <div className="story-stage relative -mx-4 mt-12 text-white sm:-mx-6">
+        <div aria-hidden className="pointer-events-none sticky top-1/2 z-20 h-0">
+          <div className="absolute start-2 flex -translate-y-1/2 flex-col items-center gap-2 sm:start-6">
+            {chapters.map((c, i) => <span key={c.title} className={`w-1.5 rounded-full transition-all duration-500 motion-reduce:transition-none ${i === active ? "h-8 bg-accent shadow-[0_0_12px_var(--accent)]" : "h-1.5 bg-white/40"}`} />)}
           </div>
         </div>
 
-        <ol ref={strip} className="relative -mt-[100svh]">
-          {chapters.map((c, i) => (
-            <li key={c.title} data-index={i} ref={(el) => { items.current[i] = el; }} className="flex min-h-[100svh] items-end px-4 pb-24 sm:items-center sm:px-6 sm:pb-0">
-              <div className="mx-auto w-full max-w-6xl">
-                <button
-                  type="button"
-                  aria-current={active === i ? "step" : undefined}
-                  onClick={() => items.current[i]?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-                  className={`story-card w-full max-w-md rounded-3xl p-6 text-start text-white sm:p-8 ${active === i ? "on" : ""}`}
-                >
-                  <Art index={i} className={`mb-3 h-16 w-16 rounded-full border border-white/30 bg-white/10 p-3 ${active === i ? "draw" : ""}`} />
-                  <span className="eyebrow text-sm text-accent" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display mt-1 block text-2xl font-bold sm:text-3xl">{c.title}</span>
-                  <span className="mt-2 block text-base leading-relaxed text-white/80">{c.desc}</span>
-                  {c.stages.length > 0 && (
-                    <span className="mt-4 flex flex-wrap gap-2">
-                      {c.stages.map((name) => <span key={name} className="rounded-full border border-white/30 px-3 py-1 text-xs font-medium">{name}</span>)}
-                    </span>
-                  )}
-                </button>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
+        <div ref={list} className="relative mx-auto max-w-6xl px-6 py-8 sm:px-14">
+          <div aria-hidden className="pointer-events-none absolute inset-x-6 inset-y-8 sm:inset-x-14">
+            <div ref={thread} className="absolute inset-0">
+              <svg viewBox="0 0 100 700" preserveAspectRatio="none" className="story-thread h-full w-full rtl:-scale-x-100">
+                <path ref={path} d={THREAD} />
+              </svg>
+            </div>
+            <span ref={drop} className="story-drop opacity-0" />
+          </div>
 
-      <div className="mx-auto max-w-6xl">
-        <div className="mt-12 text-center">
-          <a href={whatsappLink(dict.contact.whatsappMessage)} target="_blank" rel="noopener noreferrer" onClick={() => trackCtaClick("Process Story", window.location.pathname)} className="btn-primary inline-flex">
+          <ol className="relative">
+            {chapters.map((c, i) => (
+              <li key={c.title} data-index={i} ref={(el) => { items.current[i] = el; }} aria-current={active === i ? "step" : undefined} className="story-row grid items-center gap-2 py-6 md:min-h-[24rem] md:grid-cols-2 md:gap-12 md:py-0">
+                <div aria-hidden className={`story-frame ${i % 2 ? "" : "md:order-2"}`}>
+                  <Photo index={i} />
+                </div>
+                <div className={`story-words ${i % 2 ? "md:ps-6" : "md:pe-6"}`}>
+                  <div className="flex items-center gap-4">
+                    <span dir="ltr" className="story-number font-display">{String(i + 1).padStart(2, "0")}</span>
+                    <Art index={i} className={`icon-orb h-14 w-14 shrink-0 p-3 ${active === i ? "draw" : ""}`} />
+                  </div>
+                  <h3 className="font-display mt-3 text-2xl font-bold sm:text-4xl">{c.title}</h3>
+                  <p className="mt-3 max-w-md text-base leading-relaxed text-white/80">{c.desc}</p>
+                  {c.stages.length > 0 && (
+                    <p className="mt-4 flex flex-wrap gap-2">
+                      {c.stages.map((name) => <span key={name} className="story-chip">{name}</span>)}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div ref={finale} className={`story-finale px-6 pb-16 pt-4 text-center ${done ? "on" : ""}`}>
+          <p className="flex flex-wrap justify-center gap-3">
+            {badges.map((name, i) => (
+              <span key={name} className="story-badge" style={{ "--tilt": `${[-7, 5, -4, 6, -3][i]}deg`, "--wait": `${i * 0.18}s` } as CSSProperties}>✓ {name}</span>
+            ))}
+          </p>
+          <a href={whatsappLink(dict.contact.whatsappMessage)} target="_blank" rel="noopener noreferrer" onClick={() => trackCtaClick("Process Story", window.location.pathname)} className="btn-primary story-cta mt-10 inline-flex">
             <MessageCircle size={16} />
             {j.cta}
           </a>

@@ -121,7 +121,7 @@ export default function AnimatedStats({ dict }: { dict: Dictionary }) {
               const Icon = stat.icon;
               return (
                 <div key={stat.label} className="flex flex-col items-center text-center">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-brand-navy/25 bg-brand-navy text-white">
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center icon-orb">
                     <Icon size={26} strokeWidth={1.6} />
                   </div>
                   <AnimatedNumber target={stat.value} suffix={stat.suffix} />
