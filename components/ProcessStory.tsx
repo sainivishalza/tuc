@@ -25,8 +25,6 @@ const ART = [
   <g key="6"><path d="m40 92 70-52 70 52v76H40Z" /><path d="M92 168v-44h36v44" /><circle className="gold" cx="166" cy="56" r="28" /><path className="gold" d="m152 56 10 10 19-20" /></g>,
 ];
 
-const FOCUS: [number, number][] = [[55, 55], [50, 48], [46, 55], [72, 40], [52, 50], [50, 62], [50, 45]];
-
 function Art({ index, className = "" }: { index: number; className?: string }) {
   return (
     <svg viewBox="0 0 220 200" aria-hidden className={`process-art ${className}`}>
@@ -61,62 +59,32 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
     { ...s[4], stages: [t.milestones.outForDelivery, t.milestones.delivered] },
   ];
   const [active, setActive] = useState(0);
-  const track = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+  const items = useRef<(HTMLLIElement | null)[]>([]);
+
+  const strip = useRef<HTMLOListElement>(null);
   const layers = useRef<(HTMLDivElement | null)[]>([]);
-  const ring = useRef<HTMLSpanElement>(null);
-  const trail = useRef<HTMLSpanElement>(null);
-  const total = chapters.length;
 
   useEffect(() => {
-    // Scrolling drives the film: styles are written straight to the layers, React only hears when the chapter changes.
+    // The photos move with the finger: each one slides up through the last, its soft top edge melting the two together.
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const draw = () => {
       frame = 0;
-      const box = track.current;
-      const view = stage.current;
-      if (!box || !view) return;
-      const rect = box.getBoundingClientRect();
-      if (rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
-      const at = Math.min(1, Math.max(0, -rect.top / (rect.height - view.offsetHeight))) * (total - 1);
-      const { offsetWidth: w, offsetHeight: h } = view;
-      // How far scene i has opened: each one holds still for a while, then bursts into the next.
-      const opened = (i: number) => {
-        if (i <= 0) return 1;
-        if (i >= total) return 0;
-        const t = Math.min(1, Math.max(0, (at - (i - 1) - 0.2) / 0.6));
-        return still.matches ? Math.round(t) : t * t * (3 - 2 * t);
-      };
-      let burst = 0;
-      let centre = FOCUS[0];
+      const list = strip.current;
+      const first = items.current[0];
+      if (!list || !first) return;
+      const box = list.getBoundingClientRect();
+      if (box.bottom < -200 || box.top > window.innerHeight + 200) return;
+      const at = Math.max(0, -box.top / first.offsetHeight);
       layers.current.forEach((layer, i) => {
         if (!layer) return;
-        const inside = opened(i);
-        const leaving = opened(i + 1);
-        const from = FOCUS[Math.max(0, i - 1)];
-        layer.style.visibility = inside > 0 && leaving < 1 ? "visible" : "hidden";
-        layer.style.clipPath = inside >= 1 ? "none" : `circle(${inside * Math.hypot(w, h)}px at ${from[0]}% ${from[1]}%)`;
-        const image = layer.querySelector("img");
-        if (image) {
-          image.style.transformOrigin = `${FOCUS[i][0]}% ${FOCUS[i][1]}%`;
-          image.style.transform = still.matches ? "none" : `scale(${(1.5 - 0.45 * inside) * (1 + 1.6 * leaving)})`;
-          image.style.filter = still.matches ? "none" : `blur(${leaving * 8}px)`;
-        }
-        if (inside > 0 && inside < 1) {
-          burst = inside;
-          centre = from;
-        }
+        const raw = i === 0 ? 1 : Math.min(1, Math.max(0, at - (i - 1)));
+        const t = still.matches ? Math.round(raw) : raw;
+        const leaving = still.matches ? 0 : Math.min(1, Math.max(0, at - i));
+        layer.style.visibility = t > 0 && leaving < 1 ? "visible" : "hidden";
+        layer.style.transform = `translate3d(0, ${(1 - t) * 100 - leaving * 12}%, 0)`;
+        layer.style.opacity = String(Math.min(1, t * 1.6));
       });
-      if (ring.current) {
-        const size = 2 * burst * Math.hypot(w, h);
-        ring.current.style.width = ring.current.style.height = `${size}px`;
-        ring.current.style.left = `${centre[0]}%`;
-        ring.current.style.top = `${centre[1]}%`;
-        ring.current.style.opacity = String(Math.sin(Math.PI * burst));
-      }
-      if (trail.current) trail.current.style.width = `${(at / (total - 1)) * 100}%`;
-      setActive(Math.round(at));
     };
     const queue = () => {
       frame ||= requestAnimationFrame(draw);
@@ -129,15 +97,19 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
       window.removeEventListener("resize", queue);
       cancelAnimationFrame(frame);
     };
-  }, [total]);
+  }, []);
 
-  function jump(i: number) {
-    const box = track.current;
-    const view = stage.current;
-    if (!box || !view) return;
-    const top = box.getBoundingClientRect().top + window.scrollY + (i / (total - 1)) * (box.offsetHeight - view.offsetHeight);
-    window.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }
+  useEffect(() => {
+    // The chapter crossing the middle of the screen is the one being read.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index));
+      },
+      { rootMargin: "-48% 0px -48% 0px" },
+    );
+    items.current.forEach((el) => el && observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section id="how-it-works" className="relative px-4 py-20 sm:px-6">
@@ -146,52 +118,47 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
 
       </div>
 
-      {/* One screen that stays put while the order's journey plays through it. */}
-      <div ref={track} className="relative -mx-4 mt-12 sm:-mx-6" style={{ height: `${total * 90}svh` }}>
-        <div ref={stage} className="sticky top-0 h-[100svh] overflow-hidden bg-brand-navy text-white">
-          <div aria-hidden>
-            {chapters.map((c, i) => (
-              <div key={c.title} ref={(el) => { layers.current[i] = el; }} className="absolute inset-0" style={i === 0 ? undefined : { visibility: "hidden" }}>
-                <Photo index={i} className="h-full w-full will-change-transform" />
-              </div>
-            ))}
-            <span ref={ring} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-accent opacity-0 shadow-[0_0_60px_var(--accent)]" />
-            <span className="story-shade" />
-          </div>
-
-          <ol className="absolute inset-0">
-            {chapters.map((c, i) => (
-              <li key={c.title} aria-current={active === i ? "step" : undefined} className={`story-text pointer-events-none absolute inset-x-0 bottom-28 px-5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-6 ${active === i ? "on" : ""}`}>
-                <div className="mx-auto w-full max-w-6xl">
-                  <div className="max-w-md">
-                    <Art index={i} className={`mb-3 h-14 w-16 ${active === i ? "draw" : ""}`} />
-                    <p className="eyebrow text-sm text-accent" dir="ltr">{String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
-                    <h3 className="font-display mt-1 text-3xl font-bold sm:text-5xl">{c.title}</h3>
-                    <p className="mt-3 text-base leading-relaxed text-white/85 sm:text-lg">{c.desc}</p>
-                    {c.stages.length > 0 && (
-                      <p className="mt-4 flex flex-wrap gap-2">
-                        {c.stages.map((name) => <span key={name} className="rounded-full border border-white/35 bg-black/20 px-3 py-1 text-xs font-medium">{name}</span>)}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          {/* The route under the film: how far along the order is, and a way to jump. */}
-          <div className="absolute inset-x-20 bottom-20 sm:inset-x-64 sm:bottom-9">
-            <div className="relative flex h-6 items-center justify-between">
-              <span aria-hidden className="absolute inset-x-0 top-1/2 h-0.5 bg-white/30" />
-              <span ref={trail} aria-hidden className="absolute start-0 top-1/2 h-0.5 bg-accent" />
-              {chapters.map((c, i) => (
-                <button key={c.title} type="button" aria-label={c.title} onClick={() => jump(i)} className="relative grid h-6 w-6 place-items-center">
-                  <span className={`rounded-full transition-all motion-reduce:transition-none ${i === active ? "h-4 w-4 bg-accent ring-4 ring-accent/30" : i < active ? "h-2.5 w-2.5 bg-accent" : "h-2.5 w-2.5 bg-white/60"}`} />
-                </button>
-              ))}
+      {/* The stage fills the screen and stays put; the chapters scroll over it and each one wipes in its own photo. */}
+      <div className="story-stage relative -mx-4 mt-12 sm:-mx-6">
+        <div aria-hidden className="sticky top-0 h-[100svh] overflow-hidden bg-brand-navy">
+          {chapters.map((c, i) => (
+            <div key={c.title} ref={(el) => { layers.current[i] = el; }} className={i === 0 ? "story-layer" : "story-layer story-melt"} style={i === 0 ? undefined : { visibility: "hidden" }}>
+              <Photo index={i} className={`story-photo h-full w-full ${i === active ? "live" : ""}`} />
             </div>
+          ))}
+          <span className="story-shade" />
+          <span dir="ltr" className="font-display pointer-events-none absolute end-5 top-28 text-7xl font-bold text-white/25 sm:end-12 sm:text-[10rem] sm:leading-none">
+            {String(active + 1).padStart(2, "0")}
+          </span>
+          <div className="absolute end-3 top-1/2 flex -translate-y-1/2 flex-col gap-2 sm:end-8">
+            {chapters.map((c, i) => <span key={c.title} className={`w-1.5 rounded-full transition-all duration-500 motion-reduce:transition-none ${i === active ? "h-8 bg-accent" : "h-1.5 bg-white/50"}`} />)}
           </div>
         </div>
+
+        <ol ref={strip} className="relative -mt-[100svh]">
+          {chapters.map((c, i) => (
+            <li key={c.title} data-index={i} ref={(el) => { items.current[i] = el; }} className="flex min-h-[100svh] items-end px-4 pb-24 sm:items-center sm:px-6 sm:pb-0">
+              <div className="mx-auto w-full max-w-6xl">
+                <button
+                  type="button"
+                  aria-current={active === i ? "step" : undefined}
+                  onClick={() => items.current[i]?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+                  className={`story-card w-full max-w-md rounded-3xl p-6 text-start text-white sm:p-8 ${active === i ? "on" : ""}`}
+                >
+                  <Art index={i} className={`mb-3 h-14 w-16 ${active === i ? "draw" : ""}`} />
+                  <span className="eyebrow text-sm text-accent" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display mt-1 block text-2xl font-bold sm:text-3xl">{c.title}</span>
+                  <span className="mt-2 block text-base leading-relaxed text-white/80">{c.desc}</span>
+                  {c.stages.length > 0 && (
+                    <span className="mt-4 flex flex-wrap gap-2">
+                      {c.stages.map((name) => <span key={name} className="rounded-full border border-white/30 px-3 py-1 text-xs font-medium">{name}</span>)}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="mx-auto max-w-6xl">
