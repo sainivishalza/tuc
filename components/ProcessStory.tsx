@@ -35,8 +35,14 @@ function Art({ index, className = "" }: { index: number; className?: string }) {
 
 /** One photo per chapter, in public/story (sources in CREDITS.md). Replace a file to change its picture. */
 function Photo({ index, className }: { index: number; className: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- already sized and compressed; no image service needed
-  return <img src={`/story/step-${index + 1}.webp`} alt="" width={900} height={640} loading="lazy" decoding="async" className={`object-cover ${className}`} />;
+  const name = `/story/step-${index + 1}`;
+  return (
+    <picture>
+      <source media="(max-width: 639px)" srcSet={`${name}-small.webp`} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed; no image service needed */}
+      <img src={`${name}.webp`} alt="" width={1600} height={1000} loading="lazy" decoding="async" className={`object-cover ${className}`} />
+    </picture>
+  );
 }
 
 export default function ProcessStory({ dict }: { dict: Dictionary }) {
@@ -72,54 +78,52 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
       <div className="mx-auto max-w-6xl">
         <SectionHeading badge={dict.howItWorks.badge} title={dict.howItWorks.title} subtitle={dict.howItWorks.subtitle} />
 
-        <div className="mt-12 lg:grid lg:grid-cols-2 lg:gap-14">
-          <ol className="relative flex flex-col gap-6 ps-6 lg:gap-0">
-            <span aria-hidden className="absolute bottom-0 start-1 top-0 w-0.5 rounded-full bg-border">
-              <span className="block w-full rounded-full bg-accent transition-[height] duration-500 motion-reduce:transition-none" style={{ height: `${((active + 1) / chapters.length) * 100}%` }} />
-            </span>
-            {chapters.map((c, i) => (
-              <li key={c.title} data-index={i} ref={(el) => { items.current[i] = el; }} className="flex lg:min-h-[46vh] lg:items-center">
+      </div>
+
+      {/* The stage fills the screen and stays put; the chapters scroll over it and each one wipes in its own photo. */}
+      <div className="story-stage relative -mx-4 mt-12 sm:-mx-6">
+        <div aria-hidden className="sticky top-0 h-[100svh] overflow-hidden bg-brand-navy">
+          {chapters.map((c, i) => (
+            <div key={c.title} className={`story-layer ${i <= active ? "shown" : ""}`}>
+              <Photo index={i} className={`story-photo h-full w-full ${i === active ? "live" : ""}`} />
+            </div>
+          ))}
+          <span className="story-shade" />
+          <span dir="ltr" className="font-display pointer-events-none absolute end-5 top-28 text-7xl font-bold text-white/25 sm:end-12 sm:text-[10rem] sm:leading-none">
+            {String(active + 1).padStart(2, "0")}
+          </span>
+          <div className="absolute end-3 top-1/2 flex -translate-y-1/2 flex-col gap-2 sm:end-8">
+            {chapters.map((c, i) => <span key={c.title} className={`w-1.5 rounded-full transition-all duration-500 motion-reduce:transition-none ${i === active ? "h-8 bg-accent" : "h-1.5 bg-white/50"}`} />)}
+          </div>
+        </div>
+
+        <ol className="relative -mt-[100svh]">
+          {chapters.map((c, i) => (
+            <li key={c.title} data-index={i} ref={(el) => { items.current[i] = el; }} className="flex min-h-[100svh] items-end px-4 pb-24 sm:items-center sm:px-6 sm:pb-0">
+              <div className="mx-auto w-full max-w-6xl">
                 <button
                   type="button"
                   aria-current={active === i ? "step" : undefined}
                   onClick={() => items.current[i]?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-                  className={`glass-strong w-full rounded-2xl p-5 text-start transition duration-300 motion-reduce:transition-none ${active === i ? "ring-1 ring-accent/50 lg:shadow-lg" : "lg:opacity-60"}`}
+                  className={`story-card w-full max-w-md rounded-3xl p-6 text-start text-white sm:p-8 ${active === i ? "on" : ""}`}
                 >
-                  <span className="relative mb-4 block overflow-hidden rounded-xl lg:hidden">
-                    <Photo index={i} className="aspect-[3/2] w-full" />
-                    <span className="absolute bottom-2 end-2 rounded-xl bg-white/90 p-1.5 shadow">
-                      <Art index={i} className={`h-11 w-12 ${active === i ? "draw" : ""}`} />
-                    </span>
-                  </span>
-                  <span className="eyebrow accent-text text-xs" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display mt-1 block text-lg font-semibold">{c.title}</span>
-                  <span className="mt-1.5 block text-sm leading-relaxed text-muted">{c.desc}</span>
+                  <Art index={i} className={`mb-3 h-14 w-16 ${active === i ? "draw" : ""}`} />
+                  <span className="eyebrow text-sm text-accent" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display mt-1 block text-2xl font-bold sm:text-3xl">{c.title}</span>
+                  <span className="mt-2 block text-base leading-relaxed text-white/80">{c.desc}</span>
                   {c.stages.length > 0 && (
-                    <span className="mt-3 flex flex-wrap gap-2">
-                      {c.stages.map((name) => <span key={name} className="rounded-full border border-border px-2.5 py-1 text-xs font-medium">{name}</span>)}
+                    <span className="mt-4 flex flex-wrap gap-2">
+                      {c.stages.map((name) => <span key={name} className="rounded-full border border-white/30 px-3 py-1 text-xs font-medium">{name}</span>)}
                     </span>
                   )}
                 </button>
-              </li>
-            ))}
-          </ol>
-
-          <div className="hidden lg:block">
-            <div className="sticky top-28">
-              <div className="relative h-[28rem] overflow-hidden rounded-3xl bg-brand-navy shadow-xl">
-                {chapters.map((c, i) => (
-                  <div key={c.title} className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${active === i ? "opacity-100" : "opacity-0"}`}>
-                    <Photo index={i} className={`h-full w-full transition-transform duration-[6000ms] ease-out motion-reduce:transition-none ${active === i ? "scale-110" : "scale-100"}`} />
-                    <span className="absolute bottom-4 end-4 rounded-2xl bg-white/90 p-3 shadow-lg">
-                      <Art index={i} className={`h-20 w-[5.5rem] ${active === i ? "draw" : ""}`} />
-                    </span>
-                  </div>
-                ))}
               </div>
-            </div>
-          </div>
-        </div>
+            </li>
+          ))}
+        </ol>
+      </div>
 
+      <div className="mx-auto max-w-6xl">
         <div className="mt-12 text-center">
           <a href={whatsappLink(dict.contact.whatsappMessage)} target="_blank" rel="noopener noreferrer" onClick={() => trackCtaClick("Process Story", window.location.pathname)} className="btn-primary inline-flex">
             <MessageCircle size={16} />

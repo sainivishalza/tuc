@@ -873,3 +873,20 @@ body {
 @media (max-width: 1023px) { .hero-shade { background: rgb(14 26 43 / 0.82); } }
 @media (prefers-reduced-motion: no-preference) { .hero-photo { animation: hero-zoom 18s ease-out both; } }
 @keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+
+/* Full-screen story: each photo wipes up over the last and eases back from a close-up. */
+.story-layer { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); }
+.story-layer.shown { clip-path: inset(0 0 0 0); }
+.story-photo { transform: scale(1.2); }
+.story-photo.live { transform: scale(1.02); }
+.story-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(14 26 43 / 0.75), rgb(14 26 43 / 0.15) 60%); }
+[dir="rtl"] .story-shade { transform: scaleX(-1); }
+@media (max-width: 639px) { .story-shade { background: linear-gradient(0deg, rgb(14 26 43 / 0.85), rgb(14 26 43 / 0.1) 60%); } }
+.story-card { display: block; background: rgb(14 26 43 / 0.72); border: 1px solid rgb(255 255 255 / 0.14); backdrop-filter: blur(10px); }
+.story-card .process-art { stroke: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .story-layer { transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1); }
+  .story-photo { transition: transform 5s cubic-bezier(0.2, 0.6, 0.2, 1); }
+  .story-card { opacity: 0.35; transform: translateY(3rem); transition: opacity 0.6s, transform 0.6s; }
+  .story-card.on { opacity: 1; transform: none; }
+}
