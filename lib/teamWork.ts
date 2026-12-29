@@ -113,3 +113,15 @@ export function readLeadFields(data: any): { name: string; email: string; phone:
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** "2026-12-29" as "29 Dec 2026". Anything else is returned as it came. */
+export function niceDay(iso: string): string {
+  const day = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(day.getTime()) ? iso : day.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** "2026-12" as "December 2026". */
+export function niceMonth(month: string): string {
+  const day = new Date(`${month}-01T00:00:00Z`);
+  return Number.isNaN(day.getTime()) ? month : day.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+}

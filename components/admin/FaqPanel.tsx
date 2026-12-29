@@ -5,6 +5,8 @@ import { deleteFaq, saveFaq, type SiteFaq } from "@/lib/actions/work";
 import { useRun } from "@/components/admin/useRun";
 import { Badge, Button, Card, EmptyState, inputClass, labelClass } from "@/components/admin/ui";
 
+const languageName = (code: string) => new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+
 export default function FaqPanel({ faqs, languages }: { faqs: SiteFaq[]; languages: string[] }) {
   const blank = { id: "", locale: "en", question: "", answer: "", sort: 0 };
   const [form, setForm] = useState(blank);
@@ -15,7 +17,7 @@ export default function FaqPanel({ faqs, languages }: { faqs: SiteFaq[]; languag
       <Card className="max-w-2xl">
         <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await saveFaq(form); if (!r.error) setForm({ ...blank, locale: form.locale }); return r.error ?? "Saved. The home page now shows your questions for this language."; }); }}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div><label className={labelClass} htmlFor="faq-language">Language</label><select id="faq-language" value={form.locale} onChange={(e) => setForm({ ...form, locale: e.target.value })} className={inputClass}>{languages.map((l) => <option key={l}>{l}</option>)}</select></div>
+            <div><label className={labelClass} htmlFor="faq-language">Language</label><select id="faq-language" value={form.locale} onChange={(e) => setForm({ ...form, locale: e.target.value })} className={inputClass}>{languages.map((l) => <option key={l} value={l}>{languageName(l)}</option>)}</select></div>
             <div><label className={labelClass} htmlFor="faq-sort">Order (1 is first)</label><input id="faq-sort" type="number" value={form.sort} onChange={(e) => setForm({ ...form, sort: Number(e.target.value) })} className={inputClass} /></div>
           </div>
           <div><label className={labelClass} htmlFor="faq-q">Question</label><input id="faq-q" value={form.question} onChange={(e) => setForm({ ...form, question: e.target.value })} className={inputClass} /></div>
@@ -28,7 +30,7 @@ export default function FaqPanel({ faqs, languages }: { faqs: SiteFaq[]; languag
       {faqs.map((f) => (
         <Card key={f.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-gray-900"><Badge>{f.locale}</Badge> <span className="ml-1">{f.question}</span></p>
+            <p className="text-sm font-semibold text-gray-900"><Badge>{languageName(f.locale)}</Badge> <span className="ml-1">{f.question}</span></p>
             <p className="mt-1 text-xs text-gray-600">{f.answer}</p>
           </div>
           <div className="flex gap-2">

@@ -22,7 +22,7 @@ export default async function ReportPage() {
   return (
     <AdminShell current="/admin/report">
       <PageHeader title="Sales report" subtitle="The funnel over all quote requests, and the last seven days against the seven before." />
-      <section aria-label="Sales funnel" className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <section aria-label="Sales funnel" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {steps.map(([label, value]) => <Card key={label} className="p-4"><p className="text-xs font-semibold text-gray-500">{label}</p><p className="mt-1 text-2xl font-semibold text-gray-900">{value}</p></Card>)}
       </section>
       <Card className="max-w-2xl">

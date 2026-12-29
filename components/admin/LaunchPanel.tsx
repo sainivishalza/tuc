@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { approveLaunch, createLaunch, deleteLaunch, type Launch } from "@/lib/actions/launch";
-import { LAUNCH_SECTIONS } from "@/lib/teamWork";
+import { LAUNCH_SECTIONS, niceDay } from "@/lib/teamWork";
 import { useRun } from "@/components/admin/useRun";
 import { Badge, Button, Card, EmptyState, inputClass, labelClass } from "@/components/admin/ui";
 
@@ -25,7 +25,7 @@ export default function LaunchPanel({ launches }: { launches: Launch[] }) {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-sm font-semibold text-gray-900">{l.brief}</p>
-              <p className="text-xs text-gray-500"><Badge tone={l.status === "approved" ? "neutral" : "warning"}>{l.status === "approved" ? "Approved" : "Draft"}</Badge> {l.created_at.slice(0, 10)} · written by {l.written_by}</p>
+              <p className="text-xs text-gray-500"><Badge tone={l.status === "approved" ? "neutral" : "warning"}>{l.status === "approved" ? "Approved" : "Draft"}</Badge> {niceDay(l.created_at)} · written by {l.written_by}</p>
             </div>
             <div className="flex gap-2">
               {l.status === "draft" && <Button size="sm" disabled={isPending} onClick={() => run(async () => (await approveLaunch(l.id)).error)}>Approve</Button>}

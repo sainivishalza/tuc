@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { funnel, launchMessages, leadIds, monthGrid, parseLaunch, readLeadFields, shiftMonth, ticketStatus, weekOnWeek } from "./teamWork";
+import { funnel, launchMessages, leadIds, monthGrid, parseLaunch, readLeadFields, shiftMonth, ticketStatus, weekOnWeek, niceDay, niceMonth } from "./teamWork";
 
 const at = "2027-01-15T00:00:00Z";
 const now = Date.parse(at);
@@ -21,6 +21,12 @@ describe("team work", () => {
     expect(grid.flat().filter(Boolean)).toHaveLength(28);
     expect(monthGrid("2027-01")[0].indexOf("2027-01-01")).toBe(4);
     expect(shiftMonth("2027-01", -1)).toBe("2026-12");
+  });
+
+  it("writes dates the way people read them", () => {
+    expect(niceDay("2026-12-29T10:00:00Z")).toBe("29 Dec 2026");
+    expect(niceMonth("2026-12")).toBe("December 2026");
+    expect(niceDay("soon")).toBe("soon");
   });
 
   it("opens a closed talk again when the customer writes", () => {

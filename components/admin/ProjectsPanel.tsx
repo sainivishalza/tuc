@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addMilestone, addProject, deleteProject, setMilestone, type Project } from "@/lib/actions/work";
+import { niceDay } from "@/lib/teamWork";
 import { useRun } from "@/components/admin/useRun";
 import { Button, Card, EmptyState, inputClass, labelClass } from "@/components/admin/ui";
 
@@ -25,7 +26,7 @@ function Milestones({ project }: { project: Project }) {
         <label key={m.id} className="flex items-center gap-2 text-sm text-gray-800">
           <input type="checkbox" checked={m.done} disabled={isPending} onChange={(e) => { const on = e.target.checked; run(async () => (await setMilestone(m.id, on)).error); }} />
           <span className={m.done ? "text-gray-400 line-through" : ""}>{m.title}</span>
-          {m.due_on && <span className="text-xs text-gray-500">{m.due_on}</span>}
+          {m.due_on && <span className="text-xs text-gray-500">{niceDay(m.due_on)}</span>}
         </label>
       ))}
       <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await addMilestone(project.id, title, due); if (!r.error) { setTitle(""); setDue(""); } return r.error; }); }}>

@@ -144,17 +144,19 @@ export default function InboxPanel({ threads, settings, statuses, now }: { threa
 
         {open ? (
           <section aria-label={`Conversation with ${open.name}`} className="flex min-h-0 min-w-0 flex-col">
-            <header className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
+            <header className="flex flex-wrap items-center gap-3 border-b border-gray-200 px-4 py-3">
               <button type="button" aria-label="Back to all messages" onClick={() => setOpenKey(null)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 lg:hidden"><ArrowLeft size={18} /></button>
               <Initial name={open.name} />
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-base font-semibold text-gray-900">{open.name}</h2>
                 {open.thread !== open.name && <p className="truncate text-sm text-gray-500">{open.thread}</p>}
               </div>
-              <select aria-label="Status of this conversation" value={statusOf(open)} disabled={isPending} onChange={(e) => { const value = e.target.value; run(async () => (await setTicketStatus(open.channel, open.thread, value)).error ?? null); }} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs text-gray-900">
+              <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+                <select aria-label="Status of this conversation" value={statusOf(open)} disabled={isPending} onChange={(e) => { const value = e.target.value; run(async () => (await setTicketStatus(open.channel, open.thread, value)).error ?? null); }} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs text-gray-900">
                 {TICKET_STATUSES.map((s) => <option key={s} value={s}>{TICKET_LABELS[s]}</option>)}
               </select>
               <ChannelBadge channel={open.channel} />
+              </div>
             </header>
             <div tabIndex={0} aria-label="Messages" className="admin-scroll-light flex max-h-[60dvh] flex-1 flex-col gap-4 overflow-y-auto px-4 py-5 sm:px-6 lg:max-h-none">
               {open.messages.map((m) => <Bubble key={m.id} message={m} />)}

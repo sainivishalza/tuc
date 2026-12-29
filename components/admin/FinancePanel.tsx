@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { addEntry, addLines, deleteEntry } from "@/lib/actions/ledger";
 import { CATEGORIES, monthTotals, unusual, type Entry } from "@/lib/finance";
+import { niceDay, niceMonth } from "@/lib/teamWork";
 import { useRun } from "@/components/admin/useRun";
 import { Badge, Button, Card, EmptyState, inputClass, labelClass } from "@/components/admin/ui";
 
@@ -27,7 +28,7 @@ export default function FinancePanel({ entries, today }: { entries: Entry[]; tod
         <div className="grid gap-2 md:grid-cols-3">
           {totals.map((t) => (
             <Card key={`${t.month}${t.currency}`} className="p-4">
-              <p className="text-xs font-semibold text-gray-500">{t.month} · {t.currency}</p>
+              <p className="text-xs font-semibold text-gray-500">{niceMonth(t.month)} · {t.currency}</p>
               <p className="mt-1 text-sm text-gray-700">In {money(t.income, t.currency)}</p>
               <p className="text-sm text-gray-700">Out {money(t.expense, t.currency)}</p>
               <p className="mt-1 text-base font-semibold text-gray-900">Left {money(t.left, t.currency)}</p>
@@ -41,7 +42,7 @@ export default function FinancePanel({ entries, today }: { entries: Entry[]; tod
           <h2 className="font-admin-display text-base font-semibold text-gray-900">Worth a second look ({flags.length})</h2>
           {flags.slice(0, 20).map((f) => {
             const e = entries.find((x) => x.id === f.id);
-            return e && <Card key={`${f.id}${f.reason}`} className="p-4 text-sm text-gray-800"><Badge tone="warning">{f.reason}</Badge> <span className="ml-1">{e.happened_on} · {money(e.amount, e.currency)} · {e.party || e.category}</span></Card>;
+            return e && <Card key={`${f.id}${f.reason}`} className="p-4 text-sm text-gray-800"><Badge tone="warning">{f.reason}</Badge> <span className="ml-1">{niceDay(e.happened_on)} · {money(e.amount, e.currency)} · {e.party || e.category}</span></Card>;
           })}
         </section>
       )}
