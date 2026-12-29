@@ -135,7 +135,7 @@ export default async function ShippingRoutePage({
 
         <section className="px-4 pb-6 sm:px-6">
           <div className="mx-auto max-w-3xl">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className={`grid grid-cols-1 gap-4 ${route.express_transit ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               <div className="glass-strong flex flex-col items-center gap-2 rounded-2xl p-5 text-center">
                 <Ship size={20} className="text-accent" />
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">{dict.shipping.seaLabel}</p>
@@ -146,11 +146,13 @@ export default async function ShippingRoutePage({
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">{dict.shipping.airLabel}</p>
                 <p className="font-display text-lg font-bold">{route.air_transit}</p>
               </div>
+              {route.express_transit && (
               <div className="glass-strong flex flex-col items-center gap-2 rounded-2xl p-5 text-center">
                 <Zap size={20} className="text-accent" />
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">{dict.shipping.expressLabel}</p>
                 <p className="font-display text-lg font-bold">{route.express_transit}</p>
               </div>
+              )}
             </div>
           </div>
         </section>
