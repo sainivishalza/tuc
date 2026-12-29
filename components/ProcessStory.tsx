@@ -33,6 +33,12 @@ function Art({ index, className = "" }: { index: number; className?: string }) {
   );
 }
 
+/** One photo per chapter, in public/story (sources in CREDITS.md). Replace a file to change its picture. */
+function Photo({ index, className }: { index: number; className: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- already sized and compressed; no image service needed
+  return <img src={`/story/step-${index + 1}.webp`} alt="" width={900} height={640} loading="lazy" decoding="async" className={`object-cover ${className}`} />;
+}
+
 export default function ProcessStory({ dict }: { dict: Dictionary }) {
   const t = dict.tracking;
   const s = dict.howItWorks.steps;
@@ -79,7 +85,12 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
                   onClick={() => items.current[i]?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
                   className={`glass-strong w-full rounded-2xl p-5 text-start transition duration-300 motion-reduce:transition-none ${active === i ? "ring-1 ring-accent/50 lg:shadow-lg" : "lg:opacity-60"}`}
                 >
-                  <Art index={i} className={`mx-auto mb-3 h-28 lg:hidden ${active === i ? "draw" : ""}`} />
+                  <span className="relative mb-4 block overflow-hidden rounded-xl lg:hidden">
+                    <Photo index={i} className="aspect-[3/2] w-full" />
+                    <span className="absolute bottom-2 end-2 rounded-xl bg-white/90 p-1.5 shadow">
+                      <Art index={i} className={`h-11 w-12 ${active === i ? "draw" : ""}`} />
+                    </span>
+                  </span>
                   <span className="eyebrow accent-text text-xs" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
                   <span className="font-display mt-1 block text-lg font-semibold">{c.title}</span>
                   <span className="mt-1.5 block text-sm leading-relaxed text-muted">{c.desc}</span>
@@ -95,10 +106,15 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
 
           <div className="hidden lg:block">
             <div className="sticky top-28">
-              <div className="glass-strong grid h-[26rem] place-items-center overflow-hidden rounded-3xl">
-              {chapters.map((c, i) => (
-                <Art key={c.title} index={i} className={`col-start-1 row-start-1 h-72 transition duration-500 motion-reduce:transition-none ${active === i ? "draw opacity-100" : "translate-y-4 opacity-0"}`} />
-              ))}
+              <div className="relative h-[28rem] overflow-hidden rounded-3xl bg-brand-navy shadow-xl">
+                {chapters.map((c, i) => (
+                  <div key={c.title} className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${active === i ? "opacity-100" : "opacity-0"}`}>
+                    <Photo index={i} className={`h-full w-full transition-transform duration-[6000ms] ease-out motion-reduce:transition-none ${active === i ? "scale-110" : "scale-100"}`} />
+                    <span className="absolute bottom-4 end-4 rounded-2xl bg-white/90 p-3 shadow-lg">
+                      <Art index={i} className={`h-20 w-[5.5rem] ${active === i ? "draw" : ""}`} />
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

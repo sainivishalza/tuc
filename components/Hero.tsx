@@ -7,6 +7,12 @@ import { AnimatedNumber } from "./AnimatedStats";
 export default function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   return (
     <section className="hero-section gradient-hero-dark relative overflow-hidden px-4 pb-16 pt-14 text-white sm:px-6 sm:pt-20">
+      {/* The port at dusk, under a navy wash that keeps the words readable. */}
+      <picture>
+        <source media="(max-width: 639px)" srcSet="/story/hero-small.webp" />
+        <img src="/story/hero.webp" alt="" width={1600} height={900} fetchPriority="high" className="hero-photo" />
+      </picture>
+      <span aria-hidden className="hero-shade" />
       <span aria-hidden className="hero-glow" />
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         {/* Left column — kicker, headline, subhead, CTAs. Left-aligned and
