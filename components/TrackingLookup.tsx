@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, Package, MapPin, Truck, Clock, FileSpreadsheet, FileText, Check, Radio, CalendarClock } from "lucide-react";
+import { Search, Package, MapPin, Truck, Clock, FileSpreadsheet, FileText, Check, Radio, CalendarClock, Link2, Share2, MessageCircle } from "lucide-react";
 import {
   trackShipments,
   getPackingListUrl,
@@ -13,44 +13,8 @@ import type { Dictionary } from "@/lib/i18n";
 import type { PublicShipment, ShipmentEvent } from "@/lib/supabase/types";
 import { STATUS_COLORS } from "@/lib/shipmentStatus";
 import { expectedArrival } from "@/lib/shipmentWatch";
-
-type ProductionMilestoneField =
-  | "milestone_deposit_paid_at"
-  | "milestone_sample_approved_at"
-  | "milestone_production_started_at"
-  | "milestone_qc_passed_at"
-  | "milestone_ready_to_ship_at";
-
-type ShippingMilestoneField =
-  | "milestone_received_at"
-  | "milestone_shipped_at"
-  | "milestone_departed_at"
-  | "milestone_arrived_at"
-  | "milestone_out_for_delivery_at"
-  | "milestone_delivered_at";
-
-type MilestoneField = ProductionMilestoneField | ShippingMilestoneField;
-
-function productionSteps(dict: Dictionary): { field: ProductionMilestoneField; label: string }[] {
-  return [
-    { field: "milestone_deposit_paid_at", label: dict.tracking.production.depositPaid },
-    { field: "milestone_sample_approved_at", label: dict.tracking.production.sampleApproved },
-    { field: "milestone_production_started_at", label: dict.tracking.production.productionStarted },
-    { field: "milestone_qc_passed_at", label: dict.tracking.production.qcPassed },
-    { field: "milestone_ready_to_ship_at", label: dict.tracking.production.readyToShip },
-  ];
-}
-
-function shippingSteps(dict: Dictionary): { field: ShippingMilestoneField; label: string }[] {
-  return [
-    { field: "milestone_received_at", label: dict.tracking.milestones.received },
-    { field: "milestone_shipped_at", label: dict.tracking.milestones.shipped },
-    { field: "milestone_departed_at", label: dict.tracking.milestones.departed },
-    { field: "milestone_arrived_at", label: dict.tracking.milestones.arrived },
-    { field: "milestone_out_for_delivery_at", label: dict.tracking.milestones.outForDelivery },
-    { field: "milestone_delivered_at", label: dict.tracking.milestones.delivered },
-  ];
-}
+import { journey, PRODUCTION_STAGES, type Stage, type StageKey } from "@/lib/journey";
+import { whatsappLink } from "@/lib/whatsapp";
 
 function formatEventDate(iso: string): string {
   const d = new Date(iso);
@@ -75,6 +39,7 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<TrackedShipmentResult[]>([]);
   const [searched, setSearched] = useState(false);
+  const [tab, setTab] = useState(0);
   const [downloading, setDownloading] = useState<DownloadState>(null);
   const [email, setEmail] = useState("");
   const [asking, setAsking] = useState<{ trackingNumber: string; kind: "excel" | "pdf" | "pod"; refused: boolean } | null>(null);
@@ -85,6 +50,7 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
     setSearched(true);
     const tracked = await trackShipments(input);
     setResults(tracked);
+    setTab(0);
     setLoading(false);
   }, []);
 
@@ -180,7 +146,16 @@ export default function TrackingLookup({ dict }: { dict: Dictionary }) {
       )}
 
       <div className="mx-auto mt-8 flex max-w-xl flex-col gap-6">
-        {results.map((r) =>
+        {results.length > 1 && (
+          <div role="group" aria-label={dict.journey.tabs} className="flex gap-2 overflow-x-auto p-1">
+            {results.map((r, i) => (
+              <button key={r.trackingNumber} type="button" aria-current={i === tab ? "true" : undefined} onClick={() => setTab(i)} className={`min-h-11 shrink-0 rounded-full border px-4 text-xs font-semibold ${i === tab ? "border-accent bg-accent/10" : "border-border"}`}>
+                <span dir="ltr">{r.trackingNumber}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {results.slice(tab, tab + 1).map((r) =>
           r.shipment ? (
             <ShipmentResultCard
               key={r.trackingNumber}
@@ -215,6 +190,7 @@ function ShipmentResultCard({
   downloading: "excel" | "pdf" | "pod" | null;
   onDownload: (kind: "excel" | "pdf" | "pod") => void;
 }) {
+  const trip = journey(shipment as unknown as Parameters<typeof journey>[0]);
   const expected = expectedArrival(shipment.status, events);
   // A date that has passed tells the customer nothing; the admin page lists such shipments.
   const arrival = expected && expected >= new Date().toISOString().slice(0, 10) ? expected : null;
@@ -236,6 +212,17 @@ function ShipmentResultCard({
       </div>
       {shipment.status_note && <p className="mt-2 text-sm text-muted">{shipment.status_note}</p>}
 
+      {trip.started && (
+        <>
+          <p className="mt-4 text-sm font-semibold">{dict.journey.percent.replace("{n}", String(trip.percent))}</p>
+          <div role="progressbar" aria-label={dict.journey.title} aria-valuenow={trip.percent} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-2 overflow-hidden rounded-full bg-border">
+            <div className="h-full rounded-full bg-accent transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${trip.percent}%` }} />
+          </div>
+          <RouteStrip from={dict.journey.origin} to={shipment.destination_country} stages={trip.stages} />
+        </>
+      )}
+      <Actions dict={dict} number={shipment.tracking_number} />
+
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {shipment.destination_country && (
           <Detail icon={<MapPin size={15} />} label={dict.tracking.destinationLabel} value={shipment.destination_country} />
@@ -254,19 +241,7 @@ function ShipmentResultCard({
         )}
       </div>
 
-      {hasAnyMilestone(shipment, productionSteps(dict)) && (
-        <div className="mt-6 border-t border-border pt-5">
-          <p className="font-display text-sm font-semibold">{dict.tracking.production.title}</p>
-          <MilestoneTracker steps={productionSteps(dict)} shipment={shipment} />
-        </div>
-      )}
-
-      {hasAnyMilestone(shipment, shippingSteps(dict)) && (
-        <div className="mt-6 border-t border-border pt-5">
-          <p className="font-display text-sm font-semibold">{dict.tracking.milestones.title}</p>
-          <MilestoneTracker steps={shippingSteps(dict)} shipment={shipment} />
-        </div>
-      )}
+      <Timeline dict={dict} stages={trip.stages} />
 
       <div className="mt-6 border-t border-border pt-5">
         <p className="font-display text-sm font-semibold">{dict.tracking.updatesTitle}</p>
@@ -357,53 +332,73 @@ function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; 
   );
 }
 
-function hasAnyMilestone(shipment: PublicShipment, steps: { field: MilestoneField }[]): boolean {
-  return steps.some((s) => shipment[s.field] != null);
+/** China to the destination. The marker follows the shipping steps only: nothing has moved while it is being made. */
+function RouteStrip({ from, to, stages }: { from: string; to: string | null; stages: Stage[] }) {
+  if (!to) return null;
+  const moving = stages.slice(PRODUCTION_STAGES.length);
+  const at = (moving.filter((x) => x.done || x.current).length / moving.length) * 100;
+  return (
+    <div className="mt-4" aria-hidden>
+      <div className="relative mx-2 h-6">
+        <span className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-border" />
+        <span className="absolute start-0 top-1/2 h-0.5 bg-accent" style={{ width: `${at}%` }} />
+        <span className="absolute start-0 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-brand-navy" />
+        <span className="absolute end-0 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-brand-navy bg-surface" />
+        <span className="absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full border-4 border-surface bg-accent shadow" style={{ insetInlineStart: `calc(${at}% - 0.625rem)` }} />
+      </div>
+      <div className="flex justify-between gap-4 text-xs font-medium text-muted">
+        <span>{from}</span>
+        <span className="text-end">{to}</span>
+      </div>
+    </div>
+  );
 }
 
-function MilestoneTracker({
-  steps,
-  shipment,
-}: {
-  steps: { field: MilestoneField; label: string }[];
-  shipment: PublicShipment;
-}) {
-  const dates = steps.map((s) => shipment[s.field]);
-  let lastDoneIndex = -1;
-  dates.forEach((d, i) => {
-    if (d) lastDoneIndex = i;
-  });
-
+function Actions({ dict, number }: { dict: Dictionary; number: string }) {
+  const [copied, setCopied] = useState(false);
+  const link = () => `${window.location.origin}${window.location.pathname}?number=${encodeURIComponent(number)}`;
+  const style = "flex min-h-11 items-center gap-1.5 rounded-full border border-border px-4 text-xs font-semibold transition hover:border-accent hover:text-accent";
   return (
-    <div className="mt-4 flex items-start justify-between gap-1 overflow-x-auto pb-1">
-      {steps.map((step, i) => {
-        const date = dates[i];
-        const done = i <= lastDoneIndex;
-        const isCurrent = i === lastDoneIndex;
-        return (
-          <div key={step.field} className="flex flex-1 flex-col items-center text-center">
-            <div className="flex w-full items-center">
-              <span
-                className={`h-0.5 flex-1 ${i === 0 ? "opacity-0" : done ? "bg-accent" : "bg-border"}`}
-              />
-              <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ${
-                  done ? "brand-gradient" : "bg-border text-muted"
-                } ${isCurrent ? "ring-2 ring-accent/40 ring-offset-2 ring-offset-surface" : ""}`}
-              >
-                {done ? <Check size={14} /> : <span className="h-1.5 w-1.5 rounded-full bg-muted" />}
-              </span>
-              <span
-                className={`h-0.5 flex-1 ${i === steps.length - 1 ? "opacity-0" : done && i < lastDoneIndex ? "bg-accent" : "bg-border"}`}
-              />
-            </div>
-            <p className={`mt-2 max-w-[80px] text-[11px] font-medium ${done ? "text-foreground" : "text-muted"}`}>
-              {step.label}
-            </p>
-            {date && <p className="mt-0.5 text-[10px] text-muted">{formatEventDate(date)}</p>}
-          </div>
-        );
-      })}
+    <div className="mt-4 flex flex-wrap gap-2">
+      <button type="button" className={style} onClick={() => navigator.clipboard.writeText(link()).then(() => setCopied(true), () => setCopied(false))}>
+        <Link2 size={14} />
+        <span role="status">{copied ? dict.journey.copied : dict.journey.copy}</span>
+      </button>
+      <button type="button" className={style} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(link())}`, "_blank", "noopener")}>
+        <Share2 size={14} />
+        {dict.journey.share}
+      </button>
+      <a className={style} target="_blank" rel="noopener noreferrer" href={whatsappLink(dict.journey.helpMessage.replace("{number}", number))}>
+        <MessageCircle size={14} />
+        {dict.journey.help}
+      </a>
+    </div>
+  );
+}
+
+function Timeline({ dict, stages }: { dict: Dictionary; stages: Stage[] }) {
+  if (!stages.some((x) => x.done || x.current)) return null;
+  const label = (key: StageKey): string =>
+    key === "customs"
+      ? dict.tracking.status.customs_clearance
+      : ({ ...dict.tracking.production, ...dict.tracking.milestones } as Record<string, string>)[key];
+  return (
+    <div className="mt-6 border-t border-border pt-5">
+      <p className="font-display text-sm font-semibold">{dict.journey.title}</p>
+      <ol className="mt-4">
+        {stages.map((x, i) => (
+          <li key={x.key} aria-current={x.current ? "step" : undefined} className="relative flex gap-3 pb-4 last:pb-0">
+            {i < stages.length - 1 && <span aria-hidden className={`absolute start-3.5 top-7 h-full w-0.5 -translate-x-1/2 rtl:translate-x-1/2 ${x.done && !x.current ? "bg-accent" : "bg-border"}`} />}
+            <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${x.done ? "brand-gradient text-white" : "border border-border bg-surface"} ${x.current ? "ring-2 ring-accent ring-offset-2 ring-offset-surface" : ""}`}>
+              {x.done ? <Check size={14} /> : <span className={`h-2 w-2 rounded-full ${x.current ? "bg-accent" : "bg-border"}`} />}
+            </span>
+            <span className="pt-1">
+              <span className={`block text-sm ${x.current ? "font-bold" : x.done ? "font-medium" : "text-muted"}`}>{label(x.key)}</span>
+              {x.date && <span className="block text-xs text-muted">{formatEventDate(x.date)}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

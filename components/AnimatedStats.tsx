@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Users, Globe, Clock, Package } from "lucide-react";
+import { Users, Globe, Package } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 
 /**
@@ -53,7 +53,7 @@ export function AnimatedNumber({
   suffix?: string;
   className?: string;
 }) {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(target);
   const ref = useRef<HTMLSpanElement>(null);
   const { isInView, visibleOnMount } = useInView(ref);
 
@@ -61,7 +61,13 @@ export function AnimatedNumber({
     // Already on screen at load: skip the effect entirely and render
     // the final value directly below, instead of ticking up for 2s in
     // front of the page-speed test.
-    if (!isInView || visibleOnMount) return;
+    if (visibleOnMount !== false) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!isInView) {
+      // Below the fold: start from zero, out of sight, ready to count.
+      const reset = requestAnimationFrame(() => setCount(0));
+      return () => cancelAnimationFrame(reset);
+    }
 
     // requestAnimationFrame rather than a fixed setInterval(16ms): rAF
     // ties updates to the browser's actual paint cycle, so a slow
@@ -82,11 +88,10 @@ export function AnimatedNumber({
     return () => cancelAnimationFrame(rafId);
   }, [isInView, visibleOnMount, target]);
 
-  const displayCount = visibleOnMount && isInView ? target : count;
 
   return (
     <span ref={ref} className={className}>
-      <span dir="ltr">{displayCount.toLocaleString()}{suffix}</span>
+      <span dir="ltr">{count.toLocaleString("en-US")}{suffix}</span>
     </span>
   );
 }
@@ -96,23 +101,22 @@ export function AnimatedNumber({
 // icon tile on the page (services, why-us, stats, trust badges) reads
 // as the same system.
 const statMeta = [
-  { icon: Users, value: 500, suffix: "+" },
-  { icon: Globe, value: 15, suffix: "+" },
-  { icon: Clock, value: 10, suffix: "+" },
-  { icon: Package, value: 2000, suffix: "+" },
+  { icon: Users, value: 500, suffix: "+", label: 0 },
+  { icon: Globe, value: 15, suffix: "+", label: 1 },
+  { icon: Package, value: 2000, suffix: "+", label: 3 },
 ];
 
 export default function AnimatedStats({ dict }: { dict: Dictionary }) {
-  const stats = statMeta.map((meta, i) => ({
+  const stats = statMeta.map((meta) => ({
     ...meta,
-    label: dict.stats.items[i].label,
+    label: dict.stats.items[meta.label].label,
   }));
 
   return (
     <section className="grid-texture relative px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <div className="glass-strong rounded-3xl p-8 sm:p-12">
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (

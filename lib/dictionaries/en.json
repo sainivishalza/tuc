@@ -1306,5 +1306,23 @@
     "atAGlance": "At a glance",
     "menu": "Menu",
     "popular": "Most popular"
+  },
+  "journey": {
+    "productionTitle": "Production and quality check",
+    "productionDesc": "Your order is made, then checked before it leaves the factory.",
+    "customsTitle": "Customs clearance",
+    "customsDesc": "The shipment clears customs before the last leg to you.",
+    "cta": "Start your order on WhatsApp",
+    "title": "Your order's journey",
+    "percent": "{n}% complete",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "share": "Share on WhatsApp",
+    "help": "Need help?",
+    "helpMessage": "Hello, I need help with shipment {number}.",
+    "origin": "China & Hong Kong",
+    "tabs": "Your shipments",
+    "multiple": "Tracking multiple shipments?",
+    "signIn": "See all of them in your client portal"
   }
 }

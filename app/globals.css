@@ -819,3 +819,14 @@ body {
 [lang="hi"] .font-display { font-family: var(--font-fraunces), "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", sans-serif; line-height: 1.3; }
 [dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-up-right) { transform: scaleX(-1); }
 [dir="rtl"] :is(input[type="tel"], input[type="email"], input[type="url"]) { direction: ltr; text-align: right; }
+
+/* Line drawings in the order story. */
+.process-art { fill: none; stroke: var(--brand-navy); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.process-art .gold { stroke: var(--color-accent); }
+.process-art .dash { stroke-dasharray: 8 10; }
+
+/* Phones: the two round buttons step aside while scrolling down, at the footer and while typing. */
+.float-btn { transition: opacity 0.2s, transform 0.2s; }
+@media (max-width: 639px) {
+  html[data-float="hidden"] .float-btn:not(:focus-visible) { opacity: 0; transform: translateY(1rem); pointer-events: none; }
+}

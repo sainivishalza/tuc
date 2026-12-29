@@ -5,7 +5,7 @@ import Link from "next/link";
 import TurnstileWidget from "@/components/TurnstileWidget";
 import { chatText } from "@/lib/chatText";
 import { usePathname } from "next/navigation";
-import { MessageCircle, Send, X } from "lucide-react";
+import { MessageCircle, Send, X, MessagesSquare } from "lucide-react";
 
 type Turn = { role: "user" | "assistant"; body: string; products?: { id: string; title: string }[] };
 
@@ -66,8 +66,9 @@ export default function ChatBox() {
   if (!enabled) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label={t("Ask us a question")} className="fixed bottom-5 start-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand-navy text-white shadow-lg shadow-black/20">
-        <MessageCircle size={24} />
+      <button type="button" onClick={() => setOpen(true)} aria-label={t("Ask us a question")} className="float-btn fixed bottom-5 start-5 z-50 flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-brand-navy text-white shadow-lg shadow-black/20 sm:bottom-7 sm:start-7 sm:px-4">
+        <MessagesSquare size={22} strokeWidth={1.8} />
+        <span className="hidden text-sm font-semibold sm:inline">{t("Ask us a question")}</span>
       </button>
     );
   }

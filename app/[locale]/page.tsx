@@ -8,7 +8,7 @@ import AnimatedStats from "@/components/AnimatedStats";
 import TrustBadges from "@/components/TrustBadges";
 import LazyServices from "@/components/LazyServices";
 import ProductCategories from "@/components/ProductCategories";
-import HowItWorks from "@/components/HowItWorks";
+import ProcessStory from "@/components/ProcessStory";
 import LazyPlanMatchQuiz from "@/components/LazyPlanMatchQuiz";
 import Pricing from "@/components/Pricing";
 import WhyUs from "@/components/WhyUs";
@@ -99,7 +99,7 @@ export default async function LocalePage({
         <TrustBadges dict={dict} />
         <LazyServices dict={dict} />
         <ProductCategories dict={dict} locale={locale} />
-        <HowItWorks dict={dict} />
+        <ProcessStory dict={dict} />
         <LazyPlanMatchQuiz dict={dict} />
         <Pricing dict={dict} />
         <WhyUs dict={dict} />

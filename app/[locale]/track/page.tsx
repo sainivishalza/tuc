@@ -58,11 +58,10 @@ export default async function TrackPage({
             </div>
 
             <p className="mt-8 text-sm text-muted">
-              Tracking multiple shipments?{" "}
+              {dict.journey.multiple}{" "}
               <Link href="/portal/login" className="font-semibold text-accent hover:underline">
-                Sign in to your client portal
-              </Link>{" "}
-              to see all of them in one place.
+                {dict.journey.signIn}
+              </Link>
             </p>
           </div>
         </section>

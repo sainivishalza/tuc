@@ -1306,5 +1306,23 @@
     "atAGlance": "一览",
     "menu": "菜单",
     "popular": "最受欢迎"
+  },
+  "journey": {
+    "productionTitle": "生产与质量检验",
+    "productionDesc": "订单投产，出厂前进行检验。",
+    "customsTitle": "清关",
+    "customsDesc": "货物完成清关后进入最后一段配送。",
+    "cta": "在 WhatsApp 上开始下单",
+    "title": "订单旅程",
+    "percent": "已完成 {n}%",
+    "copy": "复制链接",
+    "copied": "链接已复制",
+    "share": "通过 WhatsApp 分享",
+    "help": "需要帮助？",
+    "helpMessage": "您好，我需要货运单 {number} 的帮助。",
+    "origin": "中国及香港",
+    "tabs": "您的货件",
+    "multiple": "要跟踪多个货件？",
+    "signIn": "在客户门户中查看全部"
   }
 }
