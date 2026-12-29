@@ -93,7 +93,7 @@ export default async function CaseStudiesPage({
                         ))}
                       </div>
                     )}
-                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent transition group-hover:gap-2">
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent-ink transition group-hover:gap-2">
                       {dict.caseStudies.readMore}
                       <ArrowRight size={14} />
                     </span>

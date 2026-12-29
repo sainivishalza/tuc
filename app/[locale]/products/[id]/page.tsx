@@ -249,7 +249,7 @@ export default async function ProductDetailPage({
                       <Link href={`/${locale}/products/${p.id}`} className="block">
                         {p.image_urls[0] ? <span className="relative block h-28 w-full overflow-hidden rounded-xl"><Image src={p.image_urls[0]} alt="" fill sizes="(max-width: 640px) 50vw, 180px" className="object-cover" /></span> : <span className="flex h-28 items-center justify-center rounded-xl bg-surface-2 text-muted"><PackageX size={24} /></span>}
                         <span className="mt-2 line-clamp-2 block text-sm font-medium">{p.title}</span>
-                        {p.price_tiers.length > 0 && <span className="text-sm text-accent"><PriceTag amountUsd={Math.min(...p.price_tiers.map((x) => x.price))} prefix={dict.products.catalog.fromLabel} /></span>}
+                        {p.price_tiers.length > 0 && <span className="text-sm text-accent-ink"><PriceTag amountUsd={Math.min(...p.price_tiers.map((x) => x.price))} prefix={dict.products.catalog.fromLabel} /></span>}
                       </Link>
                     </li>
                   ))}

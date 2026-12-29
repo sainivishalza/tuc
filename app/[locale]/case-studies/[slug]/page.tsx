@@ -84,7 +84,7 @@ export default async function CaseStudyDetailPage({
               {dict.caseStudies.title}
             </Link>
 
-            <div className="mt-6 flex items-center gap-2 text-xs font-medium text-accent">
+            <div className="mt-6 flex items-center gap-2 text-xs font-medium text-accent-ink">
               <Building2 size={14} />
               {caseStudy.industry}
             </div>

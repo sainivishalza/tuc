@@ -59,7 +59,7 @@ export default async function TrackPage({
 
             <p className="mt-8 text-sm text-muted">
               {dict.journey.multiple}{" "}
-              <Link href="/portal/login" className="font-semibold text-accent hover:underline">
+              <Link href="/portal/login" className="font-semibold text-accent-ink hover:underline">
                 {dict.journey.signIn}
               </Link>
             </p>

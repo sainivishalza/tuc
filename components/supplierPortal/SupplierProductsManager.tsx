@@ -109,7 +109,7 @@ function PriceTiersEditor({ initial }: { initial: PriceTier[] }) {
       <button
         type="button"
         onClick={() => setTiers((prev) => [...prev, { min_qty: 0, price: 0 }])}
-        className="mt-2 flex items-center gap-1.5 text-xs font-medium text-accent hover:opacity-80"
+        className="mt-2 flex items-center gap-1.5 text-xs font-medium text-accent-ink hover:opacity-80"
       >
         <Plus size={13} />
         Add a quantity break

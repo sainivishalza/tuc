@@ -96,12 +96,12 @@ export default function ProductMatcher({ dict }: { dict: Dictionary }) {
                   {(result.quantity || result.timelineId || result.requirementIds.length > 0) && (
                     <div className="mt-4 flex flex-wrap gap-2">
                       {result.quantity && (
-                        <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
+                        <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-medium text-accent-ink">
                           {t.qtyPrefix}: {result.quantity}
                         </span>
                       )}
                       {result.timelineId && (
-                        <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
+                        <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-medium text-accent-ink">
                           {t.timeline[result.timelineId]}
                         </span>
                       )}

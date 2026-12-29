@@ -87,7 +87,7 @@ export default async function BlogPage({
                     <p className="mt-2 text-sm text-muted sm:text-base">
                       {post.excerpt}
                     </p>
-                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent transition group-hover:gap-2">
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent-ink transition group-hover:gap-2">
                       {dict.blog.readMore}
                       <ArrowRight size={14} />
                     </span>

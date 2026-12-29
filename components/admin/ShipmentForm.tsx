@@ -1,5 +1,6 @@
 "use client";
 
+import { datesOutOfOrder } from "@/lib/journey";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -64,6 +65,8 @@ const MILESTONES: { key: MilestoneKey; label: string }[] = [
   { key: "milestone_out_for_delivery_at", label: "Out for delivery" },
   { key: "milestone_delivered_at", label: "Delivered (signed)" },
 ];
+
+const stepName = (key: string) => key.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`);
 
 function toDatetimeLocal(iso: string | null | undefined): string {
   if (!iso) return "";
@@ -624,6 +627,16 @@ export default function ShipmentForm({
           ))}
         </div>
       </Card>
+
+      {datesOutOfOrder(milestones).length > 0 && (
+        <p role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Please check the dates:{" "}
+          {datesOutOfOrder(milestones)
+            .map((w) => `${stepName(w.key)} is earlier than ${stepName(w.after)}`)
+            .join("; ")}
+          . You can still save.
+        </p>
+      )}
 
       <label className="flex items-center gap-2 text-sm text-gray-700">
         <input

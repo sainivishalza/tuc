@@ -35,7 +35,7 @@ export default function PortalLoginForm({ google, googleFailed }: { google: bool
           </p>
 
           {state?.message ? (
-            <p className="mt-6 rounded-lg bg-accent/10 px-4 py-3 text-sm text-accent">{state.message}</p>
+            <p className="mt-6 rounded-lg bg-accent/10 px-4 py-3 text-sm text-accent-ink">{state.message}</p>
           ) : (
             <form action={formAction} className="mt-6 space-y-4 text-left">
               <input

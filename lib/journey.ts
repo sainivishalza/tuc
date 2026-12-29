@@ -55,3 +55,16 @@ export function journey(shipment: Milestones): { stages: Stage[]; percent: numbe
   }));
   return { stages, percent: Math.round((stages.filter((s) => s.done).length / stages.length) * 100), started: last >= 0 };
 }
+
+/** Steps dated earlier than a step that comes before them, so the team can spot a typing slip. */
+export function datesOutOfOrder(values: Partial<Record<string, string>>): { key: StageKey; after: StageKey }[] {
+  const wrong: { key: StageKey; after: StageKey }[] = [];
+  let latest: { key: StageKey; value: string } | null = null;
+  for (const [field, key] of [...PRODUCTION_STAGES, ...SHIPPING_STAGES]) {
+    const value = values[field];
+    if (!value) continue;
+    if (latest && value < latest.value) wrong.push({ key, after: latest.key });
+    else latest = { key, value };
+  }
+  return wrong;
+}

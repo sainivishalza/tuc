@@ -146,7 +146,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
         <a
           href={`data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE_CSV)}`}
           download="bulk-quote-template.csv"
-          className="text-sm font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:opacity-80"
+          className="text-sm font-medium text-accent-ink underline decoration-accent/40 underline-offset-4 hover:opacity-80"
         >
           {t("Download CSV template")}
         </a>
@@ -212,7 +212,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
         <button
           type="button"
           onClick={addRow}
-          className="mt-1 w-fit text-sm font-medium text-accent hover:opacity-80"
+          className="mt-1 w-fit text-sm font-medium text-accent-ink hover:opacity-80"
         >
           + Add another row
         </button>

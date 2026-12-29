@@ -103,7 +103,7 @@ export default function PlanMatchQuiz({ dict }: { dict: Dictionary }) {
                   <h3 className="font-display text-lg font-semibold">
                     {t.recommended} {plan.name}
                   </h3>
-                  <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
+                  <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent-ink">
                     {plan.commission}
                     {plan.commission !== "Custom" ? t.commissionSuffix : ""}
                   </span>

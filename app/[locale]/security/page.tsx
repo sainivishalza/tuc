@@ -102,7 +102,7 @@ export default async function SecurityPage({
         <section className="px-4 pb-20 sm:px-6">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto mb-10 max-w-2xl text-center">
-              <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-accent">
+              <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-accent-ink">
                 <BadgeCheck size={14} />
                 {dict.security.licenses.heading}
               </span>

@@ -226,7 +226,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                   </div>
                   <Link
                     href={`/${locale}/bulk-quote`}
-                    className="inline-block text-sm font-medium text-accent hover:opacity-80"
+                    className="inline-block text-sm font-medium text-accent-ink hover:opacity-80"
                   >
                     {dict.bulkQuote.linkText}
                   </Link>

@@ -96,7 +96,7 @@ export default async function AboutPage({
                 <p className="font-display text-base font-semibold sm:text-lg">
                   {dict.about.founderName}
                 </p>
-                <p className="text-xs font-medium text-accent sm:text-sm">
+                <p className="text-xs font-medium text-accent-ink sm:text-sm">
                   {dict.about.founderTitle}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">

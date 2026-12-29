@@ -112,7 +112,7 @@ export default async function SupplierDetailPage({
                 )}
 
                 <div className="mt-5 flex flex-wrap items-center gap-2">
-                  <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-accent">
+                  <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-accent-ink">
                     <ShieldCheck size={14} />
                     {dict.suppliers.directory.verifiedLabel}
                   </span>

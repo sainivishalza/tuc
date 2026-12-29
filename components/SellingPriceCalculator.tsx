@@ -141,7 +141,7 @@ export default function SellingPriceCalculator({ dict }: { dict: Dictionary }) {
               <Reveal delay={0} className="mt-6">
                 <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
                   <div className="rounded-lg bg-accent/10 px-4 py-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-accent">{t.suggestedPrice}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-accent-ink">{t.suggestedPrice}</p>
                     <p className="font-display mt-1 text-2xl font-bold">{formatUsd(result.sellingPrice)}</p>
                   </div>
 

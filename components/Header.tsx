@@ -48,29 +48,8 @@ export default async function Header({
   const accountLink = { href: "/portal/login", label: dict.extra.clientLogin };
   const links = [...pageLinks, ...moreLinks, accountLink];
 
-  // Real figures already quoted in the hero stat panel — reused here as a
-  // masthead ticker rather than restated as new/different numbers.
-  const ticker = [
-    { value: "10", label: dict.hero.stat1Label },
-    { value: "3", label: dict.hero.stat2Label },
-    { value: "< 24h", label: dict.hero.stat3Label },
-  ];
-
   return (
     <header className="sticky top-0 z-50 w-full">
-      {/* Masthead ticker — hidden on the smallest screens to keep the
-          mobile header compact; the full nav row below always shows. */}
-      <div className="hidden bg-brand-navy sm:block">
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-1.5 text-[11px] font-medium text-white/60 sm:px-6">
-          {ticker.map((t, i) => (
-            <span key={t.label} className={`flex items-center gap-1.5 ${i > 0 ? "border-s border-white/15 ps-6" : ""}`}>
-              <span dir="ltr" className="font-display text-xs font-semibold text-accent">{t.value}</span>
-              {t.label}
-            </span>
-          ))}
-        </div>
-      </div>
-
       <div className="w-full border-b border-border bg-surface/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link href={`/${locale}`} className="flex shrink-0 items-center gap-2.5">

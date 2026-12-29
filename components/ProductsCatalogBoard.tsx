@@ -307,7 +307,7 @@ export default function ProductsCatalogBoard({
                 {p.supplier_company_name}
               </p>
               <p className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
-                <span className="text-sm font-semibold text-accent">
+                <span className="text-sm font-semibold text-accent-ink">
                   <PriceLine product={p} fromLabel={t.fromLabel} />
                 </span>
                 <label

@@ -89,7 +89,7 @@ export default async function SuppliersDirectoryPage({
                     </div>
                   )}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-accent">
+                    <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-accent-ink">
                       <ShieldCheck size={14} />
                       {dict.suppliers.directory.verifiedLabel}
                     </span>
@@ -101,7 +101,7 @@ export default async function SuppliersDirectoryPage({
                   )}
                   {s.bio && <p className="line-clamp-2 text-sm text-muted/80">{s.bio}</p>}
                   {s.has_license && (
-                    <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-accent">
+                    <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-accent-ink">
                       <FileCheck2 size={12} />
                       Business license on file
                     </span>
@@ -113,7 +113,7 @@ export default async function SuppliersDirectoryPage({
             <div className="mt-12 flex flex-col items-center gap-2 text-center">
               <Link
                 href={`/${locale}/suppliers/register`}
-                className="text-sm font-medium text-accent hover:opacity-80"
+                className="text-sm font-medium text-accent-ink hover:opacity-80"
               >
                 Are you a supplier? Get listed →
               </Link>

@@ -169,7 +169,7 @@ export default function CbmCalculator({
                   </dl>
 
                   <div className="mt-5 rounded-lg bg-accent/10 px-4 py-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-accent">{t.recommended}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-accent-ink">{t.recommended}</p>
                     <p className="font-display mt-1 text-lg font-semibold">{recommendationText(result)}</p>
                     {containerNote(result) && <p className="mt-1 text-sm text-muted">{containerNote(result)}</p>}
                   </div>

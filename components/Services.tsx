@@ -38,7 +38,7 @@ export default function Services({ dict }: { dict: Dictionary }) {
           subtitle={dict.services.subtitle}
         />
 
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {dict.services.items.map((item, i) => {
             const Icon = icons[i % icons.length];
             const isLastOrphan = i === dict.services.items.length - 1 && i % 3 === 0;

@@ -213,7 +213,7 @@ export default function LandedCostCalculator({
                   </dl>
 
                   <div className="mt-5 rounded-lg bg-accent/10 px-4 py-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-accent">{t.estimatedTotal}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-accent-ink">{t.estimatedTotal}</p>
                     <p className="font-display mt-1 text-2xl font-bold">
                       {formatUsd(result.total.low)} – {formatUsd(result.total.high)}
                     </p>

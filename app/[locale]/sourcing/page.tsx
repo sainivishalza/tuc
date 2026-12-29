@@ -98,7 +98,7 @@ export default async function SourcingIndexPage({
                     {cat.name}
                   </h2>
                   <p className="text-sm text-muted sm:text-base">{cat.tagline}</p>
-                  <span className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-accent transition group-hover:gap-2">
+                  <span className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-accent-ink transition group-hover:gap-2">
                     {dict.blog.readMore}
                     <ArrowRight size={14} />
                   </span>

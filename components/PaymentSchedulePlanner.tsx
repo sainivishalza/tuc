@@ -123,7 +123,7 @@ export default function PaymentSchedulePlanner({ dict, locale }: { dict: Diction
                             <p className="text-xs font-medium text-muted">{formatDate(m.date)}</p>
                           </div>
                           {m.amount !== null && (
-                            <p className="mt-0.5 text-sm font-semibold text-accent">{formatUsd(m.amount)}</p>
+                            <p className="mt-0.5 text-sm font-semibold text-accent-ink">{formatUsd(m.amount)}</p>
                           )}
                           <p className="mt-1 text-sm text-muted">{m.note}</p>
                         </div>

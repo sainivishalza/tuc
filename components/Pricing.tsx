@@ -58,7 +58,7 @@ export default function Pricing({ dict }: { dict: Dictionary }) {
                 </ul>
 
                 <a
-                  href={whatsappLink(dict.contact.whatsappMessage)}
+                  href={whatsappLink(`${dict.contact.whatsappMessage} (${dict.pricing.badge}: ${plan.name})`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`mt-6 ${i === 1 ? "btn-primary" : "btn-secondary"}`}

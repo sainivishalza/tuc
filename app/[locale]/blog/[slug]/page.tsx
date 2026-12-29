@@ -137,7 +137,7 @@ export default async function BlogPostPage({
         <section className="px-4 pb-6 sm:px-6">
           <div className="mx-auto max-w-3xl">
             <div className="glass-strong rounded-2xl border-s-4 border-accent p-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-accent">
+              <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">
                 TL;DR
               </p>
               <p className="article-tldr mt-2 text-sm leading-relaxed sm:text-base">
@@ -181,7 +181,7 @@ export default async function BlogPostPage({
                     key={i}
                     className="glass-strong mt-6 rounded-2xl p-5"
                   >
-                    <p className="text-xs font-bold uppercase tracking-wider text-accent">
+                    <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">
                       {block.heading}
                     </p>
                     <ul className="mt-3 flex flex-col gap-2">
@@ -259,7 +259,7 @@ export default async function BlogPostPage({
                 <p className="font-display text-sm font-semibold sm:text-base">
                   {post.author_name}
                 </p>
-                <p className="text-xs font-medium text-accent sm:text-sm">
+                <p className="text-xs font-medium text-accent-ink sm:text-sm">
                   {post.author_title}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
