@@ -42,7 +42,7 @@ export default async function BlogPage({
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main">
         {/* Hero */}
         <section className="relative px-4 pt-28 pb-16 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
@@ -60,13 +60,13 @@ export default async function BlogPage({
 
         {/* Blog Posts */}
         <section className="px-4 pb-20 sm:px-6">
-          <div className="mx-auto max-w-3xl">
+          <div className="mx-auto max-w-5xl">
             {posts.length === 0 && (
               <div className="glass-strong rounded-2xl p-8 text-center text-sm text-muted">
                 New guides are on the way — check back soon.
               </div>
             )}
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {posts.map((post) => (
                 <Link
                   key={post.slug}

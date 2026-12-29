@@ -79,7 +79,7 @@ export default function FreeTools({ dict }: { dict: Dictionary }) {
           <div
             role="tablist"
             aria-label={t.title}
-            className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex flex-wrap justify-center gap-2"
           >
             {TOOLS.map((tool) => {
               const Icon = tool.icon;

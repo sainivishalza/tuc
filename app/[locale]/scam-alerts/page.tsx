@@ -23,7 +23,7 @@ export default async function ScamAlertsPage({ params }: { params: Promise<{ loc
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main className="mx-auto max-w-3xl px-4 pb-20 pt-28 sm:px-6">
+      <main id="main" className="mx-auto max-w-3xl px-4 pb-20 pt-28 sm:px-6">
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t.scamTitle}</h1>
         <p className="mt-4 text-muted">{t.scamText}</p>
         <ol className="mt-10 flex flex-col gap-8">

@@ -151,7 +151,7 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
         </div>
 
         <div ref={list} className="relative mx-auto max-w-6xl px-6 py-8 sm:px-14">
-          <div aria-hidden className="pointer-events-none absolute inset-x-6 inset-y-8 sm:inset-x-14">
+          <div aria-hidden className="pointer-events-none absolute inset-x-6 inset-y-8 max-md:start-auto max-md:end-1 max-md:w-4 sm:inset-x-14">
             <div ref={thread} className="absolute inset-0">
               <svg viewBox="0 0 100 700" preserveAspectRatio="none" className="story-thread h-full w-full rtl:-scale-x-100">
                 <path ref={path} d={THREAD} />

@@ -181,7 +181,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                         )}
                       </div>
                       <span
-                        className={`ms-2 hidden text-sm sm:block ${
+                        className={`ms-1.5 text-xs sm:ms-2 sm:text-sm ${
                           i + 1 <= step ? "text-foreground" : "text-muted"
                         }`}
                       >
@@ -189,7 +189,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                       </span>
                       {i < 2 && (
                         <div
-                          className={`mx-3 h-0.5 w-8 transition-all duration-300 sm:w-16 ${
+                          className={`mx-1.5 h-0.5 w-3 transition-all duration-300 sm:mx-3 sm:w-16 ${
                             i + 1 < step ? "bg-accent" : "bg-surface-2"
                           }`}
                         />

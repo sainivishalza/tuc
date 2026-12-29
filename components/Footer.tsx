@@ -80,7 +80,7 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
               </h4>
               <ul className="mt-3 flex flex-col gap-2 text-sm text-white/70">
                 {dict.services.items.slice(0, 5).map((s) => (
-                  <li key={s.title}>{s.title}</li>
+                  <li key={s.title}><a href={`/${locale}#services`} className="inline-flex min-h-8 items-center hover:text-white">{s.title}</a></li>
                 ))}
               </ul>
             </div>

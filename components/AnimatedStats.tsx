@@ -90,7 +90,7 @@ export function AnimatedNumber({
 
 
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} className={`tabular-nums ${className}`}>
       <span dir="ltr">{count.toLocaleString("en-US")}{suffix}</span>
     </span>
   );

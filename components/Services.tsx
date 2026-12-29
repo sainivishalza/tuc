@@ -10,7 +10,8 @@ import {
   Handshake,
   PackageCheck,
 } from "lucide-react";
-import type { Dictionary } from "@/lib/i18n";
+import Link from "next/link";
+import type { Dictionary, Locale } from "@/lib/i18n";
 import Reveal from "./Reveal";
 import TiltCard from "./TiltCard";
 import ServiceIllustration from "./ServiceIllustration";
@@ -28,7 +29,10 @@ const icons = [
   PackageCheck,
 ];
 
-export default function Services({ dict }: { dict: Dictionary }) {
+// Where each card leads, in the order of dict.services.items.
+const targets = ["sourcing", "shipping", "shipping", "#consultation", "suppliers", "security", "#consultation", "sourcing-requests", "suppliers", "#consultation"];
+
+export default function Services({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   return (
     <section id="services" className="relative px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
@@ -46,6 +50,7 @@ export default function Services({ dict }: { dict: Dictionary }) {
                 key={item.title}
                 delay={(i % 5) * 0.08}
               >
+                <Link href={`/${locale}${targets[i].startsWith("#") ? "" : "/"}${targets[i]}`} className="block h-full rounded-2xl">
                 <TiltCard className="glass-strong card group flex h-full items-start gap-4 sm:flex-col sm:items-stretch sm:gap-5">
                   <div className="flex shrink-0 items-start justify-between">
                     <ServiceIllustration icon={Icon} />
@@ -58,6 +63,7 @@ export default function Services({ dict }: { dict: Dictionary }) {
                     <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.desc}</p>
                   </div>
                 </TiltCard>
+                </Link>
               </Reveal>
             );
           })}

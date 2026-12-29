@@ -39,7 +39,7 @@ export default async function LinksPage({ params }: { params: Promise<{ locale: 
   const photos = await customerPhotos().catch(() => []);
   const button = "flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-center text-sm font-semibold transition";
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-6 px-4 py-10">
+    <main id="main" className="mx-auto flex min-h-screen max-w-md flex-col gap-6 px-4 py-10">
       <header className="text-center">
         <h1 className="font-display text-2xl font-bold tracking-tight">{t.title}</h1>
         <p className="mt-2 text-sm text-muted">{t.tagline}</p>

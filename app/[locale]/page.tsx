@@ -94,11 +94,11 @@ export default async function LocalePage({
       />
       <Header dict={dict} locale={locale} />
       <div aria-hidden className="scroll-progress" />
-      <main>
+      <main id="main">
         <Hero dict={dict} locale={locale} />
         <AnimatedStats dict={dict} />
         <TrustBadges dict={dict} />
-        <LazyServices dict={dict} />
+        <LazyServices dict={dict} locale={locale} />
         <ProductCategories dict={dict} locale={locale} />
         <ProcessStory dict={dict} />
         <LazyPlanMatchQuiz dict={dict} />

@@ -47,10 +47,10 @@ export default function ProductCategories({
             const Icon = icons[i % icons.length];
 
             return (
-              <Reveal key={cat.name} delay={i * 0.06}>
+              <Reveal key={cat.name} delay={i * 0.06} className="h-full">
                 <Link
                   href={`/${locale}/sourcing/${slugs[i % slugs.length]}`}
-                  className={`glass-strong group flex flex-col items-center gap-3 rounded-2xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg`}
+                  className={`glass-strong group flex h-full flex-col items-center gap-3 rounded-2xl p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg`}
                 >
                   <div className="flex h-14 w-14 items-center justify-center icon-orb transition-transform duration-300 group-hover:scale-110">
                     <Icon size={24} strokeWidth={1.6} />

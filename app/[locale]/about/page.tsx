@@ -46,7 +46,7 @@ export default async function AboutPage({
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main">
         {/* Hero */}
         <section className="relative px-4 pt-28 pb-16 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">

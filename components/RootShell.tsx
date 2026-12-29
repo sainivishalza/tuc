@@ -150,6 +150,7 @@ export default async function RootShell({
       </head>
       <body className="antialiased">
         <AnalyticsProvider />
+        <a href="#main" className="skip-link">{{ en: "Skip to content", ar: "انتقل إلى المحتوى", hi: "मुख्य सामग्री पर जाएँ", ru: "Перейти к содержимому", zh: "跳到正文" }[String(lang)] ?? "Skip to content"}</a>
         {children}
         {/*
           Plausible Analytics — GDPR-friendly, no cookies, no personal data.

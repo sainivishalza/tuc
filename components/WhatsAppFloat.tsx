@@ -50,10 +50,10 @@ export default function WhatsAppFloat({ message }: { message: string }) {
       aria-label="Chat on WhatsApp"
       title="WhatsApp"
       onClick={() => trackCtaClick("WhatsApp Float", pathname)}
-      className="float-btn fixed bottom-5 end-5 z-50 flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-[#128C7E] text-white shadow-lg shadow-black/20 hover:scale-105 active:scale-95 sm:bottom-7 sm:end-7 sm:w-32"
+      className="float-btn fixed bottom-5 end-5 z-50 flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-[#128C7E] text-white shadow-lg shadow-black/20 hover:scale-105 active:scale-95 sm:bottom-7 sm:end-7 2xl:w-32"
     >
       <MessageCircle size={22} strokeWidth={1.8} />
-      <span className="hidden text-sm font-semibold sm:inline" dir="ltr">WhatsApp</span>
+      <span className="hidden text-sm font-semibold 2xl:inline" dir="ltr">WhatsApp</span>
     </a>
   );
 }

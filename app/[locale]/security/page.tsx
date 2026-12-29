@@ -55,7 +55,7 @@ export default async function SecurityPage({
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main">
         {/* Hero */}
         <section className="relative px-4 pt-28 pb-16 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
@@ -116,7 +116,7 @@ export default async function SecurityPage({
                   key={item.regNumber}
                   className="glass-strong flex flex-col gap-4 rounded-2xl p-5"
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-white">
+                  <a href={item.image} target="_blank" rel="noopener" className="relative block aspect-[3/4] w-full overflow-hidden rounded-xl bg-white">
                     <Image
                       src={item.image}
                       alt={`${item.entity} — ${item.jurisdiction}`}
@@ -124,7 +124,7 @@ export default async function SecurityPage({
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-contain"
                     />
-                  </div>
+                  </a>
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
                       {item.jurisdiction}

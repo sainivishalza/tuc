@@ -46,8 +46,8 @@ export default function NewsletterForm({ dict, locale }: { dict: Dictionary; loc
   return (
     <form method="post" onSubmit={handleSubmit} className="mt-4">
       <p className="text-xs font-semibold uppercase tracking-wider text-white/40">{dict.newsletter.label}</p>
-      <div className="mt-2 flex gap-2">
-        <div className="relative flex-1">
+      <div className="mt-2 flex flex-wrap gap-2">
+        <div className="relative flex-1 basis-48">
           <Mail size={14} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-white/30" />
           <input
             type="email"

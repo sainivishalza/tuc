@@ -14,7 +14,7 @@ export default function PortalRegisterForm() {
   const captchaConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-16 sm:px-6">
+    <main id="main" className="flex min-h-screen items-center justify-center px-4 py-16 sm:px-6">
       <div className="w-full max-w-sm">
         <Link href="/" className="mb-6 flex items-center justify-center gap-2.5">
           <span className="brand-gradient flex h-9 w-9 items-center justify-center rounded-lg font-display text-base font-semibold text-white">

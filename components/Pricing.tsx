@@ -40,14 +40,14 @@ export default function Pricing({ dict }: { dict: Dictionary }) {
                     {plan.commission}
                   </span>
                   {/\d/.test(plan.commission) && (
-                    <span className="text-sm text-muted"> commission</span>
+                    <span className="text-sm text-muted"> {dict.pricing.commissionWord}</span>
                   )}
                 </div>
                 <p className="mt-2 text-sm text-muted">{plan.desc}</p>
 
                 <ul className="mt-6 flex flex-1 flex-col gap-3">
                   {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2 text-sm">
+                    <li key={feature} className={`flex items-start gap-2 text-sm ${i > 0 && feature === plan.features[0] ? "border-b border-border pb-3 font-semibold" : ""}`}>
                       <Check
                         size={16}
                         className="mt-0.5 shrink-0 text-muted"

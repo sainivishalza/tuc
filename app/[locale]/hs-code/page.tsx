@@ -23,7 +23,7 @@ export default async function HsCodePage({ params }: { params: Promise<{ locale:
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main className="mx-auto max-w-3xl px-4 pb-20 pt-28 sm:px-6">
+      <main id="main" className="mx-auto max-w-3xl px-4 pb-20 pt-28 sm:px-6">
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t.hsTitle}</h1>
         <p className="mb-8 mt-4 text-muted">{t.hsText}</p>
         <HsCodeTool t={t} locale={locale} />

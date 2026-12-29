@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Globe, ChevronDown } from "lucide-react";
 import { locales, localeNames, type Locale } from "@/lib/i18n";
 
-export default function LanguageSwitcher({ locale }: { locale: Locale }) {
+export default function LanguageSwitcher({ locale, onDark = false }: { locale: Locale; onDark?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -17,8 +17,13 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
         setOpen(false);
       }
     }
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   function switchTo(next: Locale) {
@@ -31,7 +36,7 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm text-foreground/80 transition hover:border-foreground/30 hover:text-foreground"
+        className={`flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${onDark ? "border-white/25 text-white hover:border-white/50" : "border-border text-foreground/80 hover:border-foreground/30 hover:text-foreground"}`}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
@@ -42,7 +47,7 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
       {open && (
         <div
           role="listbox"
-          className="glass-strong absolute end-0 z-50 mt-2 w-36 overflow-hidden rounded-xl py-1"
+          className={`glass-strong absolute z-50 mt-2 w-36 overflow-hidden rounded-xl py-1 ${onDark ? "bottom-full start-0 mb-2" : "end-0"}`}
         >
           {locales.map((l) => (
             <button

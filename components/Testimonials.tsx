@@ -73,7 +73,7 @@ export default function Testimonials({
         />
 
         {testimonials.length > 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:w-1/2 sm:[&>*:last-child:nth-child(odd)]:justify-self-center">
             {testimonials.map((t, i) => (
               <Reveal key={t.id} delay={i * 0.08}>
                 <div className="glass-strong card card-no-rule relative flex h-full flex-col gap-1 overflow-hidden">

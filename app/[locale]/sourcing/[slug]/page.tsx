@@ -113,7 +113,7 @@ export default async function CategoryPage({
         />
       )}
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main">
         <section className="relative px-4 pt-28 pb-10 sm:px-6">
           <div className="mx-auto max-w-3xl">
             <Link

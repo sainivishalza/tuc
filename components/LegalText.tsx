@@ -19,7 +19,7 @@ export default async function LegalText({ locale, kind }: { locale: Locale; kind
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main className="px-4 pt-20 pb-20 sm:px-6">
+      <main id="main" className="px-4 pt-20 pb-20 sm:px-6">
         <article className="mx-auto max-w-2xl">
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{page.title}</h1>
           <p className="mt-4 text-base text-muted">{page.intro}</p>

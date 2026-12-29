@@ -53,7 +53,7 @@ export default async function SourcingRequestDetailPage({
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main">
         <section className="relative px-4 pt-28 pb-20 sm:px-6">
           <div className="mx-auto max-w-2xl">
             <Link href={`/${locale}/sourcing-requests`} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-foreground">

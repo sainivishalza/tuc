@@ -20,13 +20,20 @@ export default function HeaderMobileMenu({
 
   useEffect(() => {
     if (!open) return;
+    document.documentElement.dataset.menu = "open";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
     function onClick(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     }
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    return () => {
+      delete document.documentElement.dataset.menu;
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
   }, [open]);
 
   return (
@@ -56,7 +63,7 @@ export default function HeaderMobileMenu({
             </a>
           ))}
           <div className="mt-1 flex items-center justify-between gap-3 border-t border-white/10 px-3 pt-3">
-            <LanguageSwitcher locale={locale} />
+            <LanguageSwitcher locale={locale} onDark />
           </div>
           <a
             href={whatsappLink(dict.contact.whatsappMessage)}

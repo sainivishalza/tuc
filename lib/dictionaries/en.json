@@ -350,6 +350,7 @@
     "badge": "Pricing",
     "title": "Simple, Transparent Pricing",
     "subtitle": "No hidden fees. No surprises. Pay only for the service you need.",
+    "commissionWord": "commission",
     "planCtas": ["Verify My Supplier", "Start Full Sourcing", "Talk to Our Team"],
     "plans": [
       {

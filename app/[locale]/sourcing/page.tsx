@@ -41,7 +41,9 @@ export default async function SourcingIndexPage({
 }) {
   const { locale } = await params;
   const dict = await getDictionary(locale);
-  const categories = await getPublishedCategories(locale);
+  const order = ["electronics-gadgets", "home-kitchen", "fashion-textiles", "building-materials", "packaging-printing", "auto-parts-tools"];
+  const rank = (slug: string) => (order.indexOf(slug) + 1) || order.length + 1;
+  const categories = (await getPublishedCategories(locale)).sort((a, b) => rank(a.slug) - rank(b.slug));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -61,7 +63,7 @@ export default async function SourcingIndexPage({
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main">
         <section className="relative px-4 pt-28 pb-16 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
             <span className="brand-gradient mb-4 inline-block rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">

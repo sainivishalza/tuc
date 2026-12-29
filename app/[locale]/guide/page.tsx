@@ -45,7 +45,7 @@ export default async function GuidePage({
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main">
         <section className="relative px-4 pt-28 pb-10 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
             <span className="brand-gradient mb-4 inline-block rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
