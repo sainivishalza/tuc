@@ -19,7 +19,7 @@ export default function ServiceIllustration({
 
   return (
     <div
-      className="flex shrink-0 items-center justify-center border border-brand-navy/25 bg-brand-navy text-white"
+      className="flex shrink-0 items-center justify-center rounded-full border border-brand-navy/25 bg-brand-navy text-white"
       style={{ height: size, width: size }}
     >
       <Icon size={iconSize} strokeWidth={1.6} />

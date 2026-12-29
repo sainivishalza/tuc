@@ -89,7 +89,7 @@ export default async function ContactPage({
                       {ch.label}
                     </h3>
                     <p className="font-display text-base font-semibold">
-                      {ch.value}
+                      <bdi dir="ltr">{ch.value}</bdi>
                     </p>
                     <p className="text-xs text-muted sm:text-sm">{ch.desc}</p>
                   </div>
@@ -124,7 +124,7 @@ export default async function ContactPage({
                       {n.country}
                     </span>
                     <span className="font-display text-sm font-semibold">
-                      {n.value}
+                      <bdi dir="ltr">{n.value}</bdi>
                     </span>
                   </a>
                 ))}

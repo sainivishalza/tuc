@@ -48,7 +48,7 @@ const DEFAULT_THEME: SiteTheme = {
   muted_color: "#47536b",
   font_choice: "publicsans",
   text_scale: "medium",
-  corner_style: "sharp",
+  corner_style: "rounded",
   tinted_sections: true,
   logo_url: null,
   updated_at: "",

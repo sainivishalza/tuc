@@ -890,3 +890,9 @@ body {
   .story-card { opacity: 0.35; transform: translateY(3rem); transition: opacity 0.6s, transform 0.6s; }
   .story-card.on { opacity: 1; transform: none; }
 }
+
+/* Boxes and form fields that name no radius of their own follow the corner setting too (a rounded-* class still wins). */
+@layer components {
+  :where(.glass, .glass-strong) { border-radius: var(--corner-radius-2xl); }
+  .site-shell :where(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { border-radius: var(--corner-radius-lg); }
+}

@@ -97,7 +97,7 @@ export default function PlanMatchQuiz({ dict }: { dict: Dictionary }) {
             {plan && planIndex !== null && (
               <Reveal delay={0}>
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-accent">
                     <Sparkles size={18} />
                   </div>
                   <h3 className="font-display text-lg font-semibold">

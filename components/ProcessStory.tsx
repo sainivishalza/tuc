@@ -145,7 +145,7 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
                   onClick={() => items.current[i]?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
                   className={`story-card w-full max-w-md rounded-3xl p-6 text-start text-white sm:p-8 ${active === i ? "on" : ""}`}
                 >
-                  <Art index={i} className={`mb-3 h-14 w-16 ${active === i ? "draw" : ""}`} />
+                  <Art index={i} className={`mb-3 h-16 w-16 rounded-full border border-white/30 bg-white/10 p-3 ${active === i ? "draw" : ""}`} />
                   <span className="eyebrow text-sm text-accent" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
                   <span className="font-display mt-1 block text-2xl font-bold sm:text-3xl">{c.title}</span>
                   <span className="mt-2 block text-base leading-relaxed text-white/80">{c.desc}</span>

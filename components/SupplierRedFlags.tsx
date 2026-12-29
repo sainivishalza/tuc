@@ -81,7 +81,7 @@ export default function SupplierRedFlags({ dict }: { dict: Dictionary }) {
               <Reveal delay={0} className="mt-6">
                 <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${VERDICT_STYLES[verdict.level].className}`}>
+                    <span className={`flex h-10 w-10 items-center justify-center rounded-full ${VERDICT_STYLES[verdict.level].className}`}>
                       <VerdictIcon size={20} />
                     </span>
                     <h3 className="font-display text-lg font-semibold">{verdict.headline}</h3>

@@ -82,7 +82,7 @@ export default function Hero({ dict, locale }: { dict: Dictionary; locale: Local
             <circle cx="410" cy="40" r="4.5" fill="var(--accent)" />
           </svg>
 
-          <div className="hero-panel relative border border-white/10 bg-brand-blue/60 p-6 sm:p-7">
+          <div className="hero-panel relative rounded-2xl border border-white/10 bg-brand-blue/60 p-6 sm:p-7">
             <p className="eyebrow text-xs text-white/50">{dict.extra.atAGlance}</p>
             <dl className="mt-4 flex flex-col divide-y divide-white/10">
               <Stat icon={<PackageCheck size={18} />} label={dict.hero.stat1Label}>
