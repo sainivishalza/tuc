@@ -5,7 +5,7 @@ import { requireAdminAction } from "@/lib/adminAuth";
 import { requireStaffAction } from "@/lib/staff";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { locales } from "@/lib/i18n";
-import { funnel, TICKET_STATUSES, weekOnWeek, type Deal, type TicketStatus } from "@/lib/teamWork";
+import { funnel, indiaDay, indiaTime, shiftMonth, TICKET_STATUSES, weekOnWeek, type Deal, type TicketStatus } from "@/lib/teamWork";
 
 /** Owner-only records: projects, bugs and checks, brand notes, the FAQ, support status, payment status and the reports. Nothing here sends anything. */
 
@@ -217,16 +217,18 @@ export async function getSalesReport() {
 export async function getCalendar(month: string): Promise<{ day: string; text: string; kind: string }[]> {
   await requireAdminAction();
   if (!/^\d{4}-\d{2}$/.test(month)) return [];
-  const from = new Date(`${month}-01T00:00:00Z`);
-  const to = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));
+  const first = `${month}-01`;
+  const next = `${shiftMonth(month, 1)}-01`;
+  const from = new Date(`${first}T00:00:00+05:30`);
+  const to = new Date(`${next}T00:00:00+05:30`);
   const [posts, mail, stones] = await Promise.all([
     db().from("social_posts").select("title, body, post_at, status").gte("post_at", from.toISOString()).lt("post_at", to.toISOString()).limit(500),
     db().from("email_campaigns").select("name, scheduled_at, status").gte("scheduled_at", from.toISOString()).lt("scheduled_at", to.toISOString()).limit(200),
-    db().from("milestones").select("title, due_on").gte("due_on", from.toISOString().slice(0, 10)).lt("due_on", to.toISOString().slice(0, 10)).limit(200),
+    db().from("milestones").select("title, due_on").gte("due_on", first).lt("due_on", next).limit(200),
   ]);
   return [
-    ...(posts.data ?? []).map((p) => ({ day: String(p.post_at).slice(0, 10), text: String(p.title || p.body).slice(0, 60), kind: `Post, ${p.status}` })),
-    ...(mail.data ?? []).map((c) => ({ day: String(c.scheduled_at).slice(0, 10), text: String(c.name).slice(0, 60), kind: `Email, ${c.status}` })),
+    ...(posts.data ?? []).map((p) => ({ day: indiaDay(String(p.post_at)), text: `${indiaTime(String(p.post_at))} ${String(p.title || p.body).slice(0, 60)}`, kind: `Post, ${p.status}` })),
+    ...(mail.data ?? []).map((c) => ({ day: indiaDay(String(c.scheduled_at)), text: `${indiaTime(String(c.scheduled_at))} ${String(c.name).slice(0, 60)}`, kind: `Email, ${c.status}` })),
     ...(stones.data ?? []).map((s) => ({ day: String(s.due_on), text: String(s.title).slice(0, 60), kind: "Milestone" })),
   ];
 }

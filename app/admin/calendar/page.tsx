@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/adminAuth";
 import { getCalendar } from "@/lib/actions/work";
-import { monthGrid, niceDay, niceMonth, shiftMonth } from "@/lib/teamWork";
+import { indiaDay, monthGrid, niceDay, niceMonth, shiftMonth } from "@/lib/teamWork";
 import AdminShell from "@/components/admin/AdminShell";
 import { PageHeader, Card, LinkButton } from "@/components/admin/ui";
 
@@ -12,13 +12,13 @@ export const metadata = {
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   await requireAdminPage();
   const asked = (await searchParams).month ?? "";
-  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : new Date().toISOString().slice(0, 7);
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : indiaDay(new Date().toISOString()).slice(0, 7);
   const entries = await getCalendar(month);
   const name = niceMonth(month);
 
   return (
     <AdminShell current="/admin/calendar">
-      <PageHeader title="Content calendar" subtitle="Posts, emails and milestones by day. Times are UTC." />
+      <PageHeader title="Content calendar" subtitle="Posts, emails and milestones by day. Times are India time." />
       <div className="flex flex-wrap items-center gap-3">
         <LinkButton href={`/admin/calendar?month=${shiftMonth(month, -1)}`} variant="secondary" size="sm">Earlier</LinkButton>
         <h2 className="whitespace-nowrap font-admin-display text-base font-semibold text-gray-900">{name}</h2>

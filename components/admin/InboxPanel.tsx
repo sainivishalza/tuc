@@ -6,6 +6,8 @@ import { checkMail, draftInboxReply, markRead, sendInboxReply, type InboxMessage
 import { setTicketStatus } from "@/lib/actions/work";
 import { TICKET_STATUSES, ticketStatus, type TicketStatus } from "@/lib/teamWork";
 
+import { isSystemSender } from "@/lib/agent/plan";
+
 const TICKET_LABELS: Record<TicketStatus, string> = { open: "Open", waiting: "Waiting on them", closed: "Closed" };
 import type { Channel } from "@/lib/inbox/types";
 import { cleanBody, preview, splitLinks, timeAgo } from "@/lib/inbox/text";
@@ -68,9 +70,9 @@ export default function InboxPanel({ threads, settings, statuses, now }: { threa
     if (box) box.scrollTop = box.scrollHeight;
   }, [openKey, count]);
 
-  const unread = (t: Tab) => threads.reduce((sum, x) => sum + (t === "all" || x.channel === t ? x.unread : 0), 0);
+  const unread = (t: Tab) => threads.reduce((sum, x) => sum + (!isSystemSender(x.channel, x.thread) && (t === "all" || x.channel === t) ? x.unread : 0), 0);
   const words = query.trim().toLowerCase();
-  const shown = threads.filter((t) => (tab === "all" || t.channel === tab) && (show === "all" || statusOf(t) === show) && (!words || [t.name, t.thread, ...t.messages.flatMap((m) => [m.subject, m.body])].some((text) => text.toLowerCase().includes(words))));
+  const shown = threads.filter((t) => (tab === "all" || t.channel === tab) && (show === "all" || (statusOf(t) === show && !isSystemSender(t.channel, t.thread))) && (!words || [t.name, t.thread, ...t.messages.flatMap((m) => [m.subject, m.body])].some((text) => text.toLowerCase().includes(words))));
 
   const openThread = (t: Thread) => {
     setOpenKey(t.key);
@@ -133,7 +135,7 @@ export default function InboxPanel({ threads, settings, statuses, now }: { threa
                         <time dateTime={last.created_at} suppressHydrationWarning className="shrink-0 text-xs text-gray-500">{timeAgo(last.created_at, now)}</time>
                       </span>
                       <span className={`mt-0.5 block truncate text-sm ${t.unread ? "text-gray-900" : "text-gray-600"}`}>{last.direction === "out" ? "You: " : ""}{preview(last.subject, last.body)}</span>
-                      <span className="mt-2 flex items-center gap-2"><ChannelBadge channel={t.channel} />{statusOf(t) !== "open" && <span className="text-xs text-gray-500">{TICKET_LABELS[statusOf(t)]}</span>}{t.unread > 0 && <span className="text-xs font-semibold text-gray-900">{t.unread} new</span>}</span>
+                      <span className="mt-2 flex items-center gap-2"><ChannelBadge channel={t.channel} /><span className="text-xs text-gray-500">{isSystemSender(t.channel, t.thread) ? "System mail" : TICKET_LABELS[statusOf(t)]}</span>{t.unread > 0 && <span className="text-xs font-semibold text-gray-900">{t.unread} new</span>}</span>
                     </span>
                   </button>
                 </li>

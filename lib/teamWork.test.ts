@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { funnel, launchMessages, leadIds, monthGrid, parseLaunch, readLeadFields, shiftMonth, ticketStatus, weekOnWeek, niceDay, niceMonth } from "./teamWork";
+import { funnel, launchMessages, leadIds, monthGrid, parseLaunch, readLeadFields, shiftMonth, ticketStatus, weekOnWeek, niceDay, niceMonth, countWords, indiaDay, indiaTime } from "./teamWork";
 
 const at = "2027-01-15T00:00:00Z";
 const now = Date.parse(at);
@@ -27,6 +27,13 @@ describe("team work", () => {
     expect(niceDay("2026-12-29T10:00:00Z")).toBe("29 Dec 2026");
     expect(niceMonth("2026-12")).toBe("December 2026");
     expect(niceDay("soon")).toBe("soon");
+  });
+
+  it("uses India's day and time, and the singular for one", () => {
+    expect(indiaDay("2026-12-31T20:00:00Z")).toBe("2027-01-01");
+    expect(indiaTime("2026-12-31T20:00:00Z")).toBe("01:30");
+    expect(countWords(1, "open tasks")).toBe("open task");
+    expect(countWords(2, "open tasks")).toBe("open tasks");
   });
 
   it("opens a closed talk again when the customer writes", () => {

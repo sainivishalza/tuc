@@ -1,3 +1,4 @@
+import { countWords } from "@/lib/teamWork";
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/adminAuth";
 import { getTeamDay } from "@/lib/actions/team";
@@ -41,7 +42,7 @@ export default async function TeamPage() {
               {role.jobs.map((job) => (
                 <li key={job.text}>
                   <Link href={job.href} className="flex items-center gap-2 text-sm text-gray-800 underline-offset-2 hover:underline">
-                    <Badge tone={job.count ? "warning" : "neutral"}>{job.count ?? "?"}</Badge> {job.text}
+                    <Badge tone={job.count ? "warning" : "neutral"}>{job.count ?? "?"}</Badge> {countWords(job.count, job.text)}
                   </Link>
                 </li>
               ))}

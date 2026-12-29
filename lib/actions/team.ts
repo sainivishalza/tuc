@@ -2,6 +2,7 @@
 
 import { requireAdminAction } from "@/lib/adminAuth";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
+import { countWords } from "@/lib/teamWork";
 import { awaitingReply } from "@/lib/agent/plan";
 import { monthTotals, unusual, type Entry } from "@/lib/finance";
 import { todaysPlan, waitingList, type Waiting } from "@/lib/teamDay";
@@ -61,14 +62,14 @@ export async function getTeamDay(): Promise<TeamDay> {
   const entries = ((money.data ?? []) as Entry[]).map((e) => ({ ...e, amount: Number(e.amount) }));
   const month = monthTotals(entries).filter((t) => t.month === today.slice(0, 7));
 
-  const unanswered = awaitingReply((mail.data ?? []) as { channel: string; thread: string; sender_name: string; direction: string; created_at: string }[]).filter((m) => !/no-?reply|mailer-daemon|notification|newsletter|postmaster/i.test(m.thread));
+  const unanswered = awaitingReply((mail.data ?? []) as { channel: string; thread: string; sender_name: string; direction: string; created_at: string }[]);
   const taken = new Set((escalated.data ?? []).map((t) => String(t.title)));
   const waiting = waitingList(unanswered, Date.now()).map((w) => ({ ...w, asked: taken.has(`Answer ${w.who}`) }));
   const flags = money.error ? 0 : unusual(entries).length;
   const done = found(doneTasks);
 
   const roles: Role[] = [
-    { name: "Atlas", does: "Operations: plan and progress", jobs: [{ text: "open tasks", count: found(openTasks), href: "/admin/tasks" }, { text: "of them late", count: found(lateTasks), href: "/admin/tasks" }], note: done === null ? undefined : `${done} tasks finished so far.` },
+    { name: "Atlas", does: "Operations: plan and progress", jobs: [{ text: "open tasks", count: found(openTasks), href: "/admin/tasks" }, { text: "of them late", count: found(lateTasks), href: "/admin/tasks" }], note: done === null ? undefined : `${done} ${countWords(done, "tasks")} finished so far.` },
     { name: "Scout", does: "Research: finds businesses", jobs: [{ text: "companies to look at", count: found(companies), href: "/admin/agent" }] },
     { name: "Hunter", does: "Sales: drafts replies and follow-ups", jobs: [{ text: "hot buyers", count: found(hot), href: "/admin/tasks" }, { text: "drafts to approve", count: found(replies), href: "/admin/agent" }, { text: "new quote requests", count: found(newQuotes), href: "/admin/quote-requests" }] },
     { name: "Nova", does: "Marketing: drafts posts", jobs: [{ text: "posts to approve", count: found(posts), href: "/admin/posts" }, { text: "comments to answer", count: found(comments), href: "/admin/social" }] },

@@ -32,7 +32,7 @@ export default async function ReportPage() {
           <tbody>{week.map((w) => <tr key={w.label} className="border-t border-gray-100"><td className="py-2">{w.label}</td><td className="font-semibold">{w.now}</td><td>{w.before}</td></tr>)}</tbody>
         </table>
       </Card>
-      {payments && <Card className="max-w-2xl text-sm text-gray-800"><h2 className="mb-1 font-admin-display text-base font-semibold text-gray-900">Order payments</h2>Not paid {payments.unpaid} · Part paid {payments.part} · Paid {payments.paid}</Card>}
+      {payments && <Card className="max-w-2xl text-sm text-gray-800"><h2 className="mb-1 font-admin-display text-base font-semibold text-gray-900">Order payments</h2>Payment not recorded {payments.unpaid} · Part paid {payments.part} · Paid {payments.paid}<p className="mt-1 text-xs text-gray-500">Record a payment on the shipment&apos;s own page.</p></Card>}
     </AdminShell>
   );
 }

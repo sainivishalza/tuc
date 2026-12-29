@@ -1,5 +1,6 @@
 "use server";
 
+import { isSystemSender } from "@/lib/agent/plan";
 import { seal } from "@/lib/secretBox";
 import { logChange } from "@/lib/adminLog";
 import { revalidatePath } from "next/cache";
@@ -44,8 +45,8 @@ export async function getThreads(): Promise<Thread[]> {
 
 export async function getUnreadInboxCount(): Promise<number> {
   await requireStaffAction();
-  const { count } = await getSupabaseAdminClient().from("inbox_messages").select("id", { count: "exact", head: true }).eq("direction", "in").eq("is_read", false);
-  return count ?? 0;
+  const { data } = await getSupabaseAdminClient().from("inbox_messages").select("channel, thread").eq("direction", "in").eq("is_read", false).limit(500);
+  return (data ?? []).filter((m) => !isSystemSender(String(m.channel), String(m.thread))).length;
 }
 
 export async function markRead(channel: Channel, thread: string): Promise<void> {

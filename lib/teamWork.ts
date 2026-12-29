@@ -125,3 +125,21 @@ export function niceMonth(month: string): string {
   const day = new Date(`${month}-01T00:00:00Z`);
   return Number.isNaN(day.getTime()) ? month : day.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 }
+
+const ONE: Record<string, string> = { tasks: "task", companies: "company", buyers: "buyer", drafts: "draft", requests: "request", posts: "post", comments: "comment", videos: "video", errors: "error", entries: "entry", conversations: "conversation" };
+
+/** "open tasks" reads "open task" when there is exactly one. */
+export function countWords(count: number | null, words: string): string {
+  return count === 1 ? words.replace(/\b(tasks|companies|buyers|drafts|requests|posts|comments|videos|errors|entries|conversations)\b/, (w) => ONE[w]) : words;
+}
+
+const INDIA = "Asia/Kolkata";
+
+/** The date in India, as 2026-12-29. */
+export function indiaDay(iso: string | number): string {
+  return new Date(iso).toLocaleDateString("en-CA", { timeZone: INDIA });
+}
+
+export function indiaTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-GB", { timeZone: INDIA, hour: "2-digit", minute: "2-digit" });
+}

@@ -9,9 +9,8 @@ export const metadata = {
 };
 
 const COLOURS = [
-  ["Brand dark", "bg-brand-900"],
+  ["Brand dark (navy)", "bg-brand-900"],
   ["Brand light", "bg-brand-100"],
-  ["Navy", "bg-brand-navy"],
   ["Accent", "bg-accent"],
 ];
 

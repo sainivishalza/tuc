@@ -1,3 +1,4 @@
+import { awaitingReply, isSystemSender } from "./agent/plan";
 import { describe, expect, it } from "vitest";
 import { todaysPlan, waitingList } from "./teamDay";
 
@@ -21,5 +22,13 @@ describe("the day view", () => {
     const none = { lateTasks: 0, hotBuyers: 0, escalations: 0, replyDrafts: 0, newQuotes: 0, postDrafts: 0, moneyFlags: 0, errors: 0 };
     expect(todaysPlan(none)).toEqual([]);
     expect(todaysPlan({ ...none, moneyFlags: 2, hotBuyers: 1 }).map((s) => s.href)).toEqual(["/admin/tasks", "/admin/finance"]);
+  });
+});
+
+describe("system mail", () => {
+  it("is not a waiting customer", () => {
+    const row = (thread: string) => ({ channel: "email", thread, direction: "in", created_at: "2026-12-29T00:00:00Z" });
+    expect(awaitingReply(["team@email.hostinger.com", "noreply@mail.instagram.com", "asha@example.com"].map(row)).map((m) => m.thread)).toEqual(["asha@example.com"]);
+    expect(isSystemSender("whatsapp", "919999999999")).toBe(false);
   });
 });
