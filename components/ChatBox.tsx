@@ -9,7 +9,7 @@ import { MessageCircle, Send, X, MessagesSquare } from "lucide-react";
 
 type Turn = { role: "user" | "assistant"; body: string; products?: { id: string; title: string }[] };
 
-/** Shows only when the chat is switched on in Admin. Sits bottom left; WhatsApp has the right. */
+/** Shows only when the chat is switched on in Admin. Sits with WhatsApp: in the header, or in the side margin on very wide screens. */
 export default function ChatBox() {
   const [enabled, setEnabled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -66,9 +66,8 @@ export default function ChatBox() {
   if (!enabled) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label={t("Ask us a question")} className="float-btn group fixed bottom-5 end-[4.75rem] z-50 flex h-12 min-w-12 items-center justify-center rounded-full bg-brand-navy text-white shadow-lg shadow-black/20 ring-1 ring-white/30 sm:bottom-7 sm:end-[5.75rem] 2xl:end-[10.5rem]">
-        <MessagesSquare size={22} strokeWidth={1.8} className="sm:group-hover:mx-3 sm:group-focus-visible:mx-3" />
-        <span className="hidden pe-4 text-sm font-semibold sm:group-hover:inline sm:group-focus-visible:inline">{t("Ask us a question")}</span>
+      <button type="button" onClick={() => setOpen(true)} aria-label={t("Ask us a question")} title={t("Ask us a question")} className="fixed end-24 top-4 z-[55] flex h-9 w-9 items-center justify-center rounded-full bg-brand-navy text-white shadow-md shadow-black/20 ring-1 ring-white/30 sm:end-[6.5rem] xl:end-[calc(max(0px,(100%-80rem)/2)+1.5rem)] min-[88rem]:bottom-24 min-[88rem]:end-5 min-[88rem]:top-auto min-[88rem]:h-12 min-[88rem]:w-12">
+        <MessagesSquare size={20} strokeWidth={1.8} />
       </button>
     );
   }

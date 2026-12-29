@@ -20,7 +20,6 @@ export default function HeaderMobileMenu({
 
   useEffect(() => {
     if (!open) return;
-    document.documentElement.dataset.menu = "open";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("keydown", onKey);
     function onClick(e: MouseEvent) {
@@ -30,7 +29,6 @@ export default function HeaderMobileMenu({
     }
     document.addEventListener("mousedown", onClick);
     return () => {
-      delete document.documentElement.dataset.menu;
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onClick);
     };

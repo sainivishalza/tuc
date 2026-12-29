@@ -190,7 +190,7 @@ export default function ProcessStory({ dict }: { dict: Dictionary }) {
               <span key={name} className="story-badge" style={{ "--tilt": `${[-7, 5, -4, 6, -3][i]}deg`, "--wait": `${i * 0.18}s` } as CSSProperties}>✓ {name}</span>
             ))}
           </p>
-          <a href={whatsappLink(dict.contact.whatsappMessage)} target="_blank" rel="noopener noreferrer" onClick={() => trackCtaClick("Process Story", window.location.pathname)} className="btn-primary story-cta mt-10 inline-flex">
+          <a href={whatsappLink(dict.contact.whatsappMessage)} target="_blank" rel="noopener noreferrer" onClick={() => trackCtaClick("Process Story", window.location.pathname)} className="btn-primary story-cta mt-10 inline-flex max-w-full whitespace-normal!">
             <MessageCircle size={16} />
             {j.cta}
           </a>

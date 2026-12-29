@@ -831,12 +831,6 @@ body {
 .process-art .gold { stroke: var(--color-accent); }
 .process-art .dash { stroke-dasharray: 8 10; }
 
-/* Phones: the two round buttons step aside while scrolling down, at the footer and while typing. */
-.float-btn { transition: opacity 0.2s, transform 0.2s; }
-html[data-menu] .float-btn { opacity: 0; pointer-events: none; }
-@media (max-width: 639px) {
-  html[data-float="hidden"] .float-btn:not(:focus-visible) { opacity: 0; transform: translateY(1rem); pointer-events: none; }
-}
 
 /* Premium motion for the home page. CSS only, and none of it runs when the visitor asks for less motion. */
 .scroll-progress { display: none; }

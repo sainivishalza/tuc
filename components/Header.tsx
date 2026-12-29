@@ -65,7 +65,7 @@ export default async function Header({
                 U
               </span>
             )}
-            <span className="font-display text-lg font-semibold tracking-tight whitespace-nowrap text-foreground sm:text-xl">
+            <span className="font-display text-sm font-semibold tracking-tight whitespace-nowrap text-foreground min-[22.5rem]:text-base sm:text-xl">
               <span className="text-accent">The Unique</span> Choice
             </span>
           </Link>
@@ -102,8 +102,12 @@ export default async function Header({
               <MessageCircle size={16} />
               {dict.nav.chatWhatsapp}
             </a>
+            {/* Room for the chat button (ChatBox). */}
+            <span aria-hidden="true" className="w-9 shrink-0 min-[88rem]:hidden" />
           </div>
 
+          {/* Room for the WhatsApp and chat buttons. */}
+          <span aria-hidden="true" className="ms-auto w-20 shrink-0 xl:hidden" />
           <HeaderMobileMenu links={links} locale={locale} dict={dict} />
         </div>
       </div>

@@ -183,7 +183,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                       <span
                         className={`ms-1.5 text-xs sm:ms-2 sm:text-sm ${
                           i + 1 <= step ? "text-foreground" : "text-muted"
-                        }`}
+                        } ${i + 1 === step ? "" : "max-[22.5rem]:hidden"}`}
                       >
                         {t(label)}
                       </span>
