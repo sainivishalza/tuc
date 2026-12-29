@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { contentSecurityPolicy, strictTrialPolicy } from "@/lib/csp.mjs";
 import { POST } from "@/app/api/csp-report/route";
 
+const record = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/cspReports", () => ({ recordCspReport: record }));
+
 const post = (body: unknown) => POST(new Request("http://x/api/csp-report", { method: "POST", body: JSON.stringify(body) }));
 
 describe("strict CSP trial", () => {
@@ -12,14 +15,12 @@ describe("strict CSP trial", () => {
     expect(trial.match(/script-src[^;]*/)![0]).not.toContain("unsafe-");
   });
 
-  it("logs each kind of report once and ignores junk", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const report = { "csp-report": { "effective-directive": "script-src-elem", "blocked-uri": "inline", "document-uri": "http://x/en?q=secret" } };
-    expect((await post(report)).status).toBe(204);
-    await post(report);
+  it("saves a report without its query string and ignores junk and add-ons", async () => {
+    const send = (blocked: string) => post({ "csp-report": { "effective-directive": "script-src-elem", "blocked-uri": blocked, "document-uri": "http://x/en?q=secret" } });
+    expect((await send("https://bad.example/a.js?k=secret")).status).toBe(204);
+    await send("chrome-extension://abc/x.js");
     await post({ nothing: true });
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0][1])).not.toContain("secret");
-    warn.mockRestore();
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(record).toHaveBeenCalledWith("script-src-elem", "https://bad.example/a.js", "http://x/en");
   });
 });

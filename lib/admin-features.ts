@@ -27,7 +27,7 @@ import {
   Package,
   MessageCircle,
   Sparkles,
-  SearchCheck,
+  SearchCheck, ShieldAlert,
   Inbox as InboxIcon,
   Signpost,
   Activity,
@@ -221,6 +221,13 @@ export const adminFeatures: AdminFeature[] = [
     href: "/admin/system",
     status: "live",
     icon: Activity,
+  },
+  {
+    title: "Security reports",
+    description: "What a stricter security rule would block on the public pages.",
+    href: "/admin/security-reports",
+    status: "live",
+    icon: ShieldAlert,
   },
   {
     title: "Deals board",
