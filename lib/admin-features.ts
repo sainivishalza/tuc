@@ -37,6 +37,7 @@ import {
   MessageSquareQuote,
   ToggleRight,
   Megaphone,
+  Wallet,
 } from "lucide-react";
 
 export interface AdminFeature {
@@ -49,12 +50,13 @@ export interface AdminFeature {
 
 /** The side menu, in order. A page that is in no group shows under Settings. */
 const GROUPS: [string, string[]][] = [
+  ["Today", ["team"]],
   ["Sales", ["tasks", "inbox", "deals", "quote-requests", "clients", "inquiries", "templates"]],
   ["Orders", ["shipments", "carriers"]],
   ["Suppliers", ["suppliers", "products", "sourcing-requests", "questions", "reviews", "agreement"]],
   ["Marketing", ["agent", "social", "posts", "finder", "email", "newsletter"]],
   ["Website", ["blog", "case-studies", "testimonials", "categories", "shipping-routes", "glossary"]],
-  ["Reports", ["analytics", "searches"]],
+  ["Reports", ["finance", "analytics", "searches"]],
   ["Settings", ["switches", "ai", "theme", "staff", "security", "redirects", "system", "changes"]],
 ];
 
@@ -73,6 +75,20 @@ export function menuGroups(): { title: string; items: AdminFeature[] }[] {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "AI team",
+    description: "What each helper has waiting for your approval today.",
+    href: "/admin/team",
+    status: "live",
+    icon: Bot,
+  },
+  {
+    title: "Money in and out",
+    description: "Your income and expenses by month, with records worth a second look.",
+    href: "/admin/finance",
+    status: "live",
+    icon: Wallet,
+  },
   {
     title: "Tasks",
     description: "Who to contact today, and what each person has to do.",
