@@ -6,6 +6,7 @@ import { getActiveQuoteCount, getWonRevenue } from "@/lib/actions/quoteRequests"
 import { getShipmentKpiCounts } from "@/lib/actions/shipments";
 import { getRecentActivity, type ActivityItem } from "@/lib/actions/dashboard";
 import AdminShell from "@/components/admin/AdminShell";
+import SalesFunnel from "@/components/admin/SalesFunnel";
 import PurgeCacheButton from "@/components/admin/PurgeCacheButton";
 import CronHealthCard from "@/components/admin/CronHealthCard";
 import IntegrationsStatusCard from "@/components/admin/IntegrationsStatusCard";
@@ -36,6 +37,10 @@ export default async function AdminPage() {
 
       <Suspense fallback={<KpiSkeletonRow />}>
         <KpiRow />
+      </Suspense>
+
+      <Suspense fallback={<Card className="h-24 animate-pulse" />}>
+        <SalesFunnel />
       </Suspense>
 
       <div>

@@ -1,6 +1,7 @@
 import { inboxSettings, saveMessages } from "@/lib/inbox/store";
 import { parseWebhook, signatureOk } from "@/lib/inbox/meta";
 import { safeCompare } from "@/lib/adminAuth";
+import { saveMetaLeads } from "@/lib/metaLeads";
 import { parseComments } from "@/lib/socialComments";
 import { socialSettings } from "@/lib/socialStore";
 import { alertUrgentComments, handleButtonPresses } from "@/lib/socialMore";
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
     return new Response("Bad request", { status: 400 });
   }
   await saveMessages(parseWebhook(payload));
+  await saveMetaLeads(payload).catch((err) => console.warn(`[meta leads] ${err instanceof Error ? err.message : err}`));
   // Comments on our own posts are kept only while comment replies are switched on in Social agent.
   const comments = parseComments(payload);
   if (comments.length && (await socialSettings()).comments_on) {

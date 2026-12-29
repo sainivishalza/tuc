@@ -74,3 +74,13 @@ export async function readSite(domain: string): Promise<{ email: string; page: s
   }
   return null;
 }
+
+/** The words on a company's home page, for a needs summary. Same rules as above: our own name, and only where robots.txt allows. */
+export async function readHomeText(domain: string): Promise<string | null> {
+  if (skipped(domain)) return null;
+  const origin = `https://${domain}`;
+  if (!robotsAllows((await get(`${origin}/robots.txt`, domain)) ?? "", "/")) return null;
+  const html = await get(`${origin}/`, domain);
+  if (!html) return null;
+  return html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim().slice(0, 4000) || null;
+}

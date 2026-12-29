@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Inbox, Mail, MessageCircle, RefreshCw, Search, Send, Settings2, Sparkles, type LucideIcon } from "lucide-react";
 import { checkMail, draftInboxReply, markRead, sendInboxReply, type InboxMessage, type InboxSettingsView, type Thread } from "@/lib/actions/inbox";
+import { setTicketStatus } from "@/lib/actions/work";
+import { TICKET_STATUSES, ticketStatus, type TicketStatus } from "@/lib/teamWork";
+
+const TICKET_LABELS: Record<TicketStatus, string> = { open: "Open", waiting: "Waiting on them", closed: "Closed" };
 import type { Channel } from "@/lib/inbox/types";
 import { cleanBody, preview, splitLinks, timeAgo } from "@/lib/inbox/text";
 import TemplatePicker from "@/components/admin/TemplatePicker";
@@ -44,7 +48,9 @@ function Bubble({ message }: { message: InboxMessage }) {
   );
 }
 
-export default function InboxPanel({ threads, settings, now }: { threads: Thread[]; settings: InboxSettingsView | null; now: number }) {
+export default function InboxPanel({ threads, settings, statuses, now }: { threads: Thread[]; settings: InboxSettingsView | null; statuses: Record<string, { status: TicketStatus; updated_at: string }>; now: number }) {
+  const [show, setShow] = useState<TicketStatus | "all">("all");
+  const statusOf = (t: Thread) => ticketStatus(statuses[t.key], t.messages.filter((m) => m.direction === "in").at(-1)?.created_at);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
@@ -64,7 +70,7 @@ export default function InboxPanel({ threads, settings, now }: { threads: Thread
 
   const unread = (t: Tab) => threads.reduce((sum, x) => sum + (t === "all" || x.channel === t ? x.unread : 0), 0);
   const words = query.trim().toLowerCase();
-  const shown = threads.filter((t) => (tab === "all" || t.channel === tab) && (!words || [t.name, t.thread, ...t.messages.flatMap((m) => [m.subject, m.body])].some((text) => text.toLowerCase().includes(words))));
+  const shown = threads.filter((t) => (tab === "all" || t.channel === tab) && (show === "all" || statusOf(t) === show) && (!words || [t.name, t.thread, ...t.messages.flatMap((m) => [m.subject, m.body])].some((text) => text.toLowerCase().includes(words))));
 
   const openThread = (t: Thread) => {
     setOpenKey(t.key);
@@ -106,8 +112,12 @@ export default function InboxPanel({ threads, settings, now }: { threads: Thread
       <Card className="grid overflow-hidden p-0 lg:h-[calc(100dvh-20rem)] lg:min-h-[34rem] lg:grid-cols-[23rem_1fr]">
         <div className={`min-h-0 min-w-0 flex-col lg:flex lg:border-r lg:border-gray-200 ${open ? "hidden" : "flex"}`}>
           <div className="relative border-b border-gray-200 p-3">
-            <Search size={16} className="pointer-events-none absolute left-7 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={16} className="pointer-events-none absolute left-7 top-6 text-gray-500" />
             <input type="search" name="inbox-search" autoComplete="off" data-1p-ignore data-lpignore="true" aria-label="Search messages" placeholder="Search messages" value={query} onChange={(e) => setQuery(e.target.value)} className={`${inputClass} rounded-full! pl-10!`} />
+            <select aria-label="Show by status" value={show} onChange={(e) => setShow(e.target.value as TicketStatus | "all")} className={`${inputClass} mt-2`}>
+              <option value="all">All statuses</option>
+              {TICKET_STATUSES.map((s) => <option key={s} value={s}>{TICKET_LABELS[s]}</option>)}
+            </select>
           </div>
           {shown.length === 0 && <p className="px-6 py-12 text-center text-sm text-gray-500">{words ? "No message matches this search." : tab === "all" ? "No messages yet." : `No ${CHANNELS[tab].label} messages yet.`}</p>}
           <ul className="admin-scroll-light flex-1 divide-y divide-gray-100 overflow-y-auto">
@@ -123,7 +133,7 @@ export default function InboxPanel({ threads, settings, now }: { threads: Thread
                         <time dateTime={last.created_at} suppressHydrationWarning className="shrink-0 text-xs text-gray-500">{timeAgo(last.created_at, now)}</time>
                       </span>
                       <span className={`mt-0.5 block truncate text-sm ${t.unread ? "text-gray-900" : "text-gray-600"}`}>{last.direction === "out" ? "You: " : ""}{preview(last.subject, last.body)}</span>
-                      <span className="mt-2 flex items-center gap-2"><ChannelBadge channel={t.channel} />{t.unread > 0 && <span className="text-xs font-semibold text-gray-900">{t.unread} new</span>}</span>
+                      <span className="mt-2 flex items-center gap-2"><ChannelBadge channel={t.channel} />{statusOf(t) !== "open" && <span className="text-xs text-gray-500">{TICKET_LABELS[statusOf(t)]}</span>}{t.unread > 0 && <span className="text-xs font-semibold text-gray-900">{t.unread} new</span>}</span>
                     </span>
                   </button>
                 </li>
@@ -141,6 +151,9 @@ export default function InboxPanel({ threads, settings, now }: { threads: Thread
                 <h2 className="truncate text-base font-semibold text-gray-900">{open.name}</h2>
                 {open.thread !== open.name && <p className="truncate text-sm text-gray-500">{open.thread}</p>}
               </div>
+              <select aria-label="Status of this conversation" value={statusOf(open)} disabled={isPending} onChange={(e) => { const value = e.target.value; run(async () => (await setTicketStatus(open.channel, open.thread, value)).error ?? null); }} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs text-gray-900">
+                {TICKET_STATUSES.map((s) => <option key={s} value={s}>{TICKET_LABELS[s]}</option>)}
+              </select>
               <ChannelBadge channel={open.channel} />
             </header>
             <div tabIndex={0} aria-label="Messages" className="admin-scroll-light flex max-h-[60dvh] flex-1 flex-col gap-4 overflow-y-auto px-4 py-5 sm:px-6 lg:max-h-none">

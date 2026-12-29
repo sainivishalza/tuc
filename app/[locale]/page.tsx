@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { jsonLdHtml } from "@/lib/jsonLd";
+import { savedFaqs } from "@/lib/faqStore";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
@@ -66,10 +67,12 @@ export default async function LocalePage({
 
   const jsonLd = getOrganizationJsonLd(dict.meta.description);
 
+  const own = await savedFaqs(locale);
+  const faqItems = own.length ? own : dict.faq.items;
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: dict.faq.items.map((item) => ({
+    mainEntity: faqItems.map((item) => ({
       "@type": "Question",
       name: item.q,
       acceptedAnswer: {
@@ -103,7 +106,7 @@ export default async function LocalePage({
         <LazyTestimonials dict={dict} testimonials={testimonials} />
         <LazyFreeTools dict={dict} />
         <LazyQuoteWizard dict={dict} />
-        <LazyFAQ dict={dict} />
+        <LazyFAQ dict={own.length ? { ...dict, faq: { ...dict.faq, items: own } } : dict} />
         <LazyContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />

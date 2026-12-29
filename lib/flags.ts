@@ -8,6 +8,7 @@ export const FLAGS = {
   whatsappUpdates: { title: "WhatsApp shipment updates", text: "Clients who ask for it in their portal also get status changes on WhatsApp. Needs the WhatsApp token and an approved template in Inbox settings." },
   trackingEmails: { title: "Emails about automatic tracking", text: "Clients get one email when new updates come in from DDU56 by themselves. Updates you type yourself always send their email, as before." },
   socialPosts: { title: "Planned social posts", text: "Posts you approved in Social posts go out at their time, only to the places switched on in Social agent: Facebook, Instagram, YouTube, Pinterest, TikTok or LinkedIn." },
+  metaLeadAds: { title: "Leads from Meta lead ads", text: "New forms from your Facebook and Instagram lead ads go to your task list. Needs the page token in Inbox settings and the leadgen webhook in your Meta app. Nothing is sent to the person." },
   watermark: { title: "Mark on product photos", text: "New product photos get a small theuniquechoice.com in the corner. Photos already uploaded stay as they are." },
 } as const;
 

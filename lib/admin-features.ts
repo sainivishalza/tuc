@@ -1,6 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Bug,
+  CalendarDays,
+  CircleHelp,
+  FolderKanban,
+  Rocket,
+  Shapes,
+  TrendingUp,
   Globe,
   MessageSquareText,
   Star,
@@ -50,13 +57,13 @@ export interface AdminFeature {
 
 /** The side menu, in order. A page that is in no group shows under Settings. */
 const GROUPS: [string, string[]][] = [
-  ["Today", ["team"]],
+  ["Today", ["team", "projects", "launch", "quality"]],
   ["Sales", ["tasks", "inbox", "deals", "quote-requests", "clients", "inquiries", "templates"]],
   ["Orders", ["shipments", "carriers"]],
   ["Suppliers", ["suppliers", "products", "sourcing-requests", "questions", "reviews", "agreement"]],
-  ["Marketing", ["agent", "social", "posts", "finder", "email", "newsletter"]],
-  ["Website", ["blog", "case-studies", "testimonials", "categories", "shipping-routes", "glossary"]],
-  ["Reports", ["finance", "analytics", "searches"]],
+  ["Marketing", ["agent", "social", "posts", "finder", "email", "newsletter", "calendar", "brand"]],
+  ["Website", ["blog", "case-studies", "testimonials", "categories", "shipping-routes", "glossary", "faq"]],
+  ["Reports", ["report", "finance", "analytics", "searches"]],
   ["Settings", ["switches", "ai", "theme", "staff", "security", "redirects", "system", "changes"]],
 ];
 
@@ -75,6 +82,55 @@ export function menuGroups(): { title: string; items: AdminFeature[] }[] {
  * the panel reads from.
  */
 export const adminFeatures: AdminFeature[] = [
+  {
+    title: "Projects",
+    description: "What you are working towards, with milestones.",
+    href: "/admin/projects",
+    status: "live",
+    icon: FolderKanban,
+  },
+  {
+    title: "Launch package",
+    description: "One request, a draft from every role for you to approve.",
+    href: "/admin/launch",
+    status: "live",
+    icon: Rocket,
+  },
+  {
+    title: "Bugs and testing",
+    description: "Faults written down, and what to test after a change.",
+    href: "/admin/quality",
+    status: "live",
+    icon: Bug,
+  },
+  {
+    title: "Content calendar",
+    description: "Posts, emails and milestones month by month.",
+    href: "/admin/calendar",
+    status: "live",
+    icon: CalendarDays,
+  },
+  {
+    title: "Brand board",
+    description: "Logo, colours and notes on the look and voice.",
+    href: "/admin/brand",
+    status: "live",
+    icon: Shapes,
+  },
+  {
+    title: "Home page questions",
+    description: "Your own questions and answers on the home page.",
+    href: "/admin/faq",
+    status: "live",
+    icon: CircleHelp,
+  },
+  {
+    title: "Sales report",
+    description: "Sales funnel and this week against last week.",
+    href: "/admin/report",
+    status: "live",
+    icon: TrendingUp,
+  },
   {
     title: "AI team",
     description: "What each helper has waiting for your approval today.",

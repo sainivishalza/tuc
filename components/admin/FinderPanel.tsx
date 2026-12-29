@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { findCompanies, saveSearchKey, type Found } from "@/lib/actions/finder";
+import NeedsSummary from "@/components/admin/NeedsSummary";
 import InquiryBox from "@/components/admin/InquiryBox";
 import { addEmailProspect } from "@/lib/actions/emailCampaigns";
 import { Button, Card, inputClass, labelClass } from "@/components/admin/ui";
@@ -74,6 +75,7 @@ export default function FinderPanel({ hasKey }: { hasKey: boolean }) {
               <Button size="sm" variant="secondary" disabled={isPending || !r.email || r.already} onClick={() => run(async () => { await addEmailProspect(r.email!, r.name, `${kind}: ${query} (${r.domain})`); setResults((all) => all!.map((x) => (x.domain === r.domain ? { ...x, already: true } : x))); })}>
                 {r.already ? "In the list" : "Add to prospects"}
               </Button>
+              <NeedsSummary domain={r.domain} />
               {r.email && <InquiryBox kind={kind === "client" ? "client" : "supplier"} company={r.name} email={r.email} product={what} />}
             </Card>
           ))}
