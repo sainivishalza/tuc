@@ -6,5 +6,5 @@ select v.slug, 'en', v.name,
        'We arrange air and sea shipping from China and Hong Kong to ' || v.phrase || '. The times shown are approximate. Tell us your product and city and we will confirm the route before you order.',
        'Approx. 40 days', 'Approx. 10 days', '', r.highlights, r.faq, 'published', now()
 from (values ('india', 'India', 'India'), ('south-africa', 'South Africa', 'South Africa'), ('united-arab-emirates', 'United Arab Emirates', 'the United Arab Emirates')) as v(slug, name, phrase)
-cross join (select '{}'::text[] as highlights, '[]'::jsonb as faq) r
+cross join (select '[]'::jsonb as highlights, '[]'::jsonb as faq) r
 where not exists (select 1 from public.shipping_routes s where s.slug = v.slug and s.locale = 'en');
