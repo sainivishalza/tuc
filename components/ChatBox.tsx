@@ -66,14 +66,14 @@ export default function ChatBox() {
   if (!enabled) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label={t("Ask us a question")} className="float-btn group fixed bottom-5 start-5 z-50 flex h-12 min-w-12 items-center justify-center rounded-full bg-brand-navy text-white shadow-lg shadow-black/20 ring-1 ring-white/30 sm:bottom-7 sm:start-7">
+      <button type="button" onClick={() => setOpen(true)} aria-label={t("Ask us a question")} className="float-btn group fixed bottom-5 end-[4.75rem] z-50 flex h-12 min-w-12 items-center justify-center rounded-full bg-brand-navy text-white shadow-lg shadow-black/20 ring-1 ring-white/30 sm:bottom-7 sm:end-[10.5rem]">
         <MessagesSquare size={22} strokeWidth={1.8} className="sm:group-hover:mx-3 sm:group-focus-visible:mx-3" />
         <span className="hidden pe-4 text-sm font-semibold sm:group-hover:inline sm:group-focus-visible:inline">{t("Ask us a question")}</span>
       </button>
     );
   }
   return (
-    <div role="dialog" aria-label={t("Chat")} onKeyDown={(e) => e.key === "Escape" && setOpen(false)} className="fixed bottom-4 start-4 end-4 z-[60] flex h-[28rem] max-h-[80vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:end-auto sm:w-96">
+    <div role="dialog" aria-label={t("Chat")} onKeyDown={(e) => e.key === "Escape" && setOpen(false)} className="fixed bottom-4 start-4 end-4 z-[60] sm:start-auto flex h-[28rem] max-h-[80vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:w-96">
       <div className="flex items-center justify-between bg-brand-navy px-4 py-3 text-white">
         <p className="text-sm font-semibold">{t("Ask The Unique Choice")}</p>
         <button type="button" onClick={() => setOpen(false)} aria-label={t("Close chat")} className="p-1"><X size={18} /></button>
