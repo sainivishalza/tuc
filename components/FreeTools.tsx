@@ -93,7 +93,7 @@ export default function FreeTools({ dict }: { dict: Dictionary }) {
                   aria-selected={isActive}
                   aria-controls={`panel-${tool.id}`}
                   onClick={() => setActive(tool.id)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-medium transition-all duration-200 ${
+                  className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-medium transition-all duration-200 ${
                     isActive
                       ? "border-accent bg-accent/10 text-accent"
                       : "border-border text-muted hover:border-accent/50"

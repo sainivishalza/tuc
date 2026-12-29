@@ -64,7 +64,7 @@ export default function Pricing({ dict }: { dict: Dictionary }) {
                   className={`mt-6 ${i === 1 ? "btn-primary" : "btn-secondary"}`}
                 >
                   <MessageCircle size={16} />
-                  {dict.pricing.cta}
+                  {dict.pricing.planCtas[i] ?? dict.pricing.cta}
                 </a>
               </div>
             </Reveal>

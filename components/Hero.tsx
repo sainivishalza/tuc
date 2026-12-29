@@ -49,7 +49,7 @@ export default function Hero({ dict, locale }: { dict: Dictionary; locale: Local
 
           <Link
             href={`/${locale}/track`}
-            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-white/60 underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white/60"
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-white/60 underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white/60"
           >
             <Truck size={14} />
             {dict.nav.trackShipment}

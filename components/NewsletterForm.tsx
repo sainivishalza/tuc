@@ -56,7 +56,7 @@ export default function NewsletterForm({ dict, locale }: { dict: Dictionary; loc
             aria-label={dict.newsletter.placeholder}
             placeholder={dict.newsletter.placeholder}
             required
-            className="w-full rounded border border-white/10 bg-white/5 py-2 ps-9 pe-3 text-sm text-white placeholder:text-white/30 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            className="min-h-11 w-full rounded border border-white/10 bg-white/5 py-2 ps-9 pe-3 text-sm text-white placeholder:text-white/30 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
         <button

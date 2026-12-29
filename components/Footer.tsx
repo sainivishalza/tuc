@@ -41,7 +41,7 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
         <div className="px-4 py-12 sm:px-6">
           <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-12 sm:grid-cols-[1.1fr_1fr_1fr_1fr] sm:gap-y-10">
             <div className="max-w-sm">
-              <Link href={`/${locale}`} className="flex items-center gap-2.5">
+              <Link href={`/${locale}`} className="flex min-h-11 items-center gap-2.5">
                 {theme.logo_url ? (
                   <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
                     <Image src={theme.logo_url} alt="" fill sizes="32px" className="object-contain" />
@@ -89,7 +89,7 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
               <h4 className="text-xs font-bold uppercase tracking-wider text-white/40">
                 {dict.footer.companyLabel}
               </h4>
-              <ul className="mt-3 flex flex-col gap-2 text-sm text-white/70">
+              <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm text-white/70 sm:flex sm:flex-col [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center sm:[&_a]:min-h-8">
                 <li>
                   <Link href={`/${locale}/about`} className="hover:text-white">
                     {dict.nav.about}
@@ -122,7 +122,7 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
               <h4 className="text-xs font-bold uppercase tracking-wider text-white/40">
                 {dict.footer.resourcesLabel}
               </h4>
-              <ul className="mt-3 flex flex-col gap-2 text-sm text-white/70">
+              <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm text-white/70 sm:flex sm:flex-col [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center sm:[&_a]:min-h-8">
                 <li>
                   <Link href={`/${locale}/guide`} className="hover:text-white">
                     {dict.guide.navLabel}
