@@ -6,7 +6,7 @@ import { AnimatedNumber } from "./AnimatedStats";
 
 export default function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   return (
-    <section className="gradient-hero-dark relative overflow-hidden px-4 pb-16 pt-14 text-white sm:px-6 sm:pt-20">
+    <section className="hero-section gradient-hero-dark relative overflow-hidden px-4 pb-16 pt-14 text-white sm:px-6 sm:pt-20">
       <span aria-hidden className="hero-glow" />
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         {/* Left column — kicker, headline, subhead, CTAs. Left-aligned and
@@ -76,7 +76,7 @@ export default function Hero({ dict, locale }: { dict: Dictionary; locale: Local
             <circle cx="410" cy="40" r="4.5" fill="var(--accent)" />
           </svg>
 
-          <div className="relative border border-white/10 bg-brand-blue/60 p-6 sm:p-7">
+          <div className="hero-panel relative border border-white/10 bg-brand-blue/60 p-6 sm:p-7">
             <p className="eyebrow text-xs text-white/50">{dict.extra.atAGlance}</p>
             <dl className="mt-4 flex flex-col divide-y divide-white/10">
               <Stat icon={<PackageCheck size={18} />} label={dict.hero.stat1Label}>
@@ -91,7 +91,7 @@ export default function Hero({ dict, locale }: { dict: Dictionary; locale: Local
             </dl>
 
             {/* China to your door: the gold marker travels the line. */}
-            <div className="mt-6 border-t border-white/10 pt-5">
+            <div className="hero-panel-route mt-6 border-t border-white/10 pt-5">
               <div aria-hidden className="relative h-4">
                 <span className="hero-route absolute inset-x-0 top-1/2" />
                 <span className="absolute start-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-white/70" />
@@ -120,7 +120,7 @@ function Stat({
   label: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+    <div className="hero-stat flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
       <div className="flex items-center gap-2">
         <span className="text-accent">{icon}</span>
         <dt className="kpi-label text-white/70">{label}</dt>
