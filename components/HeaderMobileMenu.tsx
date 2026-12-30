@@ -37,7 +37,7 @@ export default function HeaderMobileMenu({
   return (
     <>
       <button
-        className="flex items-center justify-center rounded p-2 text-foreground transition-colors hover:bg-surface-2 active:bg-border xl:hidden"
+        className="flex min-h-11 min-w-11 items-center justify-center rounded p-2 text-foreground transition-colors hover:bg-surface-2 active:bg-border xl:hidden"
         onClick={() => setOpen((v) => !v)}
         aria-label={dict.extra.menu}
         aria-expanded={open}

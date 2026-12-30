@@ -369,7 +369,7 @@ export default function ThemeSettingsForm({ initial }: { initial: SiteTheme }) {
           }}
         >
           <div
-            className="border border-gray-200 p-6 shadow-sm"
+            className="border border-gray-200 p-6"
             style={{ background: surfaceColor, borderRadius: CORNER_PREVIEW_REM[cornerStyle] }}
           >
             <p

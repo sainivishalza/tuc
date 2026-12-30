@@ -25,7 +25,7 @@ export default function CurrencySelector() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm text-foreground/80 transition hover:border-foreground/30 hover:text-foreground"
+        className="flex min-h-11 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm text-foreground/80 transition hover:border-foreground/30 hover:text-foreground"
         aria-haspopup="listbox"
         aria-expanded={open}
       >

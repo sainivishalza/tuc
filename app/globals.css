@@ -918,3 +918,13 @@ svg.icon-orb { stroke: #ffdf9e; }
 ::selection { background: rgb(229 169 78 / 0.35); }
 /* Arrows point the way the page reads. */
 [dir="rtl"] .lucide-arrow-right { scale: -1 1; }
+
+/* Every button answers a press, not only the two named button styles. */
+.site-shell button:active:not(:disabled) {
+  scale: 0.97;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-shell button:active:not(:disabled) {
+    scale: 1;
+  }
+}

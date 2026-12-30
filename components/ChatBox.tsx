@@ -66,7 +66,7 @@ export default function ChatBox() {
   if (!enabled) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label={t("Ask us a question")} title={t("Ask us a question")} className="fixed end-24 top-4 z-[55] flex h-9 w-9 items-center justify-center rounded-full bg-brand-navy text-white shadow-md shadow-black/20 ring-1 ring-white/30 sm:end-[6.5rem] xl:end-[calc(max(0px,(100%-80rem)/2)+1.5rem)] min-[88rem]:bottom-24 min-[88rem]:end-5 min-[88rem]:top-auto min-[88rem]:h-12 min-[88rem]:w-12">
+      <button type="button" onClick={() => setOpen(true)} aria-label={t("Ask us a question")} title={t("Ask us a question")} className="fixed end-[7.25rem] top-3 z-[55] flex h-11 w-11 items-center justify-center rounded-full bg-brand-navy text-white shadow-md shadow-black/20 ring-1 ring-white/30 sm:end-[7.25rem] xl:end-[calc(max(0px,(100%-80rem)/2)+1.5rem)] min-[88rem]:bottom-24 min-[88rem]:end-5 min-[88rem]:top-auto min-[88rem]:h-12 min-[88rem]:w-12">
         <MessagesSquare size={20} strokeWidth={1.8} />
       </button>
     );

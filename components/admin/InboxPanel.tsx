@@ -95,7 +95,7 @@ export default function InboxPanel({ threads, settings, statuses, now }: { threa
       />
       {connect && settings && <InboxSettingsCard settings={settings} onClose={() => setConnect(false)} />}
 
-      <div role="group" aria-label="Show messages from" className="admin-scroll-light relative flex max-w-full gap-1 self-start overflow-x-auto rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-sm shadow-gray-900/5">
+      <div role="group" aria-label="Show messages from" className="admin-scroll-light relative flex max-w-full gap-1 self-start overflow-x-auto rounded-2xl border border-gray-200/80 bg-white p-1.5 shadow-gray-900/5">
         {TABS.map((t) => {
           const Icon = t === "all" ? Inbox : CHANNELS[t].icon;
           const n = unread(t);

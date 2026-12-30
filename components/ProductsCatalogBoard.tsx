@@ -211,7 +211,7 @@ export default function ProductsCatalogBoard({
           aria-label={t.filterAllCategories}
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
+          className="min-h-11 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
         >
           <option value="">{t.filterAllCategories}</option>
           {categories.map((c) => (

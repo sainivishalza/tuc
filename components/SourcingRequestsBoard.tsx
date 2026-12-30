@@ -45,7 +45,7 @@ export default function SourcingRequestsBoard({
           aria-label={t.filterAll}
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
+          className="min-h-11 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
         >
           <option value="">{t.filterAll}</option>
           {categories.map((c) => (
@@ -58,7 +58,7 @@ export default function SourcingRequestsBoard({
           aria-label={`${t.typeProduct} / ${t.typeService} / ${t.typeOther}`}
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as SourcingRequestType | "")}
-          className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
+          className="min-h-11 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
         >
           <option value="">{t.typeProduct} / {t.typeService} / {t.typeOther}</option>
           <option value="product">{t.typeProduct}</option>

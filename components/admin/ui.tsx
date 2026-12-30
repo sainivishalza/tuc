@@ -322,7 +322,7 @@ export function KpiCard({
   href?: string;
   context?: string;
 }) {
-  const box = "flex items-center gap-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm shadow-gray-900/5";
+  const box = "flex items-center gap-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-gray-900/5";
   const content = (
     <>
       <RoundIcon icon={icon} tint={tint} size="lg" />
