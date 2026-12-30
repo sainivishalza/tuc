@@ -57,11 +57,11 @@ export default async function Header({
               // Fixed-size box regardless of the uploaded image's own
               // dimensions/aspect ratio — object-contain scales it to fit
               // without stretching or disturbing the header layout.
-              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-white">
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-white max-[24rem]:hidden">
                 <Image src={theme.logo_url} alt="" fill sizes="36px" className="object-contain" />
               </span>
             ) : (
-              <span className="flex h-9 w-9 items-center justify-center rounded bg-brand-navy font-display text-base font-semibold text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded bg-brand-navy font-display text-base font-semibold text-white max-[24rem]:hidden">
                 U
               </span>
             )}

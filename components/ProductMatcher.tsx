@@ -63,7 +63,7 @@ export default function ProductMatcher({ dict }: { dict: Dictionary }) {
             <button
               onClick={handleAnalyze}
               disabled={description.trim().length < 6 || analyzing}
-              className="btn-primary mt-4"
+              className="btn-primary mt-4 max-w-full whitespace-normal!"
             >
               {analyzing ? (
                 <>
