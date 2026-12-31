@@ -18,6 +18,7 @@ import LazyQuoteWizard from "@/components/LazyQuoteWizard";
 import LazyFAQ from "@/components/LazyFAQ";
 import LazyContactCTA from "@/components/LazyContactCTA";
 import Footer from "@/components/Footer";
+import QuoteSection from "@/components/QuoteSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { getApprovedTestimonials } from "@/lib/actions/testimonials";
 import { getOrganizationJsonLd } from "@/lib/organizationSchema";
@@ -108,6 +109,7 @@ export default async function LocalePage({
         <LazyFreeTools dict={dict} />
         <LazyQuoteWizard dict={dict} />
         <LazyFAQ dict={own.length ? { ...dict, faq: { ...dict.faq, items: own } } : dict} />
+        <QuoteSection dict={dict} locale={locale} />
         <LazyContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />

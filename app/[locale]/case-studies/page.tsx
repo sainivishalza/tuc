@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { getPublishedCaseStudies } from "@/lib/actions/caseStudies";
 import { localeAlternates } from "@/lib/hreflang";
+import { emptySections } from "@/lib/emptySections";
 import { ArrowRight } from "lucide-react";
 
 export function generateStaticParams() {
@@ -24,6 +25,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const dict = await getDictionary(locale);
   return {
+    ...((await emptySections(locale)).caseStudies ? { robots: { index: false, follow: true } } : {}),
     title: `${dict.caseStudies.title} — The Unique Choice`,
     description: dict.caseStudies.subtitle,
     alternates: localeAlternates(locale, "/case-studies"),

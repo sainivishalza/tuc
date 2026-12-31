@@ -1326,5 +1326,21 @@
     "tabs": "您的货件",
     "multiple": "要跟踪多个货件？",
     "signIn": "在客户门户中查看全部"
+  },
+  "quickQuote": {
+    "heading": "获取报价",
+    "intro": "告诉我们您需要什么，只需一分钟。",
+    "name": "您的姓名",
+    "contact": "邮箱或 WhatsApp 号码",
+    "product": "产品",
+    "quantity": "数量",
+    "country": "您的国家",
+    "photo": "照片（选填）",
+    "send": "发送请求",
+    "sending": "发送中…",
+    "thanks": "谢谢。我们会在 24 小时内回复。",
+    "contactError": "请输入邮箱，或带国家区号的 WhatsApp 号码。",
+    "failed": "发送失败。请重试，或在 WhatsApp 上联系我们。",
+    "getQuote": "获取报价"
   }
 }

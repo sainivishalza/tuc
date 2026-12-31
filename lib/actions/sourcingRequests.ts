@@ -79,7 +79,11 @@ export async function submitSourcingRequest(
   input: SourcingRequestFormInput,
   formData: FormData
 ): Promise<{ success: boolean; error?: string; id?: string }> {
-  const contact = readContact({ name: input.customer_name, email: input.customer_email, whatsapp: input.customer_whatsapp });
+  // An email address, or (from the short form) a WhatsApp number alone.
+  const phone = clip(input.customer_whatsapp, 40);
+  const contact =
+    readContact({ name: input.customer_name, email: input.customer_email, whatsapp: input.customer_whatsapp }) ??
+    (!clip(input.customer_email, 201) && clip(input.customer_name, 100) && phone.replace(/\D/g, "").length >= 7 ? { name: clip(input.customer_name, 100), email: "", whatsapp: phone } : null);
   if (!clip(input.title, 1) || !clip(input.description, 1) || !contact) {
     return { success: false, error: "Title, description, name, and email are required." };
   }
@@ -168,7 +172,7 @@ export async function submitSourcingRequest(
   await notifyNewSourcingRequest({
     title: input.title.trim(),
     customerName: input.customer_name.trim(),
-    customerEmail: input.customer_email.trim(),
+    customerEmail: input.customer_email.trim() || `WhatsApp ${input.customer_whatsapp.trim()}`,
   });
 
   revalidateSourcingPaths();

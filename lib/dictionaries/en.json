@@ -1326,5 +1326,21 @@
     "tabs": "Your shipments",
     "multiple": "Tracking multiple shipments?",
     "signIn": "See all of them in your client portal"
+  },
+  "quickQuote": {
+    "heading": "Get a quote",
+    "intro": "Tell us what you need. It takes a minute.",
+    "name": "Your name",
+    "contact": "Email or WhatsApp number",
+    "product": "Product",
+    "quantity": "Quantity",
+    "country": "Your country",
+    "photo": "Photo (optional)",
+    "send": "Send request",
+    "sending": "Sending…",
+    "thanks": "Thank you. We reply within 24 hours.",
+    "contactError": "Enter an email address or a WhatsApp number with country code.",
+    "failed": "That did not work. Please try again or message us on WhatsApp.",
+    "getQuote": "Get a quote"
   }
 }

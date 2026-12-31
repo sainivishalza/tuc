@@ -10,6 +10,7 @@ import { canSee } from "@/lib/ai/vision";
 import { inLanguage } from "@/lib/productText";
 import { flagOn } from "@/lib/flagStore";
 import { localeAlternates } from "@/lib/hreflang";
+import { emptySections } from "@/lib/emptySections";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -28,6 +29,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const dict = await getDictionary(locale);
   return {
+    ...((await emptySections(locale)).products ? { robots: { index: false, follow: true } } : {}),
     title: `${dict.products.catalog.title} — The Unique Choice`,
     description: dict.products.catalog.subtitle,
     alternates: { ...localeAlternates(locale, "/products"), types: { "application/rss+xml": "https://theuniquechoice.com/products.xml" } },

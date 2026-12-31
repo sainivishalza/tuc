@@ -62,7 +62,7 @@ export default function MetaPixel({ pixelId, lang }: { pixelId: string; lang: st
     setChoice(c);
   };
   return (
-    <div role="dialog" aria-label={w.ask} className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-xl flex-wrap items-center gap-3 rounded-2xl border bg-white p-4 text-sm text-gray-800 shadow-lg">
+    <div role="dialog" aria-label={w.ask} className="fixed inset-x-3 bottom-20 z-50 md:bottom-3 mx-auto flex max-w-xl flex-wrap items-center gap-3 rounded-2xl border bg-white p-4 text-sm text-gray-800 shadow-lg">
       <p className="min-w-0 flex-1">{w.ask}</p>
       <div className="flex gap-2">
         <button type="button" onClick={() => pick("no")} className="rounded-full border px-4 py-2">{w.no}</button>

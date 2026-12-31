@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import QuoteSection from "@/components/QuoteSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import SourcingRequestForm from "@/components/SourcingRequestForm";
 import { getAllCategories } from "@/lib/actions/sourcingRequests";
@@ -48,10 +49,15 @@ export default async function NewSourcingRequestPage({
           </div>
         </section>
 
+        <QuoteSection dict={dict} locale={locale} />
+
         <section className="px-4 pb-20 sm:px-6">
-          <div className="mx-auto max-w-2xl">
-            <SourcingRequestForm dict={dict} categories={categories} />
-          </div>
+          <details className="mx-auto max-w-2xl">
+            <summary className="flex min-h-11 cursor-pointer items-center justify-center text-sm font-medium underline">{t.title}</summary>
+            <div className="mt-4">
+              <SourcingRequestForm dict={dict} categories={categories} />
+            </div>
+          </details>
         </section>
       </main>
       <Footer dict={dict} locale={locale} />

@@ -100,7 +100,7 @@ export default function SourcingRequestsTable({ requests }: { requests: AdminSou
                     </td>
                     <td className="px-3 py-3">
                       <p className="text-gray-700">{r.customer_name}</p>
-                      <p className="text-xs text-gray-400">{r.customer_email}</p>
+                      <p className="text-xs text-gray-400">{r.customer_email || r.customer_whatsapp}</p>
                     </td>
                     <td className="px-3 py-3 text-gray-600">{r.category_name || "—"}</td>
                     <td className="px-3 py-3">

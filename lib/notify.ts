@@ -15,6 +15,7 @@ function trackingLink(trackingNumber: string): string {
  * or quota issue is at least discoverable — it still never throws or
  * surfaces to the admin/customer, since email is a best-effort side effect. */
 async function sendAndLog(params: { to: string; subject: string; html: string }): Promise<void> {
+  if (!params.to) return; // A request left with only a WhatsApp number has nobody to email.
   const result = await sendEmail(params);
   if (!result.ok) {
     console.error(`[notify] an email could not be sent: ${result.message}`);

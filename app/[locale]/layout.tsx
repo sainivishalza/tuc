@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import RootShell from "@/components/RootShell";
-import { locales } from "@/lib/i18n";
+import { locales, getDictionary, type Locale } from "@/lib/i18n";
+import StickyQuoteBar from "@/components/StickyQuoteBar";
 import ChatBox from "@/components/ChatBox";
 import MetaPixel from "@/components/MetaPixel";
 import { pixelFor } from "@/lib/socialStore";
@@ -17,7 +18,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   // Any one-word address lands here; without this it showed the home page with a 200.
   if (!(locales as readonly string[]).includes(locale)) notFound();
-  const pixel = await pixelFor();
+  const [pixel, dict] = await Promise.all([pixelFor(), getDictionary(locale as Locale)]);
   return (
     <RootShell lang={locale}>
       {/* Marks the public marketing site specifically — scopes the global
@@ -26,6 +27,7 @@ export default async function LocaleLayout({
       <div className="site-shell">
         {children}
         <ChatBox />
+        <StickyQuoteBar locale={locale} quote={dict.quickQuote.getQuote} message={dict.contact.whatsappMessage} />
         {pixel && <MetaPixel pixelId={pixel} lang={locale} />}
       </div>
     </RootShell>

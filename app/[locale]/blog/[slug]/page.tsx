@@ -7,6 +7,7 @@ import { ArrowLeft, Clock, User } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import QuoteSection from "@/components/QuoteSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import LazyContactCTA from "@/components/LazyContactCTA";
 import { getPublishedPost, getAllPublishedSlugs } from "@/lib/actions/blogPosts";
@@ -270,6 +271,7 @@ export default async function BlogPostPage({
           </div>
         </section>
 
+        <QuoteSection dict={dict} locale={locale} />
         <LazyContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />

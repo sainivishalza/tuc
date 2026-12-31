@@ -65,7 +65,7 @@ export async function sendSourcingRequestFollowUps(): Promise<number> {
   if (error || !candidates || candidates.length === 0) return 0;
 
   const interestedIds = new Set((interests ?? []).map((i) => i.sourcing_request_id as string));
-  const uninterested = candidates.filter((r) => !interestedIds.has(r.id));
+  const uninterested = candidates.filter((r) => r.customer_email && !interestedIds.has(r.id));
   if (uninterested.length === 0) return 0;
 
   let sent = 0;

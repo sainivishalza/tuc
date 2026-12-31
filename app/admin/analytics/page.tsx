@@ -1,6 +1,6 @@
 import { Eye, MousePointerClick, BarChart3, Users, Compass } from "lucide-react";
 import { requireAdminPage } from "@/lib/adminAuth";
-import { getAnalyticsSummary } from "@/lib/actions/analytics";
+import { getAnalyticsSummary, getEnquiriesByPage } from "@/lib/actions/analytics";
 import AdminShell from "@/components/admin/AdminShell";
 import { PageHeader, Card, EmptyState, Badge } from "@/components/admin/ui";
 
@@ -47,6 +47,7 @@ export default async function AnalyticsAdminPage() {
   await requireAdminPage();
   const { total, pageViews, ctaClicks, sources, uniqueSessions, organicSessions, recentEvents } =
     await getAnalyticsSummary();
+  const enquiries = (await getEnquiriesByPage()).slice(0, 25);
 
   const topPages = Object.entries(pageViews).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const topCtas = Object.entries(ctaClicks).sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -73,6 +74,32 @@ export default async function AnalyticsAdminPage() {
         <StatCard icon={BarChart3} label="Unique Paths" value={Object.keys(pageViews).length} />
         <StatCard icon={MousePointerClick} label="CTA Clicks" value={totalCtaClicks} />
       </div>
+
+      <Card>
+        <h2 className="mb-4 font-admin-display text-sm font-semibold text-gray-500">Enquiries by page: forms sent and WhatsApp presses</h2>
+        {enquiries.length === 0 ? (
+          <p className="text-sm text-gray-500">None yet.</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-gray-500">
+                <th className="py-1">Page</th>
+                <th className="w-20 py-1 text-right">Forms</th>
+                <th className="w-24 py-1 text-right">WhatsApp</th>
+              </tr>
+            </thead>
+            <tbody>
+              {enquiries.map((row) => (
+                <tr key={row.path} className="border-t border-gray-100">
+                  <td className="break-all py-1.5 text-gray-700">{row.path}</td>
+                  <td className="py-1.5 text-right font-semibold">{row.forms}</td>
+                  <td className="py-1.5 text-right font-semibold">{row.whatsapp}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Card>
 
       {topSources.length > 0 && (
         <Card>

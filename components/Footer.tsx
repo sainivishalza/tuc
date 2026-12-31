@@ -6,9 +6,10 @@ import { getSiteTheme } from "@/lib/actions/theme";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { whatsappLink } from "@/lib/whatsapp";
 import NewsletterForm from "./NewsletterForm";
+import { emptySections } from "@/lib/emptySections";
 
 export default async function Footer({ dict, locale }: { dict: Dictionary; locale: Locale }) {
-  const theme = await getSiteTheme();
+  const [theme, empty] = await Promise.all([getSiteTheme(), emptySections(locale)]);
   const year = new Date().getFullYear();
 
   return (
@@ -129,10 +130,17 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
                   </Link>
                 </li>
                 <li>
+                  <Link href={`/${locale}/sourcing-requests/new#quote`} className="hover:text-white">
+                    {dict.quickQuote.getQuote}
+                  </Link>
+                </li>
+                {!empty.caseStudies && (
+                <li>
                   <Link href={`/${locale}/case-studies`} className="hover:text-white">
                     {dict.caseStudies.title}
                   </Link>
                 </li>
+                )}
                 <li>
                   <Link href={`/${locale}/blog`} className="hover:text-white">
                     {dict.nav.blog}

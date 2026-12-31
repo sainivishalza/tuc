@@ -4,6 +4,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
 import { classifySource } from "@/lib/trafficSource";
 import type { AnalyticsEvent } from "@/lib/supabase/types";
+import { FORM_EVENTS, enquiriesByPage } from "@/lib/enquiryCounts";
 
 const MAX_EVENTS = 5000;
 
@@ -68,4 +69,16 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
     organicSessions,
     recentEvents: events.slice(0, 20),
   };
+}
+
+/** Form sends and WhatsApp presses for each page. Paths only, nothing about who. */
+export async function getEnquiriesByPage(): Promise<{ path: string; forms: number; whatsapp: number }[]> {
+  await requireAdminAction();
+  const { data } = await getSupabaseAdminClient()
+    .from("analytics_events")
+    .select("path, cta_id")
+    .in("cta_id", [...FORM_EVENTS, "WhatsApp"])
+    .order("created_at", { ascending: false })
+    .limit(MAX_EVENTS);
+  return enquiriesByPage((data ?? []) as { path: string; cta_id: string }[]);
 }

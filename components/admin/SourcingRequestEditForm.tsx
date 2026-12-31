@@ -163,7 +163,7 @@ export default function SourcingRequestEditForm({
           </div>
           <div>
             <label className={labelClass}>Customer email *</label>
-            <input type="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} required className={inputClass} />
+            <input type="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>Customer WhatsApp</label>

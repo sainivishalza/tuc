@@ -6,6 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import QuoteSection from "@/components/QuoteSection";
+import { retailMessage, retailPage, retailSlugs } from "@/lib/retailPages";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import LazyContactCTA from "@/components/LazyContactCTA";
 import { getPublishedCategory, getAllPublishedCategorySlugs } from "@/lib/actions/categoryPages";
@@ -14,7 +16,7 @@ import { localeAlternates } from "@/lib/hreflang";
 
 export async function generateStaticParams() {
   const slugs = await getAllPublishedCategorySlugs();
-  return slugs.map(({ locale, slug }) => ({ locale, slug }));
+  return [...slugs.map(({ locale, slug }) => ({ locale, slug })), ...retailSlugs.map((slug) => ({ locale: "en", slug }))];
 }
 
 // Fallback safety net — admin publish/edit actions trigger on-demand
@@ -27,7 +29,7 @@ export async function generateMetadata({
   params: Promise<{ locale: Locale; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const category = await getPublishedCategory(locale, slug);
+  const category = (await getPublishedCategory(locale, slug)) ?? retailPage(slug);
   if (!category) return {};
   return {
     title: `${category.name} — The Unique Choice`,
@@ -48,7 +50,7 @@ export default async function CategoryPage({
 }) {
   const { locale, slug } = await params;
   const dict = await getDictionary(locale);
-  const category = await getPublishedCategory(locale, slug);
+  const category = (await getPublishedCategory(locale, slug)) ?? retailPage(slug);
 
   if (!category) notFound();
 
@@ -184,10 +186,20 @@ export default async function CategoryPage({
           </section>
         )}
 
+        {slug === "electronics-gadgets" && (
+          <nav className="px-4 py-4 sm:px-6">
+            <ul className="mx-auto flex max-w-3xl flex-wrap gap-2">
+              {retailSlugs.map((s) => (
+                <li key={s}><Link href={`/${locale}/sourcing/${s}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium">{retailPage(s)!.name}</Link></li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <QuoteSection dict={dict} locale={locale} category={category.name} message={retailMessage(slug) ?? `Hi! I want a quote for ${category.name}.`} />
         <LazyContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
-      <WhatsAppFloat message={dict.contact.whatsappMessage} />
+      <WhatsAppFloat message={retailMessage(slug) ?? dict.contact.whatsappMessage} />
     </>
   );
 }

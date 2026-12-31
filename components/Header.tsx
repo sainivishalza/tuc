@@ -7,6 +7,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 import { whatsappLink } from "@/lib/whatsapp";
+import { emptySections } from "@/lib/emptySections";
 import { MessageCircle } from "lucide-react";
 
 export default async function Header({
@@ -16,7 +17,8 @@ export default async function Header({
   dict: Dictionary;
   locale: Locale;
 }) {
-  const theme = await getSiteTheme();
+  const [theme, empty] = await Promise.all([getSiteTheme(), emptySections(locale)]);
+  const quoteLink = { href: `/${locale}/sourcing-requests/new#quote`, label: dict.quickQuote.getQuote };
 
   // These words are longer and push the row past the page edge.
   const longWords = locale === "ru" || locale === "hi" || locale === "ar";
@@ -36,9 +38,10 @@ export default async function Header({
   const moreLinks = [
     ...(longWords ? [whyUs] : []),
     { href: `/${locale}/sourcing`, label: dict.categories.title },
-    { href: `/${locale}/products`, label: dict.products.navLabel },
+    quoteLink,
+    ...(empty.products ? [] : [{ href: `/${locale}/products`, label: dict.products.navLabel }]),
     { href: `/${locale}/sourcing-requests`, label: dict.sourcingRequests.navLabel },
-    { href: `/${locale}/case-studies`, label: dict.caseStudies.title },
+    ...(empty.caseStudies ? [] : [{ href: `/${locale}/case-studies`, label: dict.caseStudies.title }]),
     { href: `/${locale}/track`, label: dict.nav.trackShipment },
   ];
   // Kept out of the primary nav row — an account link reads as a
@@ -85,6 +88,9 @@ export default async function Header({
           </nav>
 
           <div className="hidden shrink-0 items-center gap-2 xl:flex min-[88rem]:gap-4">
+            <a href={quoteLink.href} className={`${longWords ? "hidden min-[96rem]:inline-flex" : "inline-flex"} min-h-11 items-center whitespace-nowrap text-[13px] font-semibold text-accent-ink underline-offset-4 hover:underline`}>
+              {quoteLink.label}
+            </a>
             <a
               href={accountLink.href}
               className="group relative whitespace-nowrap text-[13px] font-medium text-foreground/70 transition hover:text-foreground"

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { CheckCircle, MessageCircle, Send, Upload } from "lucide-react";
 import { submitSourcingRequest } from "@/lib/actions/sourcingRequests";
 import { whatsappLink } from "@/lib/whatsapp";
+import { trackCtaClick } from "@/lib/analytics";
 import type { Dictionary } from "@/lib/i18n";
 import type { SourcingCategory, SourcingRequestType } from "@/lib/supabase/types";
 import TurnstileWidget from "./TurnstileWidget";
@@ -86,6 +87,7 @@ export default function SourcingRequestForm({
       setError(result.error ?? "Something went wrong.");
       return;
     }
+    trackCtaClick("Sourcing Request Submit", window.location.pathname);
     setSubmitted(true);
   }
 

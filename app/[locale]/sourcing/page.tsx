@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { retailPagesList } from "@/lib/retailPages";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { getPublishedCategories } from "@/lib/actions/categoryPages";
 import { localeAlternates } from "@/lib/hreflang";
@@ -81,6 +82,22 @@ export default async function SourcingIndexPage({
         <LazyOrderTimingPlanner dict={dict} locale={locale} />
         <LazyPaymentSchedulePlanner dict={dict} locale={locale} />
         <DocumentChecklist dict={dict} locale={locale} />
+
+        <section className="px-4 pb-10 sm:px-6">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="font-display text-xl font-semibold">For retailers</h2>
+            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {retailPagesList().map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/${locale}/sourcing/${p.slug}`} className="glass-strong flex h-full min-h-11 flex-col gap-1 rounded-2xl p-5">
+                    <span className="font-display font-semibold">{p.name}</span>
+                    <span className="text-sm text-muted">{p.tagline}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         <section className="px-4 pb-20 sm:px-6">
           <div className="mx-auto max-w-3xl">

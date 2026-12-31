@@ -6,6 +6,7 @@ import { ArrowLeft, Ship, Plane, Zap } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import QuoteSection from "@/components/QuoteSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import LazyContactCTA from "@/components/LazyContactCTA";
 import { getPublishedRoute, getAllPublishedRouteSlugs } from "@/lib/actions/shippingRoutes";
@@ -136,16 +137,20 @@ export default async function ShippingRoutePage({
         <section className="px-4 pb-6 sm:px-6">
           <div className="mx-auto max-w-3xl">
             <div className={`grid grid-cols-1 gap-4 ${route.express_transit ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+              {route.sea_transit && (
               <div className="glass-strong flex flex-col items-center gap-2 rounded-2xl p-5 text-center">
                 <Ship size={20} className="text-accent" />
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">{dict.shipping.seaLabel}</p>
                 <p className="font-display text-lg font-bold">{route.sea_transit}</p>
               </div>
+              )}
+              {route.air_transit && (
               <div className="glass-strong flex flex-col items-center gap-2 rounded-2xl p-5 text-center">
                 <Plane size={20} className="text-accent" />
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">{dict.shipping.airLabel}</p>
                 <p className="font-display text-lg font-bold">{route.air_transit}</p>
               </div>
+              )}
               {route.express_transit && (
               <div className="glass-strong flex flex-col items-center gap-2 rounded-2xl p-5 text-center">
                 <Zap size={20} className="text-accent" />
@@ -208,6 +213,17 @@ export default async function ShippingRoutePage({
           </section>
         )}
 
+        {["united-kingdom", "canada", "south-africa", "philippines"].includes(slug) && (
+          <section className="px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-3xl">
+              <h2 className="font-display text-xl font-semibold sm:text-2xl">For retailers</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+                Buying for a shop in {route.destination_name}? Send us the products and quantities. We look for factories, check the goods before they ship and can send mixed orders together. See <Link href={`/${locale}/sourcing`} className="underline">what we source for retailers</Link>.
+              </p>
+            </div>
+          </section>
+        )}
+        <QuoteSection dict={dict} locale={locale} message={`Hi! I want a quote for shipping to ${route.destination_name}.`} />
         <LazyContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
