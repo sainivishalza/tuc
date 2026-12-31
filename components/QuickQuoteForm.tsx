@@ -30,6 +30,7 @@ export default function QuickQuoteForm({ t, category }: { t: Dictionary["quickQu
     const contact = splitContact(text("contact"));
     if (!contact) return setError(t.contactError);
     data.set("turnstileToken", token);
+    data.set("quoteForm", "1");
     setBusy(true);
     try {
       const result = await submitSourcingRequest(

@@ -332,6 +332,7 @@ export async function notifyNewSourcingRequest(params: {
   title: string;
   customerName: string;
   customerEmail: string;
+  privateQuote?: boolean;
 }): Promise<void> {
   const to = process.env.LEAD_NOTIFICATION_EMAIL;
   if (!to) {
@@ -342,18 +343,18 @@ export async function notifyNewSourcingRequest(params: {
   const html = `
     <div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; color: #0f1c17;">
       <p style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #059669; margin: 0 0 12px;">
-        The Unique Choice — New Sourcing Request
+        The Unique Choice — New ${params.privateQuote ? "Quote Enquiry" : "Sourcing Request"}
       </p>
       <h1 style="font-size: 20px; margin: 0 0 16px;">${escapeHtml(params.title)}</h1>
       <p style="font-size: 14px; margin: 0 0 8px;"><strong>From:</strong> ${escapeHtml(params.customerName)} (${escapeHtml(params.customerEmail)})</p>
-      <p style="font-size: 14px; margin: 12px 0 0;">Nothing shows on the public board until you review and approve it.</p>
+      <p style="font-size: 14px; margin: 12px 0 0;">${params.privateQuote ? "Private quote request. It never goes on the public board. The customer was told we reply within 24 hours." : "Nothing shows on the public board until you review and approve it."}</p>
       <a href="${SITE_URL}/admin/sourcing-requests" style="display: inline-block; margin-top: 20px; background: #059669; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 12px 24px; border-radius: 999px;">
         Review in admin panel
       </a>
     </div>
   `;
 
-  await sendAndLog({ to, subject: `New sourcing request: ${params.title}`, html });
+  await sendAndLog({ to, subject: `New ${params.privateQuote ? "quote enquiry" : "sourcing request"}: ${params.title}`, html });
 }
 
 /** Best-effort — never throws. Sent to every supplier whose category

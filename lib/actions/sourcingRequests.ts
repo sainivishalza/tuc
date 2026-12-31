@@ -160,7 +160,8 @@ export async function submitSourcingRequest(
       description_ru: translation.description_ru,
       translation_status: translation.status,
       status: "pending",
-      source: "direct",
+      // The short quote form asks for a price, not for a public post.
+      source: formData.get("quoteForm") ? "quote_form" : "direct",
     })
     .select("id")
     .single();
@@ -173,6 +174,7 @@ export async function submitSourcingRequest(
     title: input.title.trim(),
     customerName: input.customer_name.trim(),
     customerEmail: input.customer_email.trim() || `WhatsApp ${input.customer_whatsapp.trim()}`,
+    privateQuote: Boolean(formData.get("quoteForm")),
   });
 
   revalidateSourcingPaths();
@@ -509,7 +511,10 @@ export async function updateSourcingRequest(id: string, input: SourcingRequestEd
   }
 
   const supabase = getSupabaseAdminClient();
-  const { data: existing } = await supabase.from("sourcing_requests").select("status, category_id").eq("id", id).maybeSingle();
+  const { data: existing } = await supabase.from("sourcing_requests").select("status, category_id, source").eq("id", id).maybeSingle();
+  if (existing?.source === "quote_form" && input.status === "approved") {
+    throw new Error("A quote enquiry is private and cannot go on the public board.");
+  }
 
   const update: Record<string, unknown> = {
     title: input.title.trim(),
@@ -617,8 +622,9 @@ export async function pushToSuppliers(requestId: string, supplierIds: string[]):
   if (supplierIds.length === 0) return;
   const supabase = getSupabaseAdminClient();
 
-  const { data: request } = await supabase.from("sourcing_requests").select("title, description").eq("id", requestId).single();
+  const { data: request } = await supabase.from("sourcing_requests").select("title, description, source").eq("id", requestId).single();
   if (!request) throw new Error("Sourcing request not found.");
+  if (request.source === "quote_form") throw new Error("A quote enquiry is private and is not sent to suppliers.");
 
   const { data: suppliers } = await supabase.from("suppliers").select("id, email").in("id", supplierIds);
   if (!suppliers || suppliers.length === 0) return;

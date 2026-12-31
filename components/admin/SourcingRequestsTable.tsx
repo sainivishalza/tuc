@@ -105,6 +105,7 @@ export default function SourcingRequestsTable({ requests }: { requests: AdminSou
                     <td className="px-3 py-3 text-gray-600">{r.category_name || "—"}</td>
                     <td className="px-3 py-3">
                       <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                      {r.source === "quote_form" && <p className="mt-1 text-xs font-medium text-gray-500">Quote enquiry (private)</p>}
                     </td>
                     <td className="px-3 py-3 text-gray-600">{r.interest_count} supplier{r.interest_count === 1 ? "" : "s"}</td>
                     <td className="whitespace-nowrap px-3 py-3 text-gray-500">{new Date(r.created_at).toLocaleDateString()}</td>

@@ -1170,8 +1170,9 @@
     },
     "form": {
       "badge": "Post a Requirement",
-      "title": "Tell suppliers what you need",
-      "subtitle": "Describe your product or service requirement — our verified suppliers can see it and reach out to you directly. No account needed.",
+      "title": "Tell us what you need",
+      "subtitle": "Send the short form and our team replies within 24 hours. No account needed.",
+      "boardSummary": "Or post it on our supplier board (we review it first)",
       "titleLabel": "Title",
       "titlePlaceholder": "e.g. 5,000 units of custom silicone phone cases",
       "descriptionLabel": "Description",

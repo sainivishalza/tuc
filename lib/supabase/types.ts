@@ -93,7 +93,7 @@ export interface SourcingCategory {
 
 export type SourcingRequestType = "product" | "service" | "other";
 export type SourcingRequestStatus = "pending" | "approved" | "rejected" | "closed";
-export type SourcingRequestSource = "direct" | "promoted_from_quote";
+export type SourcingRequestSource = "direct" | "promoted_from_quote" | "quote_form";
 export type TranslationStatus = "pending" | "done" | "failed" | "skipped";
 
 export interface SourcingRequest {

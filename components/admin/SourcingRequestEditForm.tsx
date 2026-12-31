@@ -224,12 +224,14 @@ export default function SourcingRequestEditForm({
           <label className={labelClass}>Status</label>
           <select value={status} onChange={(e) => setStatus(e.target.value as SourcingRequestStatus)} className={inputClass}>
             <option value="pending">Pending review</option>
-            <option value="approved">Approved — visible on public board</option>
+            {request.source !== "quote_form" && <option value="approved">Approved — visible on public board</option>}
             <option value="rejected">Rejected</option>
             <option value="closed">Closed</option>
           </select>
           <p className="mt-1.5 text-xs text-gray-400">
-            Approving for the first time emails every approved supplier whose category matches this request.
+            {request.source === "quote_form"
+              ? "Quote enquiry: private. It cannot be put on the public board or sent to suppliers."
+              : "Approving for the first time emails every approved supplier whose category matches this request."}
           </p>
         </div>
 

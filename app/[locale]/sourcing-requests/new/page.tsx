@@ -53,7 +53,7 @@ export default async function NewSourcingRequestPage({
 
         <section className="px-4 pb-20 sm:px-6">
           <details className="mx-auto max-w-2xl">
-            <summary className="flex min-h-11 cursor-pointer items-center justify-center text-sm font-medium underline">{t.title}</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center justify-center text-sm font-medium underline">{t.boardSummary}</summary>
             <div className="mt-4">
               <SourcingRequestForm dict={dict} categories={categories} />
             </div>
