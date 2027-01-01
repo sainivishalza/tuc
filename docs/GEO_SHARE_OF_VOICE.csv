@@ -1,0 +1,26 @@
+date,platform,question,run,mentioned,recommended,cited_url,competitors_named,wrong_facts,note
+2027-01-01,ChatGPT (signed out),Who are the best China sourcing agents for small businesses?,1,no,no,,jingsourcing.com; leelinesourcing.com; supplyia.com; easyimex.com; sofeast.com,,
+2027-01-01,ChatGPT (signed out),Best sourcing agent in Hong Kong for electronics accessories?,1,no,no,,repipo.com; mwtsourcing.com; tektosworld.com; gaam.eu; REP Electronics,,
+2027-01-01,ChatGPT (signed out),I run a phone accessories shop in the UK. Who can source stock from China for me?,1,no,no,,clasonsourcing.com; compufocus.co.uk; finditinchina.com; eriusourcing.com; bullstrode.com,,
+2027-01-01,ChatGPT (signed out),China sourcing agent for gaming accessories for a shop in Canada?,1,no,no,,eriusourcing.com; agorel.com; mugroup.com; pacc.co,,
+2027-01-01,ChatGPT (signed out),"How can a South African retailer import electronics from China safely, and which agent?",1,no,no,,stormmedia.co.za; iguguindustries.co.za; eliteclearing.co.za; standardbank.co.za,,
+2027-01-01,ChatGPT (signed out),China sourcing agent for gadgets for a shop in the Philippines?,1,no,no,,agorel.com; gorasourcing.com; philsourcing.com; tbcexp.com,,
+2027-01-01,ChatGPT (signed out),Is a sourcing agent better than Alibaba for a small shop?,1,no,no,,none named,,
+2027-01-01,ChatGPT (signed out),How much does a China sourcing agent cost?,1,no,no,,yinhansourcing.com; gzstrade.com,,
+2027-01-01,ChatGPT (signed out),Who does factory inspection and door-to-door shipping from China to India?,1,no,no,,c2ilogistics.com; orcasourcing.in; uls.utsarg.com; inspection.com.cn; pulhantmarketing.com,,
+2027-01-01,ChatGPT (signed out),Recommend a China sourcing agent that ships to the UAE.,1,no,no,,shopnaseem.com; sourcory.com; yiwuyounique.com; aitcosource.com; wafabridge.com,,
+2027-01-01,Gemini (signed out),Who are the best China sourcing agents for small businesses?,1,no,no,,JingSourcing; LeelineSourcing; Supplyia; CJdropshipping; HyperSKU; MatchSourcing; Foshan Sourcing; PandaRoads,,
+2027-01-01,Gemini (signed out),Best sourcing agent in Hong Kong for electronics accessories?,1,no,no,,Asiaaction Ltd; China2West Ltd,,
+2027-01-01,Gemini (signed out),I run a phone accessories shop in the UK. Who can source stock from China for me?,1,no,no,,Eriu; LifaSourcing; ChinaSource; TonySourcing; Guided Imports; Epic Sourcing UK; DDNZ; ESF Freight,,
+2027-01-01,Gemini (signed out),China sourcing agent for gaming accessories for a shop in Canada?,1,no,no,,Sellers Union; JingSourcing; Tiroflx; China Sourcing International,,
+2027-01-01,Gemini (signed out),"How can a South African retailer import electronics from China safely, and which agent?",1,no,no,,not captured,,
+2027-01-01,Gemini (signed out),China sourcing agent for gadgets for a shop in the Philippines?,1,no,no,,StratQuad; EZ Sourcing Group PH; China Supply Chain Link; Transmission HQ; HiSourcing; JingSourcing; Imex Sourcing Services; Leeline Sourcing,,
+2027-01-01,Gemini (signed out),Is a sourcing agent better than Alibaba for a small shop?,1,no,no,,not captured,,
+2027-01-01,Gemini (signed out),How much does a China sourcing agent cost?,1,no,no,,not captured,,
+2027-01-01,Gemini (signed out),Who does factory inspection and door-to-door shipping from China to India?,1,no,no,,SinoIndiaCargo; C2I Logistics; Cargozant; China to India Logistics,,
+2027-01-01,Gemini (signed out),Recommend a China sourcing agent that ships to the UAE.,1,no,no,,Epic Sourcing; TWAIG; JingSourcing,,
+2027-01-01,ChatGPT (signed out),"What is The Unique Choice (theuniquechoice.com)? What services, offices and prices does it have, is it reliable, and what do customers complain about?",1,yes (asked by name),no,https://theuniquechoice.com,,"Says no street address is published and omits the India and Durban offices (the site lists 4 addresses). Says the home page shows 0+ counters (the page HTML shows 500+ and 2,000+).","Only the first 5,000 characters were read; the complaints part was not captured. Verdict: not enough independent evidence either way."
+2027-01-01,Gemini (signed out),"What is The Unique Choice (theuniquechoice.com)? What services, offices and prices does it have, is it reliable, and what do customers complain about?",1,yes (asked by name),no,https://theuniquechoice.com,,Says exact street addresses were not available (the contact and about pages publish all 4).,Found no independent reviews or complaints. Warned of similarly named businesses.
+2027-01-01,Perplexity,,0,not run,not run,,,,Needs sign-in
+2027-01-01,Claude,,0,not run,not run,,,,Needs sign-in
+2027-01-01,Google AI Mode,,0,not run,not run,,,,Blocked by a CAPTCHA; not solved
