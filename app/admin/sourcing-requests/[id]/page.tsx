@@ -36,6 +36,8 @@ export default async function EditSourcingRequestPage({
       <BackLink href="/admin/sourcing-requests">Sourcing Requests</BackLink>
       <PageHeader title={request.title} />
 
+      {request.heard_from && <p className="text-sm text-gray-600">Heard about us: <span className="font-semibold text-gray-900">{request.heard_from}</span></p>}
+
       <Card className="max-w-3xl">
         <SourcingRequestEditForm
           request={request}

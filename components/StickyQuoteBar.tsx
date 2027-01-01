@@ -26,7 +26,7 @@ export default function StickyQuoteBar({ locale, quote, message }: { locale: str
           <FileText size={16} />
           {quote}
         </a>
-        <a href={whatsappLink(prefill)} target="_blank" rel="noopener noreferrer" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#128C7E] text-sm font-semibold text-white">
+        <a href={whatsappLink(prefill)} target="_blank" rel="noopener noreferrer" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#0F7A6D] text-sm font-semibold text-white">
           <MessageCircle size={16} />
           WhatsApp
         </a>

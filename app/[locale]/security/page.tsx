@@ -5,7 +5,7 @@ import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import LazyContactCTA from "@/components/LazyContactCTA";
+import ContactCTA from "@/components/ContactCTA";
 import { getOrganizationJsonLd } from "@/lib/organizationSchema";
 import { localeAlternates } from "@/lib/hreflang";
 import {
@@ -178,7 +178,7 @@ export default async function SecurityPage({
           </div>
         </section>
 
-        <LazyContactCTA dict={dict} />
+        <ContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />

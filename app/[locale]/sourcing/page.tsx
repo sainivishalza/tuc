@@ -1,3 +1,4 @@
+import { EN_TITLES } from "@/lib/seoTitles";
 import type { Metadata } from "next";
 import { jsonLdHtml } from "@/lib/jsonLd";
 import Link from "next/link";
@@ -29,7 +30,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const dict = await getDictionary(locale);
   return {
-    title: `${dict.categories.title} — The Unique Choice`,
+    title: locale === "en" ? EN_TITLES.sourcing : `${dict.categories.title} — The Unique Choice`,
     description: dict.categories.subtitle,
     alternates: localeAlternates(locale, "/sourcing"),
   };

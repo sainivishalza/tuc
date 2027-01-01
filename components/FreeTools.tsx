@@ -95,7 +95,7 @@ export default function FreeTools({ dict }: { dict: Dictionary }) {
                   onClick={() => setActive(tool.id)}
                   className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? "border-accent bg-accent/10 text-accent"
+                      ? "border-accent bg-accent/10 text-accent-ink"
                       : "border-border text-muted hover:border-accent/50"
                   }`}
                 >

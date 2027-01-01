@@ -1343,5 +1343,28 @@
     "contactError": "Enter an email address or a WhatsApp number with country code.",
     "failed": "That did not work. Please try again or message us on WhatsApp.",
     "getQuote": "Get a quote"
+  },
+  "seo": {
+    "updatedOn": "Updated on",
+    "seePricing": "See pricing",
+    "relatedPages": "Related pages",
+    "shipmentsTitle": "Our recent shipments",
+    "shipmentsText": "Median {median} days, range {min} to {max} days, from shipping to delivery.",
+    "detailsTitle": "Good to know",
+    "moq": "Minimum order",
+    "leadTime": "Lead time",
+    "priceRange": "Price range",
+    "included": "What is included",
+    "notIncluded": "What is not included",
+    "suits": "Who it suits",
+    "notSuits": "Who it does not suit",
+    "heardLabel": "How did you hear about us? (optional)",
+    "heardChoose": "Choose one",
+    "google": "Google",
+    "ai": "ChatGPT or other AI",
+    "social": "Instagram or Facebook",
+    "youtube": "YouTube",
+    "friend": "Friend or customer",
+    "other": "Other"
   }
 }

@@ -10,6 +10,7 @@ import { requireAdminAction } from "@/lib/adminAuth";
 import { notifyNewQuoteRequest, notifyNewBulkQuoteRequest } from "@/lib/notify";
 import { takeAttempt } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { heardColumn } from "@/lib/heardFrom";
 import { clip, readContact } from "@/lib/formFields";
 import type { QuoteRequest, QuoteLineItem, AdminClient, ClientNote } from "@/lib/supabase/types";
 
@@ -24,6 +25,7 @@ export interface QuoteRequestInput {
   /** Empty string when Turnstile isn't configured (NEXT_PUBLIC_TURNSTILE_SITE_KEY
    * unset) or not yet solved — verifyTurnstileToken handles both cases. */
   turnstileToken: string;
+  heard_from?: string;
 }
 
 export async function submitQuoteRequest(
@@ -65,6 +67,7 @@ export async function submitQuoteRequest(
     quantity: input.quantity.trim() || null,
     timeline: input.timeline.trim() || null,
     message: input.message.trim() || null,
+    ...heardColumn(input.heard_from),
   });
 
   if (error) {
@@ -97,6 +100,7 @@ export interface BulkQuoteRequestInput {
   message: string;
   items: QuoteLineItem[];
   turnstileToken: string;
+  heard_from?: string;
 }
 
 export async function submitBulkQuoteRequest(
@@ -152,6 +156,7 @@ export async function submitBulkQuoteRequest(
     timeline: input.timeline.trim() || null,
     message: input.message.trim() || null,
     items,
+    ...heardColumn(input.heard_from),
   });
 
   if (error) {

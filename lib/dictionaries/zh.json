@@ -1343,5 +1343,28 @@
     "contactError": "请输入邮箱，或带国家区号的 WhatsApp 号码。",
     "failed": "发送失败。请重试，或在 WhatsApp 上联系我们。",
     "getQuote": "获取报价"
+  },
+  "seo": {
+    "updatedOn": "更新日期",
+    "seePricing": "查看价格",
+    "relatedPages": "相关页面",
+    "shipmentsTitle": "我们近期的货运",
+    "shipmentsText": "从发货到送达：中位数 {median} 天，范围 {min} 至 {max} 天。",
+    "detailsTitle": "须知",
+    "moq": "最小起订量",
+    "leadTime": "交货周期",
+    "priceRange": "价格范围",
+    "included": "包含内容",
+    "notIncluded": "不包含内容",
+    "suits": "适合谁",
+    "notSuits": "不适合谁",
+    "heardLabel": "您是如何知道我们的？（选填）",
+    "heardChoose": "请选择",
+    "google": "Google",
+    "ai": "ChatGPT 或其他 AI",
+    "social": "Instagram 或 Facebook",
+    "youtube": "YouTube",
+    "friend": "朋友或客户",
+    "other": "其他"
   }
 }

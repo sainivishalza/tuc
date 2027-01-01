@@ -25,7 +25,7 @@ export default function TrustBadges({ dict }: { dict: Dictionary }) {
             <Reveal key={badge.title} delay={i * 0.05} className="h-full">
               <div className="glass-strong group flex h-full flex-col items-center gap-2 p-4 text-center">
                 <ServiceIllustration icon={badge.icon} size={44} />
-                <h3 className="text-xs font-semibold sm:text-sm">{badge.title}</h3>
+                <p className="text-xs font-semibold sm:text-sm">{badge.title}</p>
                 <p className="text-[11px] text-muted">{badge.desc}</p>
               </div>
             </Reveal>

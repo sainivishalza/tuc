@@ -7,12 +7,13 @@ import { submitSourcingRequest } from "@/lib/actions/sourcingRequests";
 import { splitContact } from "@/lib/quickQuote";
 import { trackCtaClick } from "@/lib/analytics";
 import type { Dictionary } from "@/lib/i18n";
+import HeardFrom from "./HeardFrom";
 import TurnstileWidget from "./TurnstileWidget";
 
 const input = "min-h-11 w-full rounded-xl border border-border bg-surface px-4 py-3 text-base text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent sm:text-sm";
 
 /** The short form. It posts to the same sourcing requests as the long one. */
-export default function QuickQuoteForm({ t, category }: { t: Dictionary["quickQuote"]; category?: string }) {
+export default function QuickQuoteForm({ t, seo, category }: { t: Dictionary["quickQuote"]; seo: Dictionary["seo"]; category?: string }) {
   const pathname = usePathname() ?? "/";
   const form = useRef<HTMLFormElement>(null);
   const [token, setToken] = useState("");
@@ -88,6 +89,7 @@ export default function QuickQuoteForm({ t, category }: { t: Dictionary["quickQu
         <span className="mb-1.5 block">{t.photo}</span>
         <input type="file" name="image_0" accept="image/png,image/jpeg,image/webp" className={`${input} py-2`} />
       </label>
+      <HeardFrom t={seo} className="sm:col-span-2" />
       <div className="sm:col-span-2">
         <TurnstileWidget onVerify={setToken} />
         <button type="submit" disabled={busy || (captcha && !token)} className="btn-primary mt-2 w-full">

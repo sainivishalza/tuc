@@ -6,7 +6,9 @@ import Footer from "@/components/Footer";
 import CallForm from "@/components/CallForm";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { whatsappLink } from "@/lib/whatsapp";
-import { getOrganizationJsonLd } from "@/lib/organizationSchema";
+import { getEntityJsonLd } from "@/lib/organizationSchema";
+import { orgExtras } from "@/lib/orgData";
+import { EN_TITLES } from "@/lib/seoTitles";
 import { localeAlternates } from "@/lib/hreflang";
 import { MessageCircle, Mail, Phone, Clock, MapPin, Globe2 } from "lucide-react";
 
@@ -22,7 +24,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const dict = await getDictionary(locale);
   return {
-    title: `${dict.contactPage.badge} — The Unique Choice`,
+    title: locale === "en" ? EN_TITLES.contact : `${dict.contactPage.badge} — The Unique Choice`,
     description: dict.contactPage.subtitle,
     alternates: localeAlternates(locale, "/contact"),
   };
@@ -37,7 +39,7 @@ export default async function ContactPage({
 }) {
   const { locale } = await params;
   const dict = await getDictionary(locale);
-  const jsonLd = getOrganizationJsonLd(dict.contactPage.subtitle);
+  const jsonLd = getEntityJsonLd(dict.contactPage.subtitle, await orgExtras());
 
   return (
     <>

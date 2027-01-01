@@ -1,12 +1,19 @@
 import { notFound } from "next/navigation";
-import RootShell from "@/components/RootShell";
+import type { Metadata } from "next";
+import RootShell, { rootMetadata } from "@/components/RootShell";
+import { getSiteTheme } from "@/lib/actions/theme";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import StickyQuoteBar from "@/components/StickyQuoteBar";
 import ChatBox from "@/components/ChatBox";
 import MetaPixel from "@/components/MetaPixel";
 import { pixelFor } from "@/lib/socialStore";
 
-export { rootMetadata as metadata, rootViewport as viewport } from "@/components/RootShell";
+export { rootViewport as viewport } from "@/components/RootShell";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { bing_verification: bing } = await getSiteTheme();
+  return bing ? { ...rootMetadata, verification: { ...rootMetadata.verification, other: { "msvalidate.01": bing } } } : rootMetadata;
+}
 
 export default async function LocaleLayout({
   children,

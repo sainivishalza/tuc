@@ -5,8 +5,10 @@ import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import LazyContactCTA from "@/components/LazyContactCTA";
-import { getOrganizationJsonLd } from "@/lib/organizationSchema";
+import ContactCTA from "@/components/ContactCTA";
+import { getEntityJsonLd } from "@/lib/organizationSchema";
+import { orgExtras } from "@/lib/orgData";
+import { EN_TITLES } from "@/lib/seoTitles";
 import { localeAlternates } from "@/lib/hreflang";
 import { CheckCircle, Globe, Shield } from "lucide-react";
 
@@ -22,7 +24,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const dict = await getDictionary(locale);
   return {
-    title: `${dict.about.title} — The Unique Choice`,
+    title: locale === "en" ? EN_TITLES.about : `${dict.about.title} — The Unique Choice`,
     description: dict.about.subtitle,
     alternates: localeAlternates(locale, "/about"),
   };
@@ -37,7 +39,7 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   const dict = await getDictionary(locale);
-  const jsonLd = getOrganizationJsonLd(dict.about.subtitle);
+  const jsonLd = getEntityJsonLd(dict.about.subtitle, await orgExtras());
 
   return (
     <>
@@ -140,7 +142,7 @@ export default async function AboutPage({
           </div>
         </section>
 
-        <LazyContactCTA dict={dict} />
+        <ContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />

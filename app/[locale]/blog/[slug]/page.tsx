@@ -9,8 +9,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import QuoteSection from "@/components/QuoteSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import LazyContactCTA from "@/components/LazyContactCTA";
+import ContactCTA from "@/components/ContactCTA";
 import { getPublishedPost, getAllPublishedSlugs } from "@/lib/actions/blogPosts";
+import VideoBlock from "@/components/VideoBlock";
+import { relatedFor } from "@/lib/relatedStore";
+import { day, wasUpdated } from "@/lib/seoDates";
 import { localeAlternates } from "@/lib/hreflang";
 
 export async function generateStaticParams() {
@@ -53,12 +56,16 @@ export default async function BlogPostPage({
 
   if (!post) notFound();
 
+  const related = await relatedFor(locale, post);
+  const updated = wasUpdated(post.published_at, post.updated_at);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.title,
     description: post.excerpt,
     datePublished: post.published_at,
+    ...(updated ? { dateModified: day(post.updated_at) } : {}),
     author: {
       "@type": "Person",
       name: post.author_name,
@@ -121,6 +128,7 @@ export default async function BlogPostPage({
 
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted">
               <time>{post.published_at}</time>
+              {updated && <span>{dict.seo.updatedOn} <time dateTime={post.updated_at}>{day(post.updated_at)}</time></span>}
               {post.read_time && (
                 <span className="flex items-center gap-1">
                   <Clock size={14} />
@@ -169,7 +177,7 @@ export default async function BlogPostPage({
                         key={item}
                         className="flex gap-2 text-sm leading-relaxed text-muted sm:text-base"
                       >
-                        <span className="text-accent">•</span>
+                        <span className="text-accent-ink">•</span>
                         <span>{item}</span>
                       </li>
                     ))}
@@ -228,6 +236,8 @@ export default async function BlogPostPage({
           </article>
         </section>
 
+        <VideoBlock url={post.video_url} name={post.title} description={post.excerpt} date={post.published_at ?? post.created_at} />
+
         {post.faq.length > 0 && (
           <section className="px-4 py-6 sm:px-6">
             <div className="mx-auto max-w-3xl">
@@ -271,8 +281,21 @@ export default async function BlogPostPage({
           </div>
         </section>
 
+        {related.length > 0 && (
+          <nav aria-label={dict.seo.relatedPages} className="px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-3xl">
+              <h2 className="font-display text-xl font-semibold sm:text-2xl">{dict.seo.relatedPages}</h2>
+              <ul className="mt-3 flex flex-col gap-1">
+                {related.map((item) => (
+                  <li key={item.href}><Link href={item.href} className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-accent/40 underline-offset-4">{item.title}</Link></li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+        )}
+
         <QuoteSection dict={dict} locale={locale} />
-        <LazyContactCTA dict={dict} />
+        <ContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { youtubeId } from "@/lib/youtube";
+import { announcePublished } from "@/lib/indexnowPublish";
 import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
@@ -157,6 +159,7 @@ export interface BlogPostInput {
   author_title: string;
   author_bio: string;
   read_time: string;
+  video_url?: string;
   status: BlogPost["status"];
   published_at: string | null;
 }
@@ -186,12 +189,14 @@ export async function createBlogPost(input: BlogPostInput): Promise<void> {
     author_title: input.author_title.trim(),
     author_bio: input.author_bio.trim(),
     read_time: input.read_time.trim() || null,
+    video_url: youtubeId(input.video_url) ? input.video_url!.trim() : "",
     status: input.status,
     published_at: input.status === "published" ? (input.published_at || new Date().toISOString().slice(0, 10)) : null,
   });
 
   if (error) throw new Error(error.message);
   revalidateBlogPaths(input.locale, input.slug);
+  announcePublished(`/${input.locale}/blog/${input.slug.trim()}`, input.status);
 }
 
 export async function updateBlogPost(id: string, input: BlogPostInput): Promise<void> {
@@ -214,6 +219,7 @@ export async function updateBlogPost(id: string, input: BlogPostInput): Promise<
       author_title: input.author_title.trim(),
       author_bio: input.author_bio.trim(),
       read_time: input.read_time.trim() || null,
+      video_url: youtubeId(input.video_url) ? input.video_url!.trim() : "",
       status: input.status,
       published_at: input.status === "published" ? (input.published_at || new Date().toISOString().slice(0, 10)) : null,
       updated_at: new Date().toISOString(),
@@ -222,6 +228,7 @@ export async function updateBlogPost(id: string, input: BlogPostInput): Promise<
 
   if (error) throw new Error(error.message);
   revalidateBlogPaths(input.locale, input.slug);
+  announcePublished(`/${input.locale}/blog/${input.slug.trim()}`, input.status);
 }
 
 export async function deleteBlogPost(id: string, locale: string, slug: string): Promise<void> {

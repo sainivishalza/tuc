@@ -9,6 +9,7 @@ export const FLAGS = {
   trackingEmails: { title: "Emails about automatic tracking", text: "Clients get one email when new updates come in from DDU56 by themselves. Updates you type yourself always send their email, as before." },
   socialPosts: { title: "Planned social posts", text: "Posts you approved in Social posts go out at their time, only to the places switched on in Social agent: Facebook, Instagram, YouTube, Pinterest, TikTok or LinkedIn." },
   metaLeadAds: { title: "Leads from Meta lead ads", text: "New forms from your Facebook and Instagram lead ads go to your task list. Needs the page token in Inbox settings and the leadgen webhook in your Meta app. Nothing is sent to the person." },
+  searchConsole: { title: "Google Search Console", text: "Reads which pages are seen in Google but rarely opened, once a week. It stays idle until you also connect Google in Search and SEO." },
   watermark: { title: "Mark on product photos", text: "New product photos get a small theuniquechoice.com in the corner. Photos already uploaded stay as they are." },
 } as const;
 

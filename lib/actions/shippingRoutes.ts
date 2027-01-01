@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { announcePublished } from "@/lib/indexnowPublish";
 import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
@@ -121,6 +122,7 @@ export async function createShippingRoute(input: ShippingRouteInput): Promise<vo
 
   if (error) throw new Error(error.message);
   revalidateRoutePaths(input.locale, input.slug);
+  announcePublished(`/${input.locale}/shipping/${input.slug.trim()}`, input.status);
 }
 
 export async function updateShippingRoute(id: string, input: ShippingRouteInput): Promise<void> {
@@ -150,6 +152,7 @@ export async function updateShippingRoute(id: string, input: ShippingRouteInput)
 
   if (error) throw new Error(error.message);
   revalidateRoutePaths(input.locale, input.slug);
+  announcePublished(`/${input.locale}/shipping/${input.slug.trim()}`, input.status);
 }
 
 export async function deleteShippingRoute(id: string, locale: string, slug: string): Promise<void> {

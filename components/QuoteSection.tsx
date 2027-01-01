@@ -11,7 +11,7 @@ export default function QuoteSection({ dict, locale, category, message }: { dict
       <div className="mx-auto max-w-2xl text-center">
         <h2 className="font-display text-2xl font-bold">{t.heading}</h2>
         <p className="mt-2 mb-6 text-sm text-muted">{t.intro}</p>
-        <QuickQuoteForm t={t} category={category} />
+        <QuickQuoteForm t={t} seo={dict.seo} category={category} />
         <p className="mt-4 flex flex-wrap items-center justify-center gap-x-6 text-sm">
           <a href={whatsappLink(message ?? dict.contact.whatsappMessage)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-medium underline">
             <MessageCircle size={16} />

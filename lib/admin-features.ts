@@ -64,7 +64,7 @@ const GROUPS: [string, string[]][] = [
   ["Marketing", ["agent", "social", "posts", "finder", "email", "newsletter", "calendar", "brand"]],
   ["Website", ["blog", "case-studies", "testimonials", "categories", "shipping-routes", "glossary", "faq"]],
   ["Reports", ["report", "finance", "analytics", "searches"]],
-  ["Settings", ["switches", "ai", "theme", "staff", "security", "redirects", "system", "changes"]],
+  ["Settings", ["switches", "ai", "seo", "theme", "staff", "security", "redirects", "system", "changes"]],
 ];
 
 export function menuGroups(): { title: string; items: AdminFeature[] }[] {
@@ -429,6 +429,13 @@ export const adminFeatures: AdminFeature[] = [
     href: "/admin/newsletter",
     status: "live",
     icon: Mail,
+  },
+  {
+    title: "Search and SEO",
+    description: "Bing verification, company profile links, facts shown on sourcing pages, and the Search Console list.",
+    href: "/admin/seo",
+    status: "live",
+    icon: Search,
   },
   {
     title: "Theme",

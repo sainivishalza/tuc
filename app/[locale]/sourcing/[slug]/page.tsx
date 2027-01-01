@@ -7,9 +7,15 @@ import { getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import QuoteSection from "@/components/QuoteSection";
+import PageFacts from "@/components/PageFacts";
+import VideoBlock from "@/components/VideoBlock";
+import { sourcingDetails } from "@/lib/sourcingDetailsStore";
+import { retailTitle } from "@/lib/seoTitles";
+import { day } from "@/lib/seoDates";
+import { pageDescription } from "@/lib/seo";
 import { retailMessage, retailPage, retailSlugs } from "@/lib/retailPages";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import LazyContactCTA from "@/components/LazyContactCTA";
+import ContactCTA from "@/components/ContactCTA";
 import { getPublishedCategory, getAllPublishedCategorySlugs } from "@/lib/actions/categoryPages";
 import { getOrganizationJsonLd } from "@/lib/organizationSchema";
 import { localeAlternates } from "@/lib/hreflang";
@@ -31,9 +37,11 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const category = (await getPublishedCategory(locale, slug)) ?? retailPage(slug);
   if (!category) return {};
+  // The built-in retailer pages carry their slug as id. Saved pages have a database id.
+  const english = locale === "en" && category.id === slug;
   return {
-    title: `${category.name} — The Unique Choice`,
-    description: category.tagline,
+    title: (english && retailTitle(slug)) || `${category.name} — The Unique Choice`,
+    description: english && retailTitle(slug) ? pageDescription(category.intro) : category.tagline,
     alternates: localeAlternates(locale, `/sourcing/${slug}`, category.locale),
     openGraph: {
       title: category.name,
@@ -53,6 +61,11 @@ export default async function CategoryPage({
   const category = (await getPublishedCategory(locale, slug)) ?? retailPage(slug);
 
   if (!category) notFound();
+
+  const details = await sourcingDetails(locale, slug);
+  const builtIn = category.id === slug;
+  // The two gadget pages are for different buyers, so each points to the other.
+  const electronics = slug === "gadgets" ? await getPublishedCategory(locale, "electronics-gadgets") : null;
 
   const serviceJsonLd = {
     "@context": "https://schema.org",
@@ -132,16 +145,16 @@ export default async function CategoryPage({
             <p className="mt-4 text-base text-muted sm:text-lg">
               {category.tagline}
             </p>
-          </div>
-        </section>
-
-        <section className="px-4 pb-6 sm:px-6">
-          <div className="mx-auto max-w-3xl">
-            <p className="text-sm leading-relaxed text-muted sm:text-base">
-              {category.intro}
+            <p className="page-summary mt-4 text-sm leading-relaxed text-muted sm:text-base">{category.intro}</p>
+            <p className="mt-2 flex flex-wrap items-center gap-x-6 text-sm">
+              <Link href={`/${locale}#pricing`} className="inline-flex min-h-11 items-center font-medium underline">{dict.seo.seePricing}</Link>
+              {!builtIn && <span className="text-muted">{dict.seo.updatedOn} <time dateTime={category.updated_at}>{day(category.updated_at)}</time></span>}
             </p>
           </div>
         </section>
+
+        <PageFacts dict={dict} details={details} />
+        <VideoBlock url={details?.video_url} name={category.name} description={category.tagline} date={details?.updated_at ?? ""} />
 
         {category.highlights.length > 0 && (
           <section className="px-4 py-6 sm:px-6">
@@ -155,7 +168,7 @@ export default async function CategoryPage({
                     key={item}
                     className="flex gap-2 text-sm leading-relaxed text-muted sm:text-base"
                   >
-                    <span className="text-accent">•</span>
+                    <span className="text-accent-ink">•</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -186,6 +199,16 @@ export default async function CategoryPage({
           </section>
         )}
 
+        {electronics && (
+          <p className="mx-auto max-w-3xl px-4 py-4 text-sm leading-relaxed text-muted sm:px-6">
+            This page is for shops and online sellers buying gadgets. For the wider category, see <Link href={`/${locale}/sourcing/electronics-gadgets`} className="underline">{electronics.name}</Link>.
+          </p>
+        )}
+        {slug === "electronics-gadgets" && (
+          <p className="mx-auto max-w-3xl px-4 pt-4 text-sm leading-relaxed text-muted sm:px-6">
+            Running a shop or selling online? The retailer pages below cover accessories and <Link href={`/${locale}/sourcing/gadgets`} className="underline">gadgets for shops</Link>.
+          </p>
+        )}
         {slug === "electronics-gadgets" && (
           <nav className="px-4 py-4 sm:px-6">
             <ul className="mx-auto flex max-w-3xl flex-wrap gap-2">
@@ -196,7 +219,7 @@ export default async function CategoryPage({
           </nav>
         )}
         <QuoteSection dict={dict} locale={locale} category={category.name} message={retailMessage(slug) ?? `Hi! I want a quote for ${category.name}.`} />
-        <LazyContactCTA dict={dict} />
+        <ContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={retailMessage(slug) ?? dict.contact.whatsappMessage} />

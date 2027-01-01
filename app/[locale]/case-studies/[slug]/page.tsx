@@ -8,7 +8,7 @@ import { getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import LazyContactCTA from "@/components/LazyContactCTA";
+import ContactCTA from "@/components/ContactCTA";
 import { getPublishedCaseStudy, getAllPublishedCaseStudySlugs } from "@/lib/actions/caseStudies";
 import { localeAlternates } from "@/lib/hreflang";
 
@@ -136,7 +136,7 @@ export default async function CaseStudyDetailPage({
           </div>
         </section>
 
-        <LazyContactCTA dict={dict} />
+        <ContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />

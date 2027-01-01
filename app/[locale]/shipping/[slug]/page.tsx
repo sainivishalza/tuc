@@ -8,9 +8,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import QuoteSection from "@/components/QuoteSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import LazyContactCTA from "@/components/LazyContactCTA";
+import ContactCTA from "@/components/ContactCTA";
 import { getPublishedRoute, getAllPublishedRouteSlugs } from "@/lib/actions/shippingRoutes";
 import { getOrganizationJsonLd } from "@/lib/organizationSchema";
+import { shipmentDays } from "@/lib/shipmentStatsStore";
+import { day } from "@/lib/seoDates";
 import { localeAlternates } from "@/lib/hreflang";
 
 export async function generateStaticParams() {
@@ -52,6 +54,8 @@ export default async function ShippingRoutePage({
   const route = await getPublishedRoute(locale, slug);
 
   if (!route) notFound();
+
+  const days = await shipmentDays(route.destination_name);
 
   const serviceJsonLd = {
     "@context": "https://schema.org",
@@ -131,6 +135,7 @@ export default async function ShippingRoutePage({
             <p className="mt-4 text-base text-muted sm:text-lg">
               {route.tagline}
             </p>
+            <p className="mt-3 text-sm text-muted">{dict.seo.updatedOn} <time dateTime={route.updated_at}>{day(route.updated_at)}</time></p>
           </div>
         </section>
 
@@ -170,6 +175,17 @@ export default async function ShippingRoutePage({
           </div>
         </section>
 
+        {days && (
+          <section className="px-4 py-6 sm:px-6">
+            <div className="glass-strong mx-auto max-w-3xl rounded-2xl p-5">
+              <h2 className="font-display text-xl font-semibold sm:text-2xl">{dict.seo.shipmentsTitle}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+                {dict.seo.shipmentsText.replace("{median}", String(days.median)).replace("{min}", String(days.min)).replace("{max}", String(days.max))}
+              </p>
+            </div>
+          </section>
+        )}
+
         {route.highlights.length > 0 && (
           <section className="px-4 py-6 sm:px-6">
             <div className="mx-auto max-w-3xl">
@@ -182,7 +198,7 @@ export default async function ShippingRoutePage({
                     key={item}
                     className="flex gap-2 text-sm leading-relaxed text-muted sm:text-base"
                   >
-                    <span className="text-accent">•</span>
+                    <span className="text-accent-ink">•</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -224,7 +240,7 @@ export default async function ShippingRoutePage({
           </section>
         )}
         <QuoteSection dict={dict} locale={locale} message={`Hi! I want a quote for shipping to ${route.destination_name}.`} />
-        <LazyContactCTA dict={dict} />
+        <ContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />

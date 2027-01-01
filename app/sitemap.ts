@@ -1,4 +1,5 @@
 import { withLanguages } from "@/lib/seo";
+import { pageDates, withDates } from "@/lib/sitemapDates";
 import type { MetadataRoute } from "next";
 import { locales } from "@/lib/i18n";
 import { retailSlugs } from "@/lib/retailPages";
@@ -69,13 +70,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  return withLanguages([
-    ...staticEntries,
-    ...blogEntries,
-    ...categoryEntries,
-    ...caseStudyEntries,
-    ...routeEntries,
-    ...supplierEntries,
-    ...productEntries,
-  ]);
+  return withDates(
+    withLanguages([
+      ...staticEntries,
+      ...blogEntries,
+      ...categoryEntries,
+      ...caseStudyEntries,
+      ...routeEntries,
+      ...supplierEntries,
+      ...productEntries,
+    ]),
+    await pageDates(),
+    BASE_URL,
+  );
 }

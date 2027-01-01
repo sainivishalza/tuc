@@ -1343,5 +1343,28 @@
     "contactError": "Укажите email или номер WhatsApp с кодом страны.",
     "failed": "Не получилось. Попробуйте ещё раз или напишите в WhatsApp.",
     "getQuote": "Получить расчёт"
+  },
+  "seo": {
+    "updatedOn": "Обновлено",
+    "seePricing": "Смотреть цены",
+    "relatedPages": "Связанные страницы",
+    "shipmentsTitle": "Наши недавние отправки",
+    "shipmentsText": "От отправки до доставки: медиана {median} дн., диапазон от {min} до {max} дн.",
+    "detailsTitle": "Полезно знать",
+    "moq": "Минимальный заказ",
+    "leadTime": "Срок изготовления",
+    "priceRange": "Диапазон цен",
+    "included": "Что входит",
+    "notIncluded": "Что не входит",
+    "suits": "Кому подходит",
+    "notSuits": "Кому не подходит",
+    "heardLabel": "Как вы о нас узнали? (необязательно)",
+    "heardChoose": "Выберите",
+    "google": "Google",
+    "ai": "ChatGPT или другой ИИ",
+    "social": "Instagram или Facebook",
+    "youtube": "YouTube",
+    "friend": "Друг или клиент",
+    "other": "Другое"
   }
 }

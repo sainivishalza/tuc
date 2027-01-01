@@ -269,6 +269,7 @@ function QuoteDetailModal({ quote, onClose }: { quote: QuoteRequest; onClose: ()
           <Info label="Product" value={quote.product || "—"} />
           <Info label="Quantity" value={quote.quantity || "—"} />
           <Info label="Timeline" value={quote.timeline || "—"} />
+          {quote.heard_from && <Info label="Heard about us" value={quote.heard_from} />}
           <Info label="Submitted" value={new Date(quote.created_at).toLocaleString()} />
         </div>
 

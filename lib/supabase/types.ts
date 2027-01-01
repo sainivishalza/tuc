@@ -17,6 +17,10 @@ export interface SiteTheme {
   corner_style: CornerStyle;
   tinted_sections: boolean;
   logo_url: string | null;
+  bing_verification?: string;
+  linkedin_url?: string;
+  youtube_url?: string;
+  google_business_url?: string;
   updated_at: string;
 }
 
@@ -28,6 +32,7 @@ export interface QuoteLineItem {
 
 export interface QuoteRequest {
   id: string;
+  heard_from?: string | null;
   name: string;
   email: string;
   whatsapp: string | null;
@@ -98,6 +103,7 @@ export type TranslationStatus = "pending" | "done" | "failed" | "skipped";
 
 export interface SourcingRequest {
   id: string;
+  heard_from?: string | null;
   title: string;
   description: string;
   type: SourcingRequestType;
@@ -240,6 +246,7 @@ export interface BlogPost {
   author_title: string;
   author_bio: string;
   read_time: string | null;
+  video_url?: string;
   status: "draft" | "published";
   published_at: string | null;
   created_at: string;

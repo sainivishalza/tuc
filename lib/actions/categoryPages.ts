@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { announcePublished } from "@/lib/indexnowPublish";
 import { getSupabasePublicClient } from "@/lib/supabase/publicClient";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { requireAdminAction } from "@/lib/adminAuth";
@@ -115,6 +116,7 @@ export async function createCategoryPage(input: CategoryPageInput): Promise<void
 
   if (error) throw new Error(error.message);
   revalidateCategoryPaths(input.locale, input.slug);
+  announcePublished(`/${input.locale}/sourcing/${input.slug.trim()}`, input.status);
 }
 
 export async function updateCategoryPage(id: string, input: CategoryPageInput): Promise<void> {
@@ -141,6 +143,7 @@ export async function updateCategoryPage(id: string, input: CategoryPageInput): 
 
   if (error) throw new Error(error.message);
   revalidateCategoryPaths(input.locale, input.slug);
+  announcePublished(`/${input.locale}/sourcing/${input.slug.trim()}`, input.status);
 }
 
 export async function deleteCategoryPage(id: string, locale: string, slug: string): Promise<void> {

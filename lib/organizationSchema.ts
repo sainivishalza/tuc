@@ -1,84 +1,63 @@
 /**
- * Single source of truth for the business's structured-data identity
- * (NAP + founder + social links). Reused across every page that emits
- * Organization/LocalBusiness JSON-LD so the entity data can never
- * drift out of sync between pages.
+ * Single source of truth for the business's structured-data identity (name, address, phone, founder, profiles).
+ * One Organization, and one LocalBusiness for each office. The addresses are the ones on the Contact page.
  */
-export function getOrganizationJsonLd(description: string) {
+export const SITE = "https://theuniquechoice.com";
+const ORG_ID = `${SITE}/#organization`;
+const NAME = "The Unique Choice";
+const LOGO = `${SITE}/branding/logo-full.png`;
+const EMAIL = "hello@theuniquechoice.com";
+const SOCIAL = ["https://www.facebook.com/choicetheunique", "https://www.instagram.com/choicetheunique"];
+
+export const OFFICES = [
+  { code: "IN", telephone: "+91 98967 39100", address: { streetAddress: "Shop No 2, New Karnal Road, Behind Jat Ground", addressLocality: "Kaithal", addressRegion: "Haryana", addressCountry: "IN" } },
+  { code: "HK", telephone: "+852 5344 0344", address: { streetAddress: "Flat/Rm S10, 2/F, Sincere Podium, 83 Argyle Street, Mongkok", addressLocality: "Kowloon", addressCountry: "HK" } },
+  { code: "CN", telephone: "+86 178 7676 3143", address: { streetAddress: "Room B26 (Units 2001, 2003, 2005, 2007, 2009, 2011, 2015 & 2016), No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District", addressLocality: "Guangzhou", addressCountry: "CN" } },
+  { code: "ZA", telephone: "+27 64 391 5941", address: { streetAddress: "Fourth Floor, Rama House, 202 Dr Yusuf Dadoo Street", addressLocality: "Durban", addressRegion: "KwaZulu-Natal", postalCode: "4001", addressCountry: "ZA" } },
+];
+
+/** What only the server knows: the countries that have a shipping page, and the logo and profile links set in Admin. */
+export type OrgExtras = { logo?: string | null; sameAs?: string[]; areaServed?: string[] };
+
+export function getOrganizationJsonLd(description: string, extras: OrgExtras = {}) {
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: "The Unique Choice",
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: NAME,
     description,
-    url: "https://theuniquechoice.com",
-    email: "hello@theuniquechoice.com",
-    telephone: "+91 98967 39100",
-    areaServed: ["Hong Kong", "India", "South Africa"],
-    address: [
-      {
-        "@type": "PostalAddress",
-        streetAddress: "Shop No 2, New Karnal Road, Behind Jat Ground",
-        addressLocality: "Kaithal",
-        addressRegion: "Haryana",
-        addressCountry: "IN",
-      },
-      {
-        "@type": "PostalAddress",
-        streetAddress:
-          "Flat/Rm S10, 2/F, Sincere Podium, 83 Argyle Street, Mongkok",
-        addressLocality: "Kowloon",
-        addressCountry: "HK",
-      },
-      {
-        "@type": "PostalAddress",
-        streetAddress:
-          "Room B26 (Units 2001-2016), No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District",
-        addressLocality: "Guangzhou",
-        addressCountry: "CN",
-      },
-      {
-        "@type": "PostalAddress",
-        streetAddress: "Fourth Floor, Rama House, 202 Dr Yusuf Dadoo Street",
-        addressLocality: "Durban",
-        addressRegion: "KwaZulu-Natal",
-        postalCode: "4001",
-        addressCountry: "ZA",
-      },
-    ],
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        telephone: "+91 98967 39100",
-        contactType: "customer service",
-        areaServed: "IN",
-      },
-      {
-        "@type": "ContactPoint",
-        telephone: "+27 64 391 5941",
-        contactType: "customer service",
-        areaServed: "ZA",
-      },
-      {
-        "@type": "ContactPoint",
-        telephone: "+86 178 7676 3143",
-        contactType: "customer service",
-        areaServed: "CN",
-      },
-      {
-        "@type": "ContactPoint",
-        telephone: "+852 5344 0344",
-        contactType: "customer service",
-        areaServed: "HK",
-      },
-    ],
-    sameAs: [
-      "https://www.facebook.com/choicetheunique",
-      "https://www.instagram.com/choicetheunique",
-    ],
-    founder: {
-      "@type": "Person",
-      name: "Vishal Saini",
-      jobTitle: "Founder",
-    },
+    url: SITE,
+    logo: extras.logo || LOGO,
+    email: EMAIL,
+    telephone: OFFICES[0].telephone,
+    ...(extras.areaServed?.length ? { areaServed: extras.areaServed } : {}),
+    contactPoint: OFFICES.map((o) => ({ "@type": "ContactPoint", telephone: o.telephone, contactType: "customer service", areaServed: o.code })),
+    sameAs: [...new Set([...SOCIAL, ...(extras.sameAs ?? [])])],
+    founder: { "@type": "Person", name: "Vishal Saini", jobTitle: "Founder" },
   };
+}
+
+export function getEntityJsonLd(description: string, extras: OrgExtras = {}) {
+  const { "@context": context, ...organization } = getOrganizationJsonLd(description, extras);
+  return {
+    "@context": context,
+    "@graph": [
+      organization,
+      ...OFFICES.map((o) => ({
+        "@type": "LocalBusiness",
+        "@id": `${SITE}/#office-${o.code.toLowerCase()}`,
+        name: NAME,
+        url: `${SITE}/en/contact`,
+        image: extras.logo || LOGO,
+        email: EMAIL,
+        telephone: o.telephone,
+        address: { "@type": "PostalAddress", ...o.address },
+        parentOrganization: { "@id": ORG_ID },
+      })),
+    ],
+  };
+}
+
+export function getWebsiteJsonLd() {
+  return { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE}/#website`, name: NAME, alternateName: ["Unique Choice", "TheUniqueChoice", "theuniquechoice.com"], url: SITE, publisher: { "@id": ORG_ID } };
 }

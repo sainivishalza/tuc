@@ -7,6 +7,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { trackCtaClick } from "@/lib/analytics";
 import type { Dictionary } from "@/lib/i18n";
 import type { SourcingCategory, SourcingRequestType } from "@/lib/supabase/types";
+import HeardFrom from "./HeardFrom";
 import TurnstileWidget from "./TurnstileWidget";
 
 const inputClass =
@@ -211,6 +212,8 @@ export default function SourcingRequestForm({
           </div>
         </div>
       </div>
+
+      <HeardFrom t={dict.seo} className="mt-4" />
 
       <div className="mt-6">
         <TurnstileWidget onVerify={setTurnstileToken} />

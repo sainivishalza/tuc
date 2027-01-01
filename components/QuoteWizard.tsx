@@ -18,6 +18,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { formText } from "@/lib/formText";
 import { CategoryBadge } from "./categoryVisuals";
+import HeardFrom from "./HeardFrom";
 import TurnstileWidget from "./TurnstileWidget";
 
 const productCategories = [
@@ -47,6 +48,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
   const [selectedTimeline, setSelectedTimeline] = useState("");
   const [quantity, setQuantity] = useState("");
   const [message, setMessage] = useState("");
+  const [heard, setHeard] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -116,6 +118,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
       timeline: selectedTimeline,
       message,
       turnstileToken,
+      heard_from: heard,
     });
     setSubmitting(false);
     if (!result.success) {
@@ -372,6 +375,7 @@ export default function QuoteWizard({ dict }: { dict: Dictionary }) {
                       {dict.extra.remindMe}
                     </label>
                   )}
+                  <HeardFrom t={dict.seo} value={heard} onChange={setHeard} />
                   <TurnstileWidget onVerify={setTurnstileToken} />
                 </div>
               )}

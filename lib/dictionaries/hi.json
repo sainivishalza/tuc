@@ -1343,5 +1343,28 @@
     "contactError": "ईमेल पता या देश कोड वाला WhatsApp नंबर लिखें।",
     "failed": "नहीं हो पाया। दोबारा कोशिश करें या WhatsApp पर लिखें।",
     "getQuote": "कोटेशन लें"
+  },
+  "seo": {
+    "updatedOn": "अपडेट किया गया",
+    "seePricing": "कीमत देखें",
+    "relatedPages": "संबंधित पेज",
+    "shipmentsTitle": "हमारे हाल के शिपमेंट",
+    "shipmentsText": "शिपिंग से डिलीवरी तक: मध्यिका {median} दिन, सीमा {min} से {max} दिन।",
+    "detailsTitle": "जानने योग्य बातें",
+    "moq": "न्यूनतम ऑर्डर",
+    "leadTime": "लीड टाइम",
+    "priceRange": "कीमत की सीमा",
+    "included": "क्या शामिल है",
+    "notIncluded": "क्या शामिल नहीं है",
+    "suits": "किसके लिए सही है",
+    "notSuits": "किसके लिए सही नहीं है",
+    "heardLabel": "आपने हमारे बारे में कैसे जाना? (वैकल्पिक)",
+    "heardChoose": "एक चुनें",
+    "google": "Google",
+    "ai": "ChatGPT या कोई और AI",
+    "social": "Instagram या Facebook",
+    "youtube": "YouTube",
+    "friend": "दोस्त या ग्राहक",
+    "other": "अन्य"
   }
 }

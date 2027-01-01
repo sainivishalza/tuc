@@ -1,0 +1,16 @@
+# SEO changes
+
+## Batch 1 (branch seo-batch-1, not deployed yet)
+
+Run `supabase/migrations/20270106_seo_batch.sql` **before** deploying.
+
+- Home FAQ, Services, contact block and reviews are in the server's HTML. The FAQ uses native open/close.
+- Structured data: WebSite on the home page; one Organization and one LocalBusiness per office.
+- Sitemap dates come from each row's real last change. Pages without one have no date.
+- "Updated on" on sourcing and shipping pages, and on articles changed more than a day after publishing.
+- New English titles for home, sourcing, about, contact and the retailer pages. Headings unchanged.
+- Traffic source "AI assistant". Optional "How did you hear about us?" on the quote forms.
+- Published blog, sourcing and shipping pages are sent to IndexNow automatically (live site only).
+- `/llms.txt` is built from published pages.
+- Related pages under articles. Shipment days on a country page, only from five finished deliveries.
+- Admin, Search and SEO: Bing code, profile links, page facts, YouTube video, Search Console (off).

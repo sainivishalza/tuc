@@ -3,6 +3,7 @@ import { safeCompare } from "@/lib/adminAuth";
 import { getDailyDigestData } from "@/lib/digest";
 import { notifyDailyDigest } from "@/lib/notify";
 import { sendQuoteRequestFollowUps, sendSourcingRequestFollowUps } from "@/lib/followUp";
+import { refreshGsc } from "@/lib/gscStore";
 import { recordCronRun } from "@/lib/cronHealth";
 
 // No scheduler runs inside this app — Hostinger's Node hosting doesn't
@@ -33,6 +34,9 @@ export async function GET(request: NextRequest) {
       sendQuoteRequestFollowUps(),
       sendSourcingRequestFollowUps(),
     ]);
+
+    // Weekly, and only when the owner has switched it on and connected. A failure must not fail the digest.
+    await refreshGsc(true).catch(() => null);
 
     await recordCronRun("digest", true);
     return NextResponse.json({

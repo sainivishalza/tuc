@@ -127,10 +127,10 @@ function Stat({
 }) {
   return (
     <div className="hero-stat flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
-      <div className="flex items-center gap-2">
+      <dt className="kpi-label flex items-center gap-2 text-white/70">
         <span className="text-accent">{icon}</span>
-        <dt className="kpi-label text-white/70">{label}</dt>
-      </div>
+        {label}
+      </dt>
       <dd>{children}</dd>
     </div>
   );

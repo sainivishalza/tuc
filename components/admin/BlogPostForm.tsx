@@ -45,6 +45,7 @@ export default function BlogPostForm({
   const [authorTitle, setAuthorTitle] = useState(initial?.author_title ?? "Founder, The Unique Choice");
   const [authorBio, setAuthorBio] = useState(initial?.author_bio ?? "");
   const [readTime, setReadTime] = useState(initial?.read_time ?? "");
+  const [videoUrl, setVideoUrl] = useState(initial?.video_url ?? "");
   const [status, setStatus] = useState<BlogPost["status"]>(initial?.status ?? "draft");
   const [publishedAt, setPublishedAt] = useState(initial?.published_at ?? "");
   const [error, setError] = useState("");
@@ -139,6 +140,7 @@ export default function BlogPostForm({
         author_title: authorTitle,
         author_bio: authorBio,
         read_time: readTime,
+        video_url: videoUrl,
         status,
         published_at: publishedAt || null,
       };
@@ -334,6 +336,11 @@ export default function BlogPostForm({
             className={inputClass}
           />
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="blog-video" className={labelClass}>YouTube video (optional)</label>
+        <input id="blog-video" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" className={inputClass} />
       </div>
 
       {error && <p className="text-sm text-red-500">{error}</p>}

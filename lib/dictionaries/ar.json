@@ -1343,5 +1343,28 @@
     "contactError": "أدخل بريدًا إلكترونيًا أو رقم واتساب مع رمز البلد.",
     "failed": "لم ينجح الأمر. حاول مرة أخرى أو راسلنا على واتساب.",
     "getQuote": "اطلب عرض سعر"
+  },
+  "seo": {
+    "updatedOn": "آخر تحديث",
+    "seePricing": "عرض الأسعار",
+    "relatedPages": "صفحات ذات صلة",
+    "shipmentsTitle": "شحناتنا الأخيرة",
+    "shipmentsText": "من الشحن إلى التسليم: الوسيط {median} يومًا، والمدى من {min} إلى {max} يومًا.",
+    "detailsTitle": "معلومات مفيدة",
+    "moq": "الحد الأدنى للطلب",
+    "leadTime": "مدة التجهيز",
+    "priceRange": "نطاق السعر",
+    "included": "ما يشمله",
+    "notIncluded": "ما لا يشمله",
+    "suits": "لمن يناسب",
+    "notSuits": "لمن لا يناسب",
+    "heardLabel": "كيف سمعت عنا؟ (اختياري)",
+    "heardChoose": "اختر",
+    "google": "Google",
+    "ai": "ChatGPT أو ذكاء اصطناعي آخر",
+    "social": "Instagram أو Facebook",
+    "youtube": "YouTube",
+    "friend": "صديق أو عميل",
+    "other": "أخرى"
   }
 }

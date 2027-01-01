@@ -1,5 +1,6 @@
 "use server";
 
+import { heardColumn } from "@/lib/heardFrom";
 import { seal, unseal } from "@/lib/secretBox";
 import { locales } from "@/lib/i18n";
 import { headers } from "next/headers";
@@ -162,6 +163,7 @@ export async function submitSourcingRequest(
       status: "pending",
       // The short quote form asks for a price, not for a public post.
       source: formData.get("quoteForm") ? "quote_form" : "direct",
+      ...heardColumn(formData.get("heard_from")),
     })
     .select("id")
     .single();

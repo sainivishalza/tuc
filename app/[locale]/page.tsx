@@ -6,22 +6,24 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import AnimatedStats from "@/components/AnimatedStats";
 import TrustBadges from "@/components/TrustBadges";
-import LazyServices from "@/components/LazyServices";
+import Services from "@/components/Services";
 import ProductCategories from "@/components/ProductCategories";
 import ProcessStory from "@/components/ProcessStory";
 import LazyPlanMatchQuiz from "@/components/LazyPlanMatchQuiz";
 import Pricing from "@/components/Pricing";
 import WhyUs from "@/components/WhyUs";
-import LazyTestimonials from "@/components/LazyTestimonials";
+import Testimonials from "@/components/Testimonials";
 import LazyFreeTools from "@/components/LazyFreeTools";
 import LazyQuoteWizard from "@/components/LazyQuoteWizard";
-import LazyFAQ from "@/components/LazyFAQ";
-import LazyContactCTA from "@/components/LazyContactCTA";
+import FAQ from "@/components/FAQ";
+import ContactCTA from "@/components/ContactCTA";
 import Footer from "@/components/Footer";
 import QuoteSection from "@/components/QuoteSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { getApprovedTestimonials } from "@/lib/actions/testimonials";
-import { getOrganizationJsonLd } from "@/lib/organizationSchema";
+import { getEntityJsonLd, getWebsiteJsonLd } from "@/lib/organizationSchema";
+import { orgExtras } from "@/lib/orgData";
+import { EN_TITLES } from "@/lib/seoTitles";
 import { localeAlternates } from "@/lib/hreflang";
 
 export function generateStaticParams() {
@@ -39,19 +41,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const dict = await getDictionary(locale);
+  const title = locale === "en" ? EN_TITLES.home : dict.meta.title;
   return {
-    title: dict.meta.title,
+    title,
     description: dict.meta.description,
     alternates: localeAlternates(locale),
     openGraph: {
-      title: dict.meta.title,
+      title,
       description: dict.meta.description,
       locale,
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: dict.meta.title,
+      title,
       description: dict.meta.description,
     },
   };
@@ -66,7 +69,7 @@ export default async function LocalePage({
   const dict = await getDictionary(locale);
   const testimonials = await getApprovedTestimonials();
 
-  const jsonLd = getOrganizationJsonLd(dict.meta.description);
+  const jsonLd = getEntityJsonLd(dict.meta.description, await orgExtras());
 
   const own = await savedFaqs(locale);
   const faqItems = own.length ? own : dict.faq.items;
@@ -85,6 +88,7 @@ export default async function LocalePage({
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(getWebsiteJsonLd()) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
@@ -99,18 +103,18 @@ export default async function LocalePage({
         <Hero dict={dict} locale={locale} />
         <AnimatedStats dict={dict} />
         <TrustBadges dict={dict} />
-        <LazyServices dict={dict} locale={locale} />
+        <Services dict={dict} locale={locale} />
         <ProductCategories dict={dict} locale={locale} />
         <ProcessStory dict={dict} />
         <LazyPlanMatchQuiz dict={dict} />
         <Pricing dict={dict} />
         <WhyUs dict={dict} />
-        <LazyTestimonials dict={dict} testimonials={testimonials} />
+        <Testimonials dict={dict} testimonials={testimonials} />
         <LazyFreeTools dict={dict} />
         <LazyQuoteWizard dict={dict} />
-        <LazyFAQ dict={own.length ? { ...dict, faq: { ...dict.faq, items: own } } : dict} />
+        <FAQ dict={own.length ? { ...dict, faq: { ...dict.faq, items: own } } : dict} />
         <QuoteSection dict={dict} locale={locale} />
-        <LazyContactCTA dict={dict} />
+        <ContactCTA dict={dict} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />

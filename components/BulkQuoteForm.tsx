@@ -10,6 +10,7 @@ import { trackCtaClick } from "@/lib/analytics";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { QuoteLineItem } from "@/lib/supabase/types";
 import type { Dictionary } from "@/lib/i18n";
+import HeardFrom from "./HeardFrom";
 import TurnstileWidget from "./TurnstileWidget";
 
 const timelines = [
@@ -35,6 +36,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
   const [whatsapp, setWhatsapp] = useState("");
   const [timeline, setTimeline] = useState("");
   const [message, setMessage] = useState("");
+  const [heard, setHeard] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -102,6 +104,7 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
       message,
       items: validItems,
       turnstileToken,
+      heard_from: heard,
     });
     setSubmitting(false);
     if (!result.success) {
@@ -274,6 +277,8 @@ export default function BulkQuoteForm({ dict }: { dict: Dictionary }) {
           />
         </div>
       </div>
+
+      <HeardFrom t={dict.seo} value={heard} onChange={setHeard} className="mt-4" />
 
       <div className="mt-4">
         <TurnstileWidget onVerify={setTurnstileToken} />

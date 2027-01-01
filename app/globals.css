@@ -388,7 +388,7 @@ body {
 }
 
 .accent-text {
-  color: var(--accent);
+  color: var(--accent-dark); /* the plain accent is too pale for small text */
 }
 
 .glass {
