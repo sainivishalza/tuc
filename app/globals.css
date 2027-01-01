@@ -387,6 +387,13 @@ body {
   color: transparent;
 }
 
+/* Far down the page: in the HTML for every reader, but the browser lays it out (and fetches its italic font) only as
+   it nears the screen. */
+.below-fold {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
 .accent-text {
   color: var(--accent-dark); /* the plain accent is too pale for small text */
 }

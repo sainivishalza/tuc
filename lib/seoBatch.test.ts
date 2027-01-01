@@ -18,6 +18,7 @@ import { weakPages } from "@/lib/gsc";
 import { llmsText } from "@/lib/llms";
 import { filledDetails } from "@/lib/sourcingDetails.shared";
 import { announceChanges, changedUrls, type Seen } from "@/lib/indexnowDeploy";
+import nextConfig from "@/next.config.mjs";
 import { jsonLdHtml } from "@/lib/jsonLd";
 
 const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sources(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
@@ -153,5 +154,12 @@ describe("IndexNow after a deploy", () => {
     const refused = await run({ b: "" }, false);
     expect(refused.sent).toEqual([["a", "c"]]);
     expect(refused.saved).toEqual([]);
+  });
+});
+
+describe("one address", () => {
+  it("moves www to the bare name for good, keeping the path", async () => {
+    const [first] = await nextConfig.redirects!();
+    expect(first).toEqual({ source: "/:path*", has: [{ type: "host", value: "www.theuniquechoice.com" }], destination: "https://theuniquechoice.com/:path*", permanent: true });
   });
 });

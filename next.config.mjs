@@ -49,7 +49,12 @@ const nextConfig = {
     },
   },
   async redirects() {
-    return [{ source: "/", destination: "/en", permanent: false }, ...oldSiteRedirects];
+    return [
+      // One address for the site. First, so a www visit moves over before anything else; the query is kept by Next.
+      { source: "/:path*", has: [{ type: "host", value: "www.theuniquechoice.com" }], destination: "https://theuniquechoice.com/:path*", permanent: true },
+      { source: "/", destination: "/en", permanent: false },
+      ...oldSiteRedirects,
+    ];
   },
   async headers() {
     // Public pages are built ahead of time, so their inline scripts cannot carry a one-time code and need

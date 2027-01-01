@@ -5,7 +5,7 @@ import { SectionHeading } from "./Services";
 /** Native disclosure: every answer is in the server's HTML, closed ones are only hidden, and no script is needed. */
 export default function FAQ({ dict }: { dict: Dictionary }) {
   return (
-    <section id="faq" className="relative px-4 py-20 sm:px-6">
+    <section id="faq" className="below-fold relative px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-3xl">
         <SectionHeading badge={dict.faq.badge} title={dict.faq.title} />
 

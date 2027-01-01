@@ -12,6 +12,7 @@ Run `supabase/migrations/20270106_seo_batch.sql` **before** deploying.
 - Traffic source "AI assistant". Optional "How did you hear about us?" on the quote forms.
 - Published blog, sourcing and shipping pages are sent to IndexNow automatically (live site only).
 - After a deploy restarts the site, only new or changed sitemap addresses are sent to IndexNow. The first run just saves the list. The button in Admin, System stays.
+- `www.theuniquechoice.com` redirects (308) to `theuniquechoice.com`, path and query kept.
 - `/llms.txt` is built from published pages.
 - Related pages under articles. Shipment days on a country page, only from five finished deliveries.
 - Admin, Search and SEO: Bing code, profile links, page facts, YouTube video, Search Console (off).
