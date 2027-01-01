@@ -17,6 +17,7 @@ import { relatedPages } from "@/lib/related";
 import { weakPages } from "@/lib/gsc";
 import { llmsText } from "@/lib/llms";
 import { filledDetails } from "@/lib/sourcingDetails.shared";
+import { announceChanges, changedUrls, type Seen } from "@/lib/indexnowDeploy";
 import { jsonLdHtml } from "@/lib/jsonLd";
 
 const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sources(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
@@ -120,5 +121,37 @@ describe("page facts", () => {
     const fallback = [page("/s", "Sourcing list"), page("/sh", "Shipping list")];
     expect(relatedPages("Chargers and cables for phone shops", [page("/p", "Phone accessories"), page("/t", "Textiles")], fallback).map((p) => p.href)).toEqual(["/p", "/s"]);
     expect(relatedPages("nothing alike", [], fallback)).toHaveLength(2);
+  });
+});
+
+describe("IndexNow after a deploy", () => {
+  const list = [{ url: "a", lastModified: "2027-01-02T00:00:00Z" }, { url: "b" }, { url: "c" }];
+  const run = async (previous: Seen | null, accepted = true) => {
+    const sent: string[][] = [];
+    const saved: Seen[] = [];
+    const result = await announceChanges({ load: async () => previous, list: async () => list, send: async (u) => (sent.push(u), accepted), save: async (s) => void saved.push(s) });
+    return { result, sent, saved };
+  };
+
+  it("picks only new and changed addresses", () => {
+    expect(changedUrls({ a: "2027-01-01T00:00:00.000Z", b: "" }, list).send).toEqual(["a", "c"]);
+    expect(changedUrls({ a: "2027-01-02T00:00:00.000Z", b: "2027-01-01T00:00:00.000Z", c: "" }, list).send).toEqual([]);
+  });
+  it("remembers addresses that are missing today", () => {
+    expect(changedUrls({ gone: "" }, list).seen).toHaveProperty("gone");
+  });
+  it("only saves the list the first time", async () => {
+    const first = await run({});
+    expect(first.sent).toEqual([]);
+    expect(Object.keys(first.saved[0])).toEqual(["a", "b", "c"]);
+  });
+  it("does nothing when the saved list cannot be read", async () => {
+    const none = await run(null);
+    expect([none.sent, none.saved]).toEqual([[], []]);
+  });
+  it("keeps the old list when the send is refused", async () => {
+    const refused = await run({ b: "" }, false);
+    expect(refused.sent).toEqual([["a", "c"]]);
+    expect(refused.saved).toEqual([]);
   });
 });

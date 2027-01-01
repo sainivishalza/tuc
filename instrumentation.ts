@@ -10,6 +10,15 @@
 export function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     import("@/lib/agent/timer").then(({ startAgentTimer }) => startAgentTimer()).catch((err) => console.log(`[startup] agent timer: ${String(err)}`));
+    // Live site only. Waits so the new build is serving (and the cache purged) before anyone is invited to read it.
+    if (process.env.NODE_ENV === "production") {
+      setTimeout(() => {
+        import("@/lib/indexnowDeployStore")
+          .then(({ announceAfterDeploy }) => announceAfterDeploy())
+          .then((result) => console.log(`[startup] IndexNow: ${result}`))
+          .catch((err) => console.log(`[startup] IndexNow threw: ${err instanceof Error ? err.message : String(err)}`));
+      }, 120_000).unref();
+    }
     import("@/lib/hostinger")
       .then(({ purgeHostingerCache }) => purgeHostingerCache())
       .then((result) => {

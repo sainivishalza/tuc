@@ -34,6 +34,9 @@ alter table public.site_theme add column if not exists linkedin_url text not nul
 alter table public.site_theme add column if not exists youtube_url text not null default '';
 alter table public.site_theme add column if not exists google_business_url text not null default '';
 
+-- The sitemap as it was last sent to IndexNow (address to date), so a deploy sends only what is new or changed.
+alter table public.platform_settings add column if not exists indexnow_seen jsonb;
+
 -- Search Console. The client secret and refresh token are stored sealed, and only the server can read this table.
 alter table public.platform_settings add column if not exists gsc_client_id text not null default '';
 alter table public.platform_settings add column if not exists gsc_client_secret text;
