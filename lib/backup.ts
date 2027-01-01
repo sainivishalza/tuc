@@ -4,7 +4,7 @@ export const BACKUP_TABLES = [
   "email_campaigns", "email_campaign_recipients", "email_prospects", "email_templates", "email_unsubscribes", "email_send_settings", "glossary_terms", "inbox_messages", "inquiries",
   "newsletter_subscribers", "platform_settings", "quote_requests", "shipments", "shipment_events", "shipping_routes", "site_redirects", "site_theme", "sourcing_categories",
   "sourcing_requests", "sourcing_request_interests", "sourcing_request_pushes", "supplier_categories", "supplier_messages", "supplier_offers", "company_inquiries", "search_terms", "quote_responses", "referral_codes", "referrals", "supplier_products", "supplier_reviews", "suppliers", "testimonials", "ledger_entries", "projects", "milestones", "work_items", "brand_notes", "site_faqs", "inbox_threads", "launch_packages", "meta_leads",
-  "sourcing_details", "email_events", "tracking_checks", "tracking_reviews", "social_settings", "social_comments", "social_customer_photos", "social_followers", "social_influencers", "social_stock_seen", "social_videos",
+  "sourcing_details", "email_events", "tracking_checks", "tracking_reviews", "social_settings", "social_comments", "social_customer_photos", "social_followers", "social_influencers", "social_stock_seen", "social_videos", "mail_sends",
 ];
 
 /** Logs, counters and short-lived marks, and the inbox settings table with its mail password: left out on purpose. */

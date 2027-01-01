@@ -15,7 +15,7 @@ import TemplatePicker from "@/components/admin/TemplatePicker";
 import InboxSettingsCard from "@/components/admin/InboxSettingsCard";
 import { FacebookMark, InstagramMark } from "@/components/admin/ChannelMarks";
 import { useRun } from "@/components/admin/useRun";
-import { Badge, Button, Card, PageHeader, inputClass, type BadgeTone } from "@/components/admin/ui";
+import { Badge, Button, Card, LinkButton, PageHeader, inputClass, type BadgeTone } from "@/components/admin/ui";
 
 const CHANNELS: Record<Channel, { label: string; tone: BadgeTone; icon: LucideIcon | typeof FacebookMark }> = {
   email: { label: "Email", tone: "neutral", icon: Mail },
@@ -89,6 +89,7 @@ export default function InboxPanel({ threads, settings, statuses, now }: { threa
         action={
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" disabled={isPending} onClick={() => run(async () => (await checkMail()).message)}><RefreshCw size={16} className={isPending ? "animate-spin" : ""} />Check mail</Button>
+            {settings && <LinkButton href="/admin/inbox/mail" variant="secondary"><Mail size={16} />Drafts and Sent</LinkButton>}
             {settings && <Button variant="secondary" aria-expanded={connect} onClick={() => setConnect((v) => !v)}><Settings2 size={16} />Connections</Button>}
           </div>
         }
