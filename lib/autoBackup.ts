@@ -1,12 +1,12 @@
 /** A locked copy of the business tables, kept for two weeks in two places: private storage next to the database, and a
  * folder on the web server, which survives if the database project is lost. */
 import "server-only";
-import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
-import { BACKUP_TABLES, withoutSecrets } from "@/lib/backup";
+import { BACKUP_TABLES, copyProblem, withoutSecrets } from "@/lib/backup";
 import { seal, unseal } from "@/lib/secretBox";
 
 const BUCKET = "backups";
@@ -42,13 +42,34 @@ export async function storeBackup(): Promise<void> {
   const { data } = await storage.list("", { limit: 100, sortBy: { column: "name", order: "desc" } });
   const old = (data ?? []).slice(KEEP).map((f) => f.name);
   if (old.length) await storage.remove(old);
-  // A second copy away from the database company: on the web server, outside the site's folders.
+  // A second copy away from the database company: on the web server, outside the public folder. On Hostinger the
+  // site's home is its domain folder, so this is ~/domains/theuniquechoice.com/backups/uc-auto.
   const folder = path.join(homedir(), "backups", "uc-auto");
   await mkdir(folder, { recursive: true, mode: 0o700 });
   await writeFile(path.join(folder, `${copy.takenAt.slice(0, 10)}.bin`), locked, { mode: 0o600 });
   const kept = (await readdir(folder)).filter((f) => /^\d{4}-\d\d-\d\d\.bin$/.test(f)).sort();
   for (const name of kept.slice(0, -KEEP)) await unlink(path.join(folder, name));
-  if (copy.missing.length) throw new Error(copy.missing.join("; ").slice(0, 500));
+  // "Success" means both places give the copy back, and it opens.
+  const name = `${copy.takenAt.slice(0, 10)}.bin`;
+  const stored = await storage.download(name);
+  const onServer = await readFile(path.join(folder, name), "utf8").catch(() => null);
+  const problems = [
+    ...copy.missing,
+    copyProblem("private storage", stored.data ? await stored.data.text() : null, locked),
+    copyProblem("web server", onServer, locked),
+    opens(onServer) ? null : "the copy cannot be opened",
+  ].filter(Boolean);
+  if (problems.length) throw new Error(problems.join("; ").slice(0, 500));
+}
+
+/** Unlocked, unpacked and read, with rows in it. */
+function opens(sealed: string | null): boolean {
+  try {
+    const { tables } = JSON.parse(gunzipSync(Buffer.from(unseal(sealed ?? ""), "base64")).toString("utf8"));
+    return Object.values(tables as Record<string, unknown[]>).some((rows) => rows.length > 0);
+  } catch {
+    return false;
+  }
 }
 
 /** The newest stored copy, opened, or null. */
