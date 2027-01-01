@@ -11,8 +11,8 @@ const SOCIAL = ["https://www.facebook.com/choicetheunique", "https://www.instagr
 
 export const OFFICES = [
   { code: "IN", telephone: "+91 98967 39100", address: { streetAddress: "Shop No 2, New Karnal Road, Behind Jat Ground", addressLocality: "Kaithal", addressRegion: "Haryana", addressCountry: "IN" } },
-  { code: "HK", telephone: "+852 5344 0344", address: { streetAddress: "Flat/Rm S10, 2/F, Sincere Podium, 83 Argyle Street, Mongkok", addressLocality: "Kowloon", addressCountry: "HK" } },
-  { code: "CN", telephone: "+86 178 7676 3143", address: { streetAddress: "Room B26 (Units 2001, 2003, 2005, 2007, 2009, 2011, 2015 & 2016), No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District", addressLocality: "Guangzhou", addressCountry: "CN" } },
+  { code: "HK", legalName: "THE UNIQUE CHOICE GLOBAL LIMITED", telephone: "+852 5344 0344", address: { streetAddress: "Flat/Rm S10, 2/F, Sincere Podium, 83 Argyle Street, Mongkok", addressLocality: "Kowloon", addressCountry: "HK" } },
+  { code: "CN", legalName: "广州优妮乔斯进出口有限公司", telephone: "+86 178 7676 3143", address: { streetAddress: "Room B26 (Rooms 2001, 2003, 2005, 2007, 2009, 2011, 2015 & 2016), No. 713 Dongfeng East Road & No. 83 Nonglinxia Road, Yuexiu District", addressLocality: "Guangzhou", addressCountry: "CN" } },
   { code: "ZA", telephone: "+27 64 391 5941", address: { streetAddress: "Fourth Floor, Rama House, 202 Dr Yusuf Dadoo Street", addressLocality: "Durban", addressRegion: "KwaZulu-Natal", postalCode: "4001", addressCountry: "ZA" } },
 ];
 
@@ -47,6 +47,7 @@ export function getEntityJsonLd(description: string, extras: OrgExtras = {}) {
         "@type": "LocalBusiness",
         "@id": `${SITE}/#office-${o.code.toLowerCase()}`,
         name: NAME,
+        ...("legalName" in o ? { legalName: o.legalName } : {}),
         url: `${SITE}/en/contact`,
         image: extras.logo || LOGO,
         email: EMAIL,

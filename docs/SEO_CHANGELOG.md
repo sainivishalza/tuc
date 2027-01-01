@@ -1,5 +1,8 @@
 # SEO changes
 
+- Counters keep the real number until they scroll into view.
+- Footer shows the four office addresses and phones (before, the street addresses were only in hidden data and on the security page).
+
 ## Batch 1 (branch seo-batch-1, not deployed yet)
 
 Run `supabase/migrations/20270106_seo_batch.sql` **before** deploying.

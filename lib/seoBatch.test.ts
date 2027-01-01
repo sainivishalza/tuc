@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,6 +20,12 @@ import { filledDetails } from "@/lib/sourcingDetails.shared";
 import { announceChanges, changedUrls, type Seen } from "@/lib/indexnowDeploy";
 import nextConfig from "@/next.config.mjs";
 import { jsonLdHtml } from "@/lib/jsonLd";
+import AnimatedStats, { shouldCount } from "@/components/AnimatedStats";
+import Hero from "@/components/Hero";
+import Footer from "@/components/Footer";
+
+vi.mock("@/lib/actions/theme", () => ({ getSiteTheme: async () => ({}) }));
+vi.mock("@/lib/emptySections", () => ({ emptySections: async () => ({}) }));
 
 const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sources(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
 
@@ -161,5 +167,54 @@ describe("one address", () => {
   it("moves www to the bare name for good, keeping the path", async () => {
     const [first] = await nextConfig.redirects!();
     expect(first).toEqual({ source: "/:path*", has: [{ type: "host", value: "www.theuniquechoice.com" }], destination: "https://theuniquechoice.com/:path*", permanent: true });
+  });
+});
+
+describe("counters", () => {
+  // The server's HTML is also what the browser draws first, before any effect runs.
+  it("carry the real numbers in the server's HTML", async () => {
+    const dict = await getDictionary("en");
+    const stats = renderToStaticMarkup(createElement(AnimatedStats, { dict }));
+    for (const n of ["500+", "15+", "2,000+"]) expect(stats).toContain(`<span dir="ltr">${n}</span>`);
+    const hero = renderToStaticMarkup(createElement(Hero, { dict, locale: "en" }));
+    for (const n of ["10", "3"]) expect(hero).toContain(`<span dir="ltr">${n}</span>`);
+  });
+
+  it("count only once scrolled into view, and never with reduced motion", () => {
+    expect(shouldCount(false, false, false)).toBe(false); // below the fold: the real number stays
+    expect(shouldCount(true, false, false)).toBe(true);
+    expect(shouldCount(true, true, false)).toBe(false); // on screen at load
+    expect(shouldCount(true, false, true)).toBe(false);
+    expect(readFileSync("components/AnimatedStats.tsx", "utf8")).not.toContain("setCount(0)");
+  });
+});
+
+describe("footer", () => {
+  it("shows all four office addresses and phones in every language", async () => {
+    for (const locale of locales) {
+      const dict = await getDictionary(locale);
+      const html = renderToStaticMarkup(await Footer({ dict, locale }));
+      for (const [i, office] of OFFICES.entries()) {
+        // Chinese readers get the Guangzhou address as it is registered; everyone else the English one.
+        const inChinese = locale === "zh" && office.code === "CN";
+        expect(dict.security.licenses.items[i].address).toContain(inChinese ? "广州市越秀区东风东路713号，农林下路83号2001、2003、2005、2007、2009、2011、2015、2016房自编B26房" : office.address.streetAddress);
+        expect(html).toContain(renderToStaticMarkup(createElement("p", null, dict.security.licenses.items[i].address)).slice(3, -4));
+        expect(html).toContain(office.telephone);
+      }
+    }
+  });
+});
+
+describe("office addresses", () => {
+  it("are one set: structured data, footer and contact page", () => {
+    const graph = getEntityJsonLd("x")["@graph"] as { legalName?: string; address?: { streetAddress: string } }[];
+    expect(graph.slice(1).map((o) => o.address?.streetAddress)).toEqual(OFFICES.map((o) => o.address.streetAddress));
+    expect(graph.slice(1).map((o) => o.legalName)).toEqual([undefined, "THE UNIQUE CHOICE GLOBAL LIMITED", "广州优妮乔斯进出口有限公司", undefined]);
+    expect(OFFICES[2].address.streetAddress).toContain("Room B26 (Rooms 2001, 2003, 2005, 2007, 2009, 2011, 2015 & 2016), No. 713");
+    // The contact page takes both from these two, and writes no address of its own.
+    const page = readFileSync("app/[locale]/contact/page.tsx", "utf8");
+    expect(page).toContain("getEntityJsonLd(");
+    expect(page).toContain("<Footer ");
+    expect(page).not.toMatch(/Dongfeng|Sincere Podium|Rama House|Jat Ground/);
   });
 });

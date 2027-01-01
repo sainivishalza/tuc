@@ -7,6 +7,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import { whatsappLink } from "@/lib/whatsapp";
 import NewsletterForm from "./NewsletterForm";
 import { emptySections } from "@/lib/emptySections";
+import { OFFICES } from "@/lib/organizationSchema";
 
 export default async function Footer({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   const [theme, empty] = await Promise.all([getSiteTheme(), emptySections(locale)]);
@@ -57,21 +58,6 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
                 </span>
               </Link>
               <p className="mt-3 text-sm text-white/60">{dict.footer.tagline}</p>
-              <div className="mt-5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-white/40">
-                  {dict.footer.officesLabel}
-                </h4>
-                <ul className="mt-3 flex flex-col gap-1.5 text-sm text-white/70">
-                  {dict.footer.offices.map((office) => (
-                    <li key={office.label} className="flex items-center gap-2">
-                      <MapPin size={14} className="shrink-0 text-white/40" />
-                      <span>
-                        {office.label} — {office.value}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
               <NewsletterForm dict={dict} locale={locale} />
             </div>
 
@@ -183,6 +169,29 @@ export default async function Footer({ dict, locale }: { dict: Dictionary; local
                 </li>
               </ul>
             </div>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10 px-4 py-8 sm:px-6">
+          <div className="mx-auto max-w-6xl">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white/40">{dict.footer.officesLabel}</h4>
+            <ul className="mt-3 grid gap-x-8 gap-y-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+              {/* The same four, in the same order, in all three lists: city names, registered addresses, phones. */}
+              {OFFICES.map((office, i) => (
+                <li key={office.code}>
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                    <MapPin size={14} aria-hidden className="shrink-0 text-white/40" />
+                    {dict.footer.offices[i].label} — {dict.footer.offices[i].value}
+                  </p>
+                  <address dir="ltr" className="mt-1 not-italic leading-relaxed text-white/60 rtl:text-right">
+                    {dict.security.licenses.items[i].address}
+                  </address>
+                  <a href={`tel:${office.telephone.replace(/\s/g, "")}`} className="inline-flex min-h-11 items-center text-white/80 hover:text-white sm:min-h-8">
+                    <bdi dir="ltr">{office.telephone}</bdi>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

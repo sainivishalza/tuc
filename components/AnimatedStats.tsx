@@ -41,6 +41,11 @@ function useInView(ref: React.RefObject<Element | null>) {
   return { isInView, visibleOnMount };
 }
 
+/** Count only for a number first seen by scrolling to it. Until then the real number stays, for readers and crawlers. */
+export function shouldCount(isInView: boolean, visibleOnMount: boolean | null, reducedMotion: boolean): boolean {
+  return isInView && visibleOnMount === false && !reducedMotion;
+}
+
 // Exported so Hero's own stat panel can reuse the same count-up rather
 // than sitting as the one static, un-animated set of numbers on the
 // page while a less prominent mid-page stats block already animates.
@@ -58,16 +63,8 @@ export function AnimatedNumber({
   const { isInView, visibleOnMount } = useInView(ref);
 
   useEffect(() => {
-    // Already on screen at load: skip the effect entirely and render
-    // the final value directly below, instead of ticking up for 2s in
-    // front of the page-speed test.
-    if (visibleOnMount !== false) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!isInView) {
-      // Below the fold: start from zero, out of sight, ready to count.
-      const reset = requestAnimationFrame(() => setCount(0));
-      return () => cancelAnimationFrame(reset);
-    }
+    // A number already on screen at load never counts: ticking for 2s in front of the reader helps nobody.
+    if (!shouldCount(isInView, visibleOnMount, window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
 
     // requestAnimationFrame rather than a fixed setInterval(16ms): rAF
     // ties updates to the browser's actual paint cycle, so a slow
@@ -87,7 +84,6 @@ export function AnimatedNumber({
 
     return () => cancelAnimationFrame(rafId);
   }, [isInView, visibleOnMount, target]);
-
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>
