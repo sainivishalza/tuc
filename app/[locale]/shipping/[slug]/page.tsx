@@ -6,6 +6,7 @@ import { ArrowLeft, Ship, Plane, Zap } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import BuyerQuestions from "@/components/BuyerQuestions";
 import QuoteSection from "@/components/QuoteSection";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import ContactCTA from "@/components/ContactCTA";
@@ -239,6 +240,7 @@ export default async function ShippingRoutePage({
             </div>
           </section>
         )}
+        <BuyerQuestions locale={locale} />
         <QuoteSection dict={dict} locale={locale} message={`Hi! I want a quote for shipping to ${route.destination_name}.`} />
         <ContactCTA dict={dict} />
       </main>

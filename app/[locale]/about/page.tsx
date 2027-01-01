@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { jsonLdHtml } from "@/lib/jsonLd";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
@@ -106,6 +107,14 @@ export default async function AboutPage({
                 </p>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="px-4 pb-6 sm:px-6">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="font-display text-xl font-semibold sm:text-2xl">{dict.about.registeredQ}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{dict.about.registeredA}</p>
+            <Link href={`/${locale}/security`} className="inline-flex min-h-11 items-center text-sm font-medium underline">{dict.about.registeredLink}</Link>
           </div>
         </section>
 

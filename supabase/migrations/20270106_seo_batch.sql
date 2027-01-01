@@ -43,3 +43,7 @@ alter table public.platform_settings add column if not exists gsc_client_secret 
 alter table public.platform_settings add column if not exists gsc_refresh_token text;
 alter table public.platform_settings add column if not exists gsc_report jsonb;
 alter table public.platform_settings add column if not exists gsc_checked_at timestamptz;
+
+-- Where a happy customer can leave a public review. Empty (the default) adds nothing to the review request.
+alter table public.platform_settings add column if not exists google_review_url text not null default '';
+alter table public.platform_settings add column if not exists trustpilot_review_url text not null default '';

@@ -7,6 +7,9 @@ import { Card, ExportCsvLink, PageHeader, LinkButton } from "@/components/admin/
 import TrackingReviewPanel from "@/components/admin/TrackingReviewPanel";
 import { getTrackingReviews } from "@/lib/actions/trackingReviews";
 import TrackingCheckPanel from "@/components/admin/TrackingCheckPanel";
+import ReviewLinksPanel from "@/components/admin/ReviewLinksPanel";
+import { getReviewLinks } from "@/lib/actions/shipmentReviews";
+import { reviewLinksLine } from "@/lib/reviewLinks";
 import ReviewRequestPanel from "@/components/admin/ReviewRequestPanel";
 import { getTrackingChecks } from "@/lib/actions/trackingChecks";
 import { checkWarning } from "@/lib/ddu56/check";
@@ -25,7 +28,7 @@ export const metadata = {
 
 export default async function ShipmentsAdminPage() {
   await requireAdminPage();
-  const [shipments, carriers, reviews, checks, social] = await Promise.all([getAllShipments(), getAllCarriers(), getTrackingReviews(), getTrackingChecks(), socialSettings()]);
+  const [shipments, carriers, reviews, checks, social, reviewLinks] = await Promise.all([getAllShipments(), getAllCarriers(), getTrackingReviews(), getTrackingChecks(), socialSettings(), getReviewLinks()]);
   const now = new Date().getTime();
   const missing = new Set(checks.find((c) => c.kind !== "paste" && c.finished_at)?.missing);
   const look = needsLook(shipments.map((s) => ({ ...s, not_found: missing.has(s.tracking_number) })), now);
@@ -75,7 +78,8 @@ export default async function ShipmentsAdminPage() {
         </Card>
       )}
 
-      <ReviewRequestPanel rows={reviewRows} photoLine={social.photo_request_on ? social.photo_request_text.trim() || PHOTO_LINE : ""} />
+      <ReviewRequestPanel rows={reviewRows} photoLine={[social.photo_request_on ? social.photo_request_text.trim() || PHOTO_LINE : "", reviewLinksLine(reviewLinks.google, reviewLinks.trustpilot)].filter(Boolean).join("\n\n")} />
+      <ReviewLinksPanel initial={reviewLinks} />
 
       <ShipmentsViewSwitcher
         board={<ShipmentKanban shipments={shipments} />}

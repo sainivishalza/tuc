@@ -1,5 +1,8 @@
 # SEO changes
 
+- "Questions buyers ask" links on the English sourcing and shipping pages; company registration answer on About.
+- Admin, Shipments: Google and Trustpilot review links, empty by default, added to the review request only when set.
+
 - Counters keep the real number until they scroll into view.
 - Footer shows the four office addresses and phones (before, the street addresses were only in hidden data and on the security page).
 

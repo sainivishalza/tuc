@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import BuyerQuestions from "@/components/BuyerQuestions";
 import QuoteSection from "@/components/QuoteSection";
 import PageFacts from "@/components/PageFacts";
 import VideoBlock from "@/components/VideoBlock";
@@ -218,6 +219,7 @@ export default async function CategoryPage({
             </ul>
           </nav>
         )}
+        <BuyerQuestions locale={locale} />
         <QuoteSection dict={dict} locale={locale} category={category.name} message={retailMessage(slug) ?? `Hi! I want a quote for ${category.name}.`} />
         <ContactCTA dict={dict} />
       </main>

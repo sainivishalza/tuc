@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import BuyerQuestions from "@/components/BuyerQuestions";
 import { retailPagesList } from "@/lib/retailPages";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { getPublishedCategories } from "@/lib/actions/categoryPages";
@@ -127,6 +128,7 @@ export default async function SourcingIndexPage({
             </div>
           </div>
         </section>
+        <BuyerQuestions locale={locale} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />

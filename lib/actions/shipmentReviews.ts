@@ -6,6 +6,7 @@ import { requireAdminAction } from "@/lib/adminAuth";
 import { logChange } from "@/lib/adminLog";
 import { sendEmail } from "@/lib/email";
 import { replyHtml } from "@/lib/ai/replyDraft";
+import { validReviewLink } from "@/lib/reviewLinks";
 
 /** Sends the text the owner has read and approved to this one customer, or passes the customer over. Nothing is ever sent by itself. */
 export async function askShipmentReview(shipmentId: string, text: string | null): Promise<{ message: string }> {
@@ -29,4 +30,22 @@ export async function askShipmentReview(shipmentId: string, text: string | null)
   await logChange(body ? "Asked for a review" : "Passed over a review request", `${shipment.tracking_number} ${shipment.customer_email}`);
   revalidatePath("/admin/shipments");
   return { message: body ? "Sent." : "Passed over." };
+}
+
+export async function getReviewLinks(): Promise<{ google: string; trustpilot: string }> {
+  await requireAdminAction();
+  const { data } = await getSupabaseAdminClient().from("platform_settings").select("google_review_url, trustpilot_review_url").eq("id", "default").maybeSingle();
+  return { google: data?.google_review_url ?? "", trustpilot: data?.trustpilot_review_url ?? "" };
+}
+
+/** Saving sends nothing: the links only appear in the text of a review request the owner reads and sends. */
+export async function saveReviewLinks(google: string, trustpilot: string): Promise<{ message: string }> {
+  await requireAdminAction();
+  const links = { google_review_url: google.trim(), trustpilot_review_url: trustpilot.trim() };
+  if (!Object.values(links).every(validReviewLink)) return { message: "Each link must start with https://." };
+  const { error } = await getSupabaseAdminClient().from("platform_settings").update(links).eq("id", "default");
+  if (error) return { message: error.message };
+  await logChange("Saved review links", "Shipments");
+  revalidatePath("/admin/shipments");
+  return { message: "Saved." };
 }

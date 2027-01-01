@@ -23,6 +23,8 @@ import { jsonLdHtml } from "@/lib/jsonLd";
 import AnimatedStats, { shouldCount } from "@/components/AnimatedStats";
 import Hero from "@/components/Hero";
 import Footer from "@/components/Footer";
+import BuyerQuestions, { BUYER_QUESTIONS } from "@/components/BuyerQuestions";
+import { reviewLinksLine, validReviewLink } from "@/lib/reviewLinks";
 
 vi.mock("@/lib/actions/theme", () => ({ getSiteTheme: async () => ({}) }));
 vi.mock("@/lib/emptySections", () => ({ emptySections: async () => ({}) }));
@@ -216,5 +218,33 @@ describe("office addresses", () => {
     expect(page).toContain("getEntityJsonLd(");
     expect(page).toContain("<Footer ");
     expect(page).not.toMatch(/Dongfeng|Sincere Podium|Rama House|Jat Ground/);
+  });
+});
+
+describe("buyer questions", () => {
+  it("are linked from the English sourcing and shipping pages", () => {
+    const html = renderToStaticMarkup(createElement(BuyerQuestions, { locale: "en" }));
+    expect(BUYER_QUESTIONS).toHaveLength(8);
+    for (const [, path] of BUYER_QUESTIONS) expect(html).toContain(`href="/en${path}"`);
+    expect(renderToStaticMarkup(createElement(BuyerQuestions, { locale: "ar" }))).toBe("");
+    for (const page of ["sourcing", "sourcing/[slug]", "shipping", "shipping/[slug]"]) expect(readFileSync(`app/[locale]/${page}/page.tsx`, "utf8")).toContain("<BuyerQuestions ");
+  });
+
+  it("answer whether the company is registered, in every language and without numbers", async () => {
+    for (const locale of locales) {
+      const { about } = await getDictionary(locale);
+      expect(about.registeredQ).toBeTruthy();
+      expect(about.registeredA).not.toMatch(/\d{4,}/);
+    }
+    expect(readFileSync("app/[locale]/about/page.tsx", "utf8")).toContain("dict.about.registeredA");
+  });
+});
+
+describe("review links", () => {
+  it("add nothing until a link is set, and take only https", () => {
+    expect(reviewLinksLine("", "")).toBe("");
+    expect(reviewLinksLine("https://g.page/r/x/review", "")).toBe("If you have a minute, you can also review us here:\nGoogle: https://g.page/r/x/review");
+    expect(reviewLinksLine("", "https://www.trustpilot.com/review/x")).toContain("Trustpilot: ");
+    expect([validReviewLink(""), validReviewLink("https://g.page/x"), validReviewLink("http://g.page/x"), validReviewLink("javascript:alert(1)")]).toEqual([true, true, false, false]);
   });
 });

@@ -5,6 +5,7 @@ import { ArrowRight, Ship } from "lucide-react";
 import { locales, getDictionary, type Locale } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import BuyerQuestions from "@/components/BuyerQuestions";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { getPublishedRoutes } from "@/lib/actions/shippingRoutes";
 import { localeAlternates } from "@/lib/hreflang";
@@ -103,6 +104,7 @@ export default async function ShippingRoutesIndexPage({
             </div>
           </div>
         </section>
+        <BuyerQuestions locale={locale} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />
