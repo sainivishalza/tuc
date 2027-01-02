@@ -62,7 +62,7 @@ const GROUPS: [string, string[]][] = [
   ["Orders", ["shipments", "carriers"]],
   ["Suppliers", ["suppliers", "products", "sourcing-requests", "questions", "reviews", "agreement"]],
   ["Marketing", ["agent", "social", "posts", "finder", "email", "newsletter", "calendar", "brand"]],
-  ["Website", ["blog", "case-studies", "testimonials", "categories", "shipping-routes", "glossary", "faq"]],
+  ["Website", ["blog", "case-studies", "testimonials", "categories", "shipping-routes", "glossary", "faq", "answer-blocks"]],
   ["Reports", ["report", "finance", "analytics", "searches"]],
   ["Settings", ["switches", "ai", "seo", "theme", "staff", "security", "redirects", "system", "changes"]],
 ];
@@ -121,6 +121,13 @@ export const adminFeatures: AdminFeature[] = [
     title: "Home page questions",
     description: "Your own questions and answers on the home page.",
     href: "/admin/faq",
+    status: "live",
+    icon: CircleHelp,
+  },
+  {
+    title: "Answer blocks",
+    description: "Questions people search, answered in two sentences on their page.",
+    href: "/admin/answer-blocks",
     status: "live",
     icon: CircleHelp,
   },

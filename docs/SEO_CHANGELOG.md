@@ -22,3 +22,8 @@ Run `supabase/migrations/20270106_seo_batch.sql` **before** deploying.
 - `/llms.txt` is built from published pages.
 - Related pages under articles. Shipment days on a country page, only from five finished deliveries.
 - Admin, Search and SEO: Bing code, profile links, page facts, YouTube video, Search Console (off).
+
+## 2027-01-02 Answer blocks
+- Shipping and Products answer the question people search under its own heading, in two sentences, with the same text as FAQPage markup: which countries we ship to (from the published route guides) and what a sourcing agent costs and how it works (from the site's own price list and steps). In all five languages.
+- The shipping description names the destinations.
+- Admin, Website, Answer blocks: questions per page and language. The weekly Search Console read suggests searches with few clicks there, switched off until the owner checks the answer.

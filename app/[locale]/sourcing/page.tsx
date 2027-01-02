@@ -11,6 +11,9 @@ import { retailPagesList } from "@/lib/retailPages";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { getPublishedCategories } from "@/lib/actions/categoryPages";
 import { localeAlternates } from "@/lib/hreflang";
+import AnswerBlock from "@/components/AnswerBlock";
+import { mergeAnswers } from "@/lib/answerBlocks";
+import { liveAnswers } from "@/lib/answerBlockStore";
 import LazyOrderTimingPlanner from "@/components/LazyOrderTimingPlanner";
 import LazyPaymentSchedulePlanner from "@/components/LazyPaymentSchedulePlanner";
 import DocumentChecklist from "@/components/DocumentChecklist";
@@ -47,6 +50,15 @@ export default async function SourcingIndexPage({
   const order = ["electronics-gadgets", "home-kitchen", "fashion-textiles", "building-materials", "packaging-printing", "auto-parts-tools"];
   const rank = (slug: string) => (order.indexOf(slug) + 1) || order.length + 1;
   const categories = (await getPublishedCategories(locale)).sort((a, b) => rank(a.slug) - rank(b.slug));
+  // The site's own price list and steps answer the two questions shop owners ask first.
+  const [starter, professional] = dict.pricing.plans.map((p) => p.commission);
+  const answers = mergeAnswers(
+    [
+      starter && professional ? { question: dict.answers.costQ, answer: dict.answers.costA.replace("{starter}", starter).replace("{professional}", professional) } : null,
+      { question: dict.answers.stepsQ, answer: dict.answers.stepsA },
+    ],
+    await liveAnswers("/sourcing", locale),
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -81,6 +93,7 @@ export default async function SourcingIndexPage({
           </div>
         </section>
 
+        <AnswerBlock items={answers} title={dict.answers.title} />
         <LazyOrderTimingPlanner dict={dict} locale={locale} />
         <LazyPaymentSchedulePlanner dict={dict} locale={locale} />
         <DocumentChecklist dict={dict} locale={locale} />

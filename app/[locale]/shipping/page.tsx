@@ -9,6 +9,10 @@ import BuyerQuestions from "@/components/BuyerQuestions";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { getPublishedRoutes } from "@/lib/actions/shippingRoutes";
 import { localeAlternates } from "@/lib/hreflang";
+import AnswerBlock from "@/components/AnswerBlock";
+import { mergeAnswers } from "@/lib/answerBlocks";
+import { liveAnswers } from "@/lib/answerBlockStore";
+import { pageDescription } from "@/lib/seo";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -25,9 +29,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const dict = await getDictionary(locale);
+  const names = (await getPublishedRoutes(locale)).map((r) => r.destination_name);
   return {
     title: `${dict.shipping.title} — The Unique Choice`,
-    description: dict.shipping.subtitle,
+    // Where people can ship to is what they search; the route names come from the published route guides.
+    description: names.length ? pageDescription(dict.answers.shipMeta.replace("{list}", names.join(", "))) : dict.shipping.subtitle,
     alternates: localeAlternates(locale, "/shipping"),
   };
 }
@@ -40,6 +46,10 @@ export default async function ShippingRoutesIndexPage({
   const { locale } = await params;
   const dict = await getDictionary(locale);
   const routes = await getPublishedRoutes(locale);
+  const answers = mergeAnswers(
+    [routes.length ? { question: dict.answers.shipQ, answer: dict.answers.shipA.replace("{list}", routes.map((r) => r.destination_name).join(", ")) } : null],
+    await liveAnswers("/shipping", locale),
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -104,6 +114,7 @@ export default async function ShippingRoutesIndexPage({
             </div>
           </div>
         </section>
+        <AnswerBlock items={answers} title={dict.answers.title} />
         <BuyerQuestions locale={locale} />
       </main>
       <Footer dict={dict} locale={locale} />

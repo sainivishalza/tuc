@@ -7,6 +7,9 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import GuideDownloadForm from "@/components/GuideDownloadForm";
 import { localeAlternates } from "@/lib/hreflang";
 import { CheckCircle2 } from "lucide-react";
+import AnswerBlock from "@/components/AnswerBlock";
+import { mergeAnswers } from "@/lib/answerBlocks";
+import { liveAnswers } from "@/lib/answerBlockStore";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -41,6 +44,8 @@ export default async function GuidePage({
 }) {
   const { locale } = await params;
   const dict = await getDictionary(locale);
+  // Only the questions switched on for this page in Admin, Answer blocks: the guide itself is the PDF.
+  const answers = mergeAnswers([], await liveAnswers("/guide", locale));
 
   return (
     <>
@@ -78,6 +83,7 @@ export default async function GuidePage({
             <GuideDownloadForm locale={locale} />
           </div>
         </section>
+        <AnswerBlock items={answers} title={dict.answers.title} />
       </main>
       <Footer dict={dict} locale={locale} />
       <WhatsAppFloat message={dict.contact.whatsappMessage} />

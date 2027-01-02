@@ -354,7 +354,11 @@
     "title": "Simple, Transparent Pricing",
     "subtitle": "No hidden fees. No surprises. Pay only for the service you need.",
     "commissionWord": "commission",
-    "planCtas": ["Verify My Supplier", "Start Full Sourcing", "Talk to Our Team"],
+    "planCtas": [
+      "Verify My Supplier",
+      "Start Full Sourcing",
+      "Talk to Our Team"
+    ],
     "plans": [
       {
         "name": "Starter",
@@ -1369,5 +1373,15 @@
     "youtube": "YouTube",
     "friend": "Friend or customer",
     "other": "Other"
+  },
+  "answers": {
+    "title": "Quick answers",
+    "costQ": "How much does a China sourcing agent cost?",
+    "costA": "The Unique Choice works on commission: {starter} when you already have suppliers in China, and {professional} for full sourcing for first-time buyers. Large operations get custom terms, with no hidden fees.",
+    "shipQ": "Which countries do you ship to from China?",
+    "shipA": "We ship from China and Hong Kong to {list}, by sea freight, air freight or express courier. Each route guide gives typical transit times and the customs points to plan for.",
+    "shipMeta": "Shipping from China and Hong Kong to {list}: typical transit times by sea, air and express, and the customs points to plan for.",
+    "stepsQ": "How does sourcing from China with an agent work?",
+    "stepsA": "It takes five steps: you tell us the product, we find and verify suppliers, you approve paid samples, we inspect and ship, and the order is delivered door to door. Every order is inspected before it is cleared for shipping."
   }
 }

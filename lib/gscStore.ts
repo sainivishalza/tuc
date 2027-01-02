@@ -3,6 +3,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/adminClient";
 import { flagOn } from "@/lib/flagStore";
 import { seal, unseal } from "@/lib/secretBox";
 import { GSC_PROPERTY, GSC_RETURN, weakPages, type GscPage, type GscRow } from "@/lib/gsc";
+import { saveSuggestions } from "@/lib/answerBlockStore";
 
 const table = () => getSupabaseAdminClient().from("platform_settings");
 
@@ -50,5 +51,7 @@ export async function refreshGsc(onlyWeekly = false): Promise<string> {
   const { rows } = (await res.json()) as { rows?: GscRow[] };
   const report = weakPages(rows ?? []);
   await table().update({ gsc_report: report, gsc_checked_at: new Date().toISOString() }).eq("id", "default");
-  return `${report.length} page${report.length === 1 ? "" : "s"} listed.`;
+  // The same read suggests questions for Answer blocks, switched off. A failure there must not lose the report.
+  const suggested = await saveSuggestions(rows ?? []).catch(() => 0);
+  return `${report.length} page${report.length === 1 ? "" : "s"} listed${suggested ? `, ${suggested} new question${suggested === 1 ? "" : "s"} in Answer blocks` : ""}.`;
 }
