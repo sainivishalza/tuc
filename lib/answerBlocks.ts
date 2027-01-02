@@ -108,7 +108,8 @@ export function suggestFromRows(rows: SearchRow[], opts: { host: string; brand: 
     const path = normalizePath(r.page, opts.locales);
     const ctr = r.impressions ? r.clicks / r.impressions : 0;
     if (h !== host || NOT_FOR_SEARCH.test(path) || spam.has(r.query) || (brand && questionKey(r.query).includes(brand))) continue;
-    if (r.impressions < min || r.position < 4 || r.position > 20 || ctr >= 0.02) continue;
+    // Each row must be near the top; how often it was shown is counted over the whole group below, so translated copies add up.
+    if (r.position < 4 || r.position > 20 || ctr >= 0.02) continue;
     if (!isQuestion(r.query) && r.query.trim().split(/\s+/).length < 6) continue;
     const key = `${path}|${sameQuestion(r.query)}`;
     const g = groups.get(key) ?? { path, query: r.query, top: 0, impressions: 0, clicks: 0, weighted: 0 };
@@ -121,6 +122,7 @@ export function suggestFromRows(rows: SearchRow[], opts: { host: string; brand: 
 
   const count = new Map<string, number>();
   return [...groups.values()]
+    .filter((g) => g.impressions >= min && g.clicks / g.impressions < 0.02)
     .sort((a, b) => b.impressions - a.impressions)
     .filter((g) => {
       const n = count.get(g.path) ?? 0;
